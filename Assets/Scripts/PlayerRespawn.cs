@@ -290,6 +290,7 @@ public class PlayerRespawn : MonoBehaviour
             Destroy(bala.gameObject);  // las balas que venian en el aire
         Dinamita.ResetAll();           // las dinamitas tiradas (en el aire o con la mecha prendida)
         Taladro.ResetAll();            // los bloques que rompieron los taladros vuelven y ellos se esconden de nuevo
+        TaladroRuta.ResetAll();        // los taladros horizontales vuelven a su lugar a esperar
         PersecucionSierra.ResetAll();  // la persecucion de los arboles se rearma (al final: vuelve a esconder su sierra)
 
         // todo lo que se movio de lugar queda con su collider ya en el lugar nuevo (si no, el

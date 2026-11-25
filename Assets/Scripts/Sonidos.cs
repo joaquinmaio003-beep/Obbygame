@@ -44,9 +44,9 @@ public static class Sonidos
     /// Igual, pero suena segun lo lejos que este de la camara: entero cerca, se apaga de la mitad
     /// de 'alcance' para afuera y mas lejos no suena. Para cosas que pasan fuera de pantalla.
     /// </summary>
-    public static void PlayEn(AudioClip asignado, string deFabrica, Vector2 lugar, float alcance = 16f)
+    public static void PlayEn(AudioClip asignado, string deFabrica, Vector2 lugar, float alcance = 16f, float volumen = 1f)
     {
-        Play(asignado, deFabrica, Volumen(lugar, alcance));
+        Play(asignado, deFabrica, volumen * Volumen(lugar, alcance));
     }
 
     /// <summary>Igual, para un sonido que no tiene uno de fabrica: suena el asignado, segun lo lejos que este.</summary>
@@ -57,7 +57,7 @@ public static class Sonidos
     }
 
     // Que tan fuerte se escucha algo desde donde esta la camara: 1 cerca, 0 mas alla de 'alcance'.
-    static float Volumen(Vector2 lugar, float alcance)
+    public static float Volumen(Vector2 lugar, float alcance)
     {
         if (alcance <= 0f || Camera.main == null) return 1f;
         float d = Vector2.Distance(Camera.main.transform.position, lugar);

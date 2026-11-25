@@ -22,7 +22,7 @@ public partial class Taladro
     static readonly List<BloqueRoto> rotos = new();
     static readonly Collider2D[] s_romper = new Collider2D[16];
 
-    List<Tilemap> mapas;     // los pisos y paredes que puede romper
+    static List<Tilemap> mapas;   // los pisos y paredes que se pueden romper (de la escena actual)
     bool bajando;
     float ultimoGolpe = -1f;
 
@@ -67,16 +67,16 @@ public partial class Taladro
         StartCoroutine(Ciclo());
     }
 
-    // El taladro esta dentro de lo que muestra la camara (con un poquito de margen)?
-    bool EnPantalla()
+    // Ese punto esta dentro de lo que muestra la camara (con un poquito de margen)?
+    internal static bool EnPantalla(Vector2 punto)
     {
         var c = Camera.main;
         if (c == null) return false;
-        Vector3 v = c.WorldToViewportPoint(col.bounds.center);
+        Vector3 v = c.WorldToViewportPoint(punto);
         return v.z > 0f && v.x > -0.1f && v.x < 1.1f && v.y > -0.1f && v.y < 1.1f;
     }
 
-    void BuscarMapas()
+    static void BuscarMapas()
     {
         mapas = new List<Tilemap>();
         int capa = LayerMask.NameToLayer("Grounded");
@@ -88,14 +88,28 @@ public partial class Taladro
     void Romper()
     {
         if (!romperEstructuras || !bajando) return;
-        if (mapas == null) BuscarMapas();
-
         Bounds b = col.bounds;
-        Vector2 min = (Vector2)b.min + new Vector2(0.05f, 0.05f);
-        Vector2 max = (Vector2)b.max - new Vector2(0.05f, 0.05f);
+        int rotas = RomperArea((Vector2)b.min + new Vector2(0.05f, 0.05f), (Vector2)b.max - new Vector2(0.05f, 0.05f));
+        if (rotas > 0 && Time.time - ultimoGolpe > 0.12f)
+        {
+            ultimoGolpe = Time.time;
+            EfectoRomper(b.center, rb);
+        }
+    }
+
+    /// <summary>
+    /// Rompe en pixeles los bloques del nivel (y las cosas rompibles) que haya en esa caja.
+    /// Vuelven al volver al checkpoint (ResetAll). Lo usan los dos taladros.
+    /// 'toca' (opcional): solo rompe lo que esa forma toca de verdad (ej: la punta en triangulo),
+    /// no todo lo que cae en la caja.
+    /// </summary>
+    internal static int RomperArea(Vector2 min, Vector2 max, System.Func<Bounds, bool> toca = null)
+    {
+        // la primera vez en cada escena (los de la escena anterior ya no estan)
+        if (mapas == null || mapas.Count == 0 || mapas[0] == null) BuscarMapas();
 
         int rotas = 0;
-        foreach (var tm in mapas) if (tm != null) rotas += RomperBloques(tm, min, max);
+        foreach (var tm in mapas) if (tm != null) rotas += RomperBloques(tm, min, max, toca);
 
         // cosas rompibles sueltas (las mismas que rompe la sierra)
         var filtro = new ContactFilter2D(); filtro.NoFilter();
@@ -103,18 +117,20 @@ public partial class Taladro
         for (int i = 0; i < n; i++)
         {
             var d = s_romper[i] != null ? s_romper[i].GetComponentInParent<Destructible>() : null;
-            if (d != null && d.isActiveAndEnabled) { d.Break(); rotas++; }
+            if (d == null || !d.isActiveAndEnabled) continue;
+            if (toca != null && !toca(s_romper[i].bounds)) continue;
+            d.Break(); rotas++;
         }
+        return rotas;
+    }
 
-        if (rotas > 0 && Time.time - ultimoGolpe > 0.12f)
-        {
-            ultimoGolpe = Time.time;
-            Sonidos.PlayEn(null, "roca_rompe", transform.position, Sonidos.EnPantalla);
-            // tiembla solo si se ve: un taladro lejos no sacude la pantalla
-            var cam = Camera.main != null ? Camera.main.GetComponent<CameraFollow2D>() : null;
-            if (cam != null && EnPantalla()) cam.Shake(0.15f, 0.12f);
-            PolvoDelTecho.Sacudir(col.bounds.center, 2f, 4, rb);
-        }
+    // Ruido de roca rota, temblor (solo si se ve: uno lejos no sacude la pantalla) y polvo del techo.
+    internal static void EfectoRomper(Vector2 donde, Rigidbody2D quien, float volumen = 1f)
+    {
+        Sonidos.PlayEn(null, "roca_rompe", donde, Sonidos.EnPantalla, volumen);
+        var cam = Camera.main != null ? Camera.main.GetComponent<CameraFollow2D>() : null;
+        if (cam != null && EnPantalla(donde)) cam.Shake(0.15f, 0.12f);
+        PolvoDelTecho.Sacudir(donde, 2f, 4, quien);
     }
 
     // Mientras baja, la cueva tiembla un poco: cae polvo del techo cerca.
@@ -127,7 +143,7 @@ public partial class Taladro
     }
 
     // Los bloques del tilemap que caen dentro de la caja se deshacen en pixeles.
-    int RomperBloques(Tilemap tm, Vector2 min, Vector2 max)
+    static int RomperBloques(Tilemap tm, Vector2 min, Vector2 max, System.Func<Bounds, bool> toca)
     {
         Vector3Int a = tm.WorldToCell(min), z = tm.WorldToCell(max);
         var tr = tm.GetComponent<TilemapRenderer>();
@@ -137,6 +153,12 @@ public partial class Taladro
             {
                 var celda = new Vector3Int(x, y, 0);
                 if (!tm.HasTile(celda)) continue;
+                if (toca != null)
+                {
+                    // el bloque, un poquito achicado: rozarlo con la puntita no lo rompe
+                    Vector3 tam = Vector3.Scale(tm.cellSize, tm.transform.lossyScale);
+                    if (!toca(new Bounds(tm.GetCellCenterWorld(celda), tam * 0.8f))) continue;
+                }
 
                 Sprite s = tm.GetSprite(celda);
                 Color color = tm.GetColor(celda);
