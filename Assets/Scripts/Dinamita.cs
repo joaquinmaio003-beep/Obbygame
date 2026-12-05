@@ -226,7 +226,7 @@ public class Dinamita : MonoBehaviour
 
         Vector2 centro = col.bounds.center;
         Sonidos.PlayEn(explosionSound, "dinamita_explota", centro, Sonidos.EnPantalla);
-        var cam = Camera.main != null ? Camera.main.GetComponent<CameraFollow2D>() : null;
+        var cam = CameraFollow2D.Principal;
         if (cam != null) cam.Shake(0.3f, 0.2f);
         PolvoDelTecho.Sacudir(centro, 2.5f, 6, rb);   // se sacude la cueva: cae polvo del techo
 

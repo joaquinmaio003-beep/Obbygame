@@ -135,9 +135,18 @@ public partial class PlayerController2D : MonoBehaviour
     public float DashChargeNormalized =>
         dashCooldown <= 0f ? 1f : 1f - Mathf.Clamp01(dashCdTimer / dashCooldown);
     public bool DashReady => !isDashing && dashCdTimer <= 0f;
-    // Sin control del jugador (festejo en la meta): no camina, no salta ni dashea, pero la fisica
-    // sigue (cae con su gravedad). Apagar el script entero lo dejaba flotando: la gravedad es de aca.
-    public bool ControlBloqueado { get; set; }
+    // Sin control del jugador (cinematicas, festejo en la meta): no camina, no salta ni dashea, pero
+    // la fisica sigue (cae con su gravedad). Apagar el script entero lo dejaba flotando.
+    // Cada uno que lo frena tiene su propio bloqueo: queda frenado mientras ALGUNO lo tenga. Antes
+    // era un solo si/no y el primero que lo soltaba le devolvia el control aunque otro lo siguiera frenando.
+    readonly System.Collections.Generic.HashSet<object> bloqueos = new();
+    public bool ControlBloqueado { get => bloqueos.Count > 0; set => BloquearControl(this, value); }
+
+    /// <summary>Frena (o suelta) a Obby de parte de 'quien'. Soltar algo que no lo frenaba no hace nada.</summary>
+    public void BloquearControl(object quien, bool bloquear)
+    {
+        if (bloquear) bloqueos.Add(quien); else bloqueos.Remove(quien);
+    }
 
     /// <summary>
     /// SALTO DE SUSTO: un saltito bajo en el lugar (aparece la sierra, arranca la emboscada).
@@ -256,7 +265,7 @@ public partial class PlayerController2D : MonoBehaviour
         rb.position = transform.position;
         rb.linearVelocity = Vector2.zero;
         Physics2D.SyncTransforms();
-        var camara = Camera.main != null ? Camera.main.GetComponent<CameraFollow2D>() : null;
+        var camara = CameraFollow2D.Principal;
         if (camara != null && camara.target == transform) camara.SnapToTarget();
     }
 

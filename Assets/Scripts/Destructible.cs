@@ -80,45 +80,8 @@ public class Destructible : MonoBehaviour
     void SpawnPieces()
     {
         var col = GetComponent<Collider2D>();
-        var sr = GetComponent<SpriteRenderer>();
         if (col == null) return;
-        Bounds b = col.bounds;
-
-        for (int i = 0; i < pieceCount; i++)
-        {
-            var go = new GameObject("Pedazo");
-            go.transform.position = new Vector3(
-                Random.Range(b.min.x, b.max.x),
-                Random.Range(b.min.y, b.max.y),
-                transform.position.z);
-
-            var psr = go.AddComponent<SpriteRenderer>();
-            if (pieceSprites != null && pieceSprites.Length > 0)
-            {
-                psr.sprite = pieceSprites[i % pieceSprites.Length];   // uno de cada uno, sin repetir
-            }
-            else if (sr != null)
-            {
-                psr.sprite = sr.sprite;                               // fallback: el propio sprite en chico
-                go.transform.localScale = transform.lossyScale * pieceScale;
-            }
-            if (sr != null)
-            {
-                psr.sortingLayerID = sr.sortingLayerID;
-                psr.sortingOrder = sr.sortingOrder + 1;
-                psr.sharedMaterial = sr.sharedMaterial;
-            }
-
-            var prb = go.AddComponent<Rigidbody2D>();
-            prb.gravityScale = pieceGravity;
-            // se abren hacia afuera alternando lados, asi no salen todos apilados al medio
-            float side = (i % 2 == 0) ? -1f : 1f;
-            float vx = side * Random.Range(0.6f, 1f) * pieceSideSpread;
-            float vy = Random.Range(0.5f, 1.1f);
-            prb.linearVelocity = new Vector2(vx, vy) * pieceForce;
-            prb.angularVelocity = Random.Range(-pieceSpin, pieceSpin);
-
-            Destroy(go, pieceLifetime);   // sin collider: son solo visuales
-        }
+        EnemigoFX.Pedazos(col.bounds, GetComponent<SpriteRenderer>(), pieceSprites, pieceCount, pieceScale,
+                          pieceGravity, pieceSideSpread, pieceForce, pieceSpin, pieceLifetime);
     }
 }

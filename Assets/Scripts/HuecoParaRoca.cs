@@ -82,7 +82,7 @@ public class HuecoParaRoca : MonoBehaviour
         Sonidos.Play(lockSound, "roca_encaja");
         if (cameraShake && Camera.main != null)
         {
-            var cam = Camera.main.GetComponent<CameraFollow2D>();
+            var cam = CameraFollow2D.Principal;
             if (cam != null) cam.Shake(0.25f, 0.2f);
         }
         onLocked?.Invoke();

@@ -102,7 +102,7 @@ public partial class PushableBox : MonoBehaviour
     {
         rb = GetComponent<Rigidbody2D>();
         col = GetComponent<Collider2D>();
-        if (Camera.main != null) cam = Camera.main.GetComponent<CameraFollow2D>();
+        cam = CameraFollow2D.Principal;
 
         // fisica de caida garantizada (que caiga con fuerza y no floti, y no la atraviesen)
         rb.bodyType = RigidbodyType2D.Dynamic;   // si estaba en Kinematic, no caia

@@ -1,12 +1,13 @@
-using System.Collections;
 using UnityEngine;
 
-// Parte de Enemy: mirar al jugador, piso, paredes y pendientes. Las variables y el Update estan en Enemy.cs
-public partial class Enemy
+// Parte de EnemigoBase: mirar al jugador, piso, paredes y pendientes. Funciona a cualquier escala
+// (todo se mide con el tamano real del cuerpo).
+public abstract partial class EnemigoBase
 {
-    // ---- facing / patrulla ----
+    // ---- mirar ----
+
     // Encara a Obby. Devuelve true si se dio vuelta.
-    bool FacePlayer()
+    protected bool FacePlayer()
     {
         if (player == null) return false;
         float dx = player.position.x - CentroX();
@@ -20,24 +21,21 @@ public partial class Enemy
 
     // Mientras esta atento no gira mas de una vez cada tanto: si Obby le pasa justo por encima
     // (o por debajo), no se pone a dar vueltas.
-    void EncararConCalma()
+    protected void EncararConCalma()
     {
         if (giroCd <= 0f && FacePlayer()) giroCd = 0.25f;
     }
 
     // Centro del CUERPO (el collider) en X. No es el centro del dibujo: adelante lleva el arma.
-    float CentroX() { return transform.position.x + col.offset.x * transform.lossyScale.x; }
+    protected float CentroX() { return transform.position.x + col.offset.x * transform.lossyScale.x; }
 
-    void Flip()
-    {
-        dir = -dir;
-        ApplyFacing();
-    }
+    protected void Flip() { dir = -dir; ApplyFacing(); }
 
-    void ApplyFacing()
+    protected void ApplyFacing()
     {
         var s = transform.localScale;
-        float x = Mathf.Abs(s.x) * dir; // conserva la escala que le pusiste
+        int sign = spriteFacesRight ? dir : -dir;
+        float x = Mathf.Abs(s.x) * sign;   // conserva la escala que le pusiste
         if (x == s.x) return;   // ya mira para ese lado
         // El dibujo se espeja, pero el CUERPO se queda donde estaba. Antes se espejaba todo sobre
         // el centro del dibujo y el cuerpo (que esta corrido hacia atras) saltaba al otro lado:
@@ -51,11 +49,13 @@ public partial class Enemy
         transform.position = p;
     }
 
-    // deteccion relativa al tamano real (bounds) -> funciona a cualquier escala
-    // Buffers y filtro reutilizables (no reservan memoria por frame).
-    static readonly RaycastHit2D[] s_hitBuf = new RaycastHit2D[8];
-    static readonly Collider2D[] s_colBuf = new Collider2D[8];
-    ContactFilter2D GroundFilter()
+    // ---- piso y paredes ----
+
+    // Buffers reutilizables (no reservan memoria por frame).
+    protected static readonly RaycastHit2D[] s_hitBuf = new RaycastHit2D[8];
+    protected static readonly Collider2D[] s_colBuf = new Collider2D[8];
+
+    protected ContactFilter2D GroundFilter()
     {
         var f = new ContactFilter2D();
         f.useTriggers = Physics2D.queriesHitTriggers;
@@ -65,9 +65,9 @@ public partial class Enemy
 
     // Raycast contra el piso pero IGNORANDO los cajones empujables (PushableBox); devuelve el hit MAS CERCANO.
     // Asi el enemigo no se trepa ni se queda parado arriba de una caja.
-    RaycastHit2D GroundRayNoBox(Vector2 origin, Vector2 dir, float dist)
+    protected RaycastHit2D GroundRayNoBox(Vector2 origin, Vector2 direction, float dist)
     {
-        int n = Physics2D.Raycast(origin, dir, GroundFilter(), s_hitBuf, dist);
+        int n = Physics2D.Raycast(origin, direction, GroundFilter(), s_hitBuf, dist);
         RaycastHit2D best = default; float bestD = float.MaxValue;
         for (int i = 0; i < n; i++)
         {
@@ -82,8 +82,14 @@ public partial class Enemy
         return best;
     }
 
-    // ¿El enemigo esta metido DENTRO de una caja? (para poder salir en vez de quedar trabado)
-    bool OverlappingBox()
+    /// <summary>El rayo con el que busca el piso debajo. 'pies' = altura de sus pies (la sierra lo usa).</summary>
+    protected virtual RaycastHit2D RayoPiso(Vector2 origen, float largo, float pies)
+    {
+        return GroundRayNoBox(origen, Vector2.down, largo);
+    }
+
+    // ¿Esta metido DENTRO de una caja? (para poder salir en vez de quedar trabado)
+    protected bool OverlappingBox()
     {
         int n = Physics2D.OverlapBox(col.bounds.center, col.bounds.size, 0f, GroundFilter(), s_colBuf);
         for (int i = 0; i < n; i++)
@@ -93,8 +99,8 @@ public partial class Enemy
 
     // ¿Puede seguir caminando hacia 'dir'? Detecta pared/escalon alto y precipicio,
     // PERO deja bajar y subir pendientes (colinas). La caja cuenta como obstaculo (no la atraviesa),
-    // salvo que el enemigo ya este metido adentro de una caja -> la ignora para poder salir.
-    bool CanAdvance()
+    // salvo que ya este metido adentro de una caja -> la ignora para poder salir.
+    protected virtual bool CanAdvance()
     {
         Bounds b = col.bounds;
         float ahead = b.extents.x + wallCheckMargin;
@@ -119,33 +125,44 @@ public partial class Enemy
 
     // Apoyarse en el piso o CAERSE con gravedad (ej: la roca lo empujo fuera de un borde).
     // Antes no tenia caida: sin piso quedaba flotando en el aire y dandose vuelta.
-    void SnapToGround()
+    protected virtual void SnapToGround()
     {
         if (SuperficieDebajo(out float superficieY))
         {
             enElAire = false;
             fallVel = 0f;
-            float pivotToFoot = transform.position.y - col.bounds.min.y; // pivote respecto a la base del collider
-            transform.position = new Vector3(transform.position.x, superficieY + pivotToFoot, transform.position.z);
+            ApoyarEn(superficieY);
             return;
         }
+        Caer(Vector3.zero);
+    }
 
-        // nada abajo: se cae acelerando, como la sierra
+    // Pega los pies a esa altura.
+    protected void ApoyarEn(float superficieY)
+    {
+        float pivotToFoot = transform.position.y - col.bounds.min.y; // pivote respecto a la base del collider
+        transform.position = new Vector3(transform.position.x, superficieY + pivotToFoot, transform.position.z);
+    }
+
+    // Nada abajo: se cae acelerando ('costado' = lo que avanza de costado en este paso).
+    // Si se va al pozo, muere (fuera de pantalla: sin efectos).
+    protected void Caer(Vector3 costado)
+    {
         enElAire = true;
         fallVel = Mathf.Min(fallVel + fallGravity * Time.fixedDeltaTime, maxFallSpeed);
-        transform.position += Vector3.down * (fallVel * Time.fixedDeltaTime);
-        if (transform.position.y < killY) { EmpezarMuerte(); Desaparecer(); }   // se fue al pozo (fuera de pantalla: sin efectos)
+        transform.position += Vector3.down * (fallVel * Time.fixedDeltaTime) + costado;
+        if (transform.position.y < killY) { EmpezarMuerte(); Desaparecer(); }
     }
 
     // Superficie lo bastante horizontal como para caminarla (normal mirando para arriba).
-    bool EsPendienteCaminable(RaycastHit2D h)
+    protected bool EsPendienteCaminable(RaycastHit2D h)
     {
         return h.normal.y >= Mathf.Cos(maxSlopeAngle * Mathf.Deg2Rad);
     }
 
     // Hay una PARED de verdad adelante? Una COLINA no cuenta: si la superficie esta
     // inclinada menos que maxSlopeAngle la sube caminando en vez de darse vuelta.
-    bool ParedAdelante(Vector2 origen, Vector2 dirv, float dist, bool ignorarCaja)
+    protected bool ParedAdelante(Vector2 origen, Vector2 dirv, float dist, bool ignorarCaja)
     {
         int n = Physics2D.Raycast(origen, dirv, GroundFilter(), s_hitBuf, dist);
         for (int i = 0; i < n; i++)
@@ -161,9 +178,10 @@ public partial class Enemy
     }
 
     // Busca el piso bajo el cuerpo con TRES rayos (talon, centro y punta) y se queda con la
-    // superficie mas ALTA. Con un solo rayo al centro, en una colina el cuerpo queda medio
-    // hundido (subiendo) o medio flotando en el aire (bajando) en vez de seguir la pendiente.
-    bool SuperficieDebajo(out float superficieY)
+    // superficie mas ALTA, como apoyaria una caja de verdad. Con un solo rayo al centro, en una
+    // colina el cuerpo queda medio hundido (subiendo) o medio flotando (bajando); guiandose por la
+    // punta del pie, bajando se hundia un poco cada frame hasta trabarse.
+    protected bool SuperficieDebajo(out float superficieY)
     {
         Bounds b = col.bounds;
         // alcance corto: si no hay piso cerca se CAE con gravedad (ver SnapToGround)
@@ -173,14 +191,10 @@ public partial class Enemy
         float offset = b.extents.x - Mathf.Min(0.05f, b.extents.x * 0.5f);
         superficieY = 0f; bool hay = false;
 
-        // Tres rayos (centro, punta y talon) y se apoya en la superficie MAS ALTA, como
-        // apoyaria una caja de verdad. Asi nunca queda enterrado en la colina: si se guiaba
-        // por la punta del pie, bajando se hundia un poco cada frame hasta que el rayo salia
-        // desde adentro del piso y se trababa sin poder bajar.
         for (int i = 0; i < 3; i++)
         {
             float x = b.center.x + ((i == 0) ? 0f : ((i == 1) ? offset : -offset));
-            RaycastHit2D h = GroundRayNoBox(new Vector2(x, b.center.y), Vector2.down, reach);
+            RaycastHit2D h = RayoPiso(new Vector2(x, b.center.y), reach, b.min.y);
             if (h.collider == null) continue;
             if (h.point.y > b.min.y + subidaMax) continue;   // escalon alto: no se teletransporta arriba
             if (!hay || h.point.y > superficieY) { superficieY = h.point.y; hay = true; }

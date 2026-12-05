@@ -111,7 +111,6 @@ public class PersecucionSierra : MonoBehaviour
     bool corriendo;
     bool atrapando;         // Obby se cayo: la sierra se le viene encima
     float tiempoAtrapando;
-    bool bloqueeControl;    // este script dejo quieto a Obby (para devolverle el control pase lo que pase)
     float tramoIni;         // donde aparecio la sierra: ahi empieza el tramo
     float copaMasBaja;      // altura de la copa mas baja (NaN si no se pudo medir)
 
@@ -125,7 +124,7 @@ public class PersecucionSierra : MonoBehaviour
 
     void Start()
     {
-        if (Camera.main != null) cam = Camera.main.GetComponent<CameraFollow2D>();
+        cam = CameraFollow2D.Principal;
         if (sierra == null)
         {
             Debug.LogWarning("PersecucionSierra: falta asignar la Sierra.", this);
@@ -285,8 +284,7 @@ public class PersecucionSierra : MonoBehaviour
     void BloquearControl(bool bloquear)
     {
         if (obby == null) return;
-        if (bloquear) { obby.ControlBloqueado = true; bloqueeControl = true; }
-        else if (bloqueeControl) { obby.ControlBloqueado = false; bloqueeControl = false; }
+        obby.BloquearControl(this, bloquear);
     }
 
     // El arbol titila (aviso para saltar) y se viene abajo.

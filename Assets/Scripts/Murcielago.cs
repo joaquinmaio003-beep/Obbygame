@@ -43,6 +43,14 @@ public class Murcielago : MonoBehaviour
     [Tooltip("El lugar nuevo tiene que estar al menos a esta distancia del anterior.")]
     public float distanciaMinima = 2f;
 
+    [Header("Ojos")]
+    [Tooltip("Quieto, le brillan los ojos en la oscuridad (y parpadea cada tanto). Volando se apagan.")]
+    public bool ojosBrillan = true;
+    public Color colorOjos = new Color(1f, 0.25f, 0.2f, 1f);
+    public float luzOjos = 3f;
+    [Tooltip("Donde estan los ojos en el dibujo quieto, desde las patitas (izquierdo; el derecho es el espejo).")]
+    public Vector2 posicionOjo = new Vector2(-0.078f, 0.25f);
+
     float cuerpo = 0.12f;        // radio del cuerpo para no meterse en las paredes (sale del dibujo)
     float alturaCentro = 0.22f;  // del punto de apoyo (patitas) al centro del cuerpo
 
@@ -71,6 +79,7 @@ public class Murcielago : MonoBehaviour
 
     void Update()
     {
+        Ojos();
         if (estado == Estado.Quieto) { Quieto(); return; }
 
         // aletea
@@ -270,5 +279,34 @@ public class Murcielago : MonoBehaviour
             Gizmos.color = new Color(0.6f, 1f, 0.5f, 0.35f);
             Gizmos.DrawWireSphere(c, radioMudanza);
         }
+    }
+
+    // ---- ojos que brillan ----
+
+    UnityEngine.Rendering.Universal.Light2D ojoIzq, ojoDer;
+    float proximoParpadeo, abreOjosEn;
+
+    // Quieto: dos lucecitas chiquitas sobre los ojos del dibujo (en lo oscuro se ven solo los ojos).
+    // Cada tanto parpadea. Volando se apagan.
+    void Ojos()
+    {
+        if (!ojosBrillan) return;
+        if (ojoIzq == null)
+        {
+            Vector3 izq = new Vector3(posicionOjo.x, posicionOjo.y, 0f), der = new Vector3(-posicionOjo.x, posicionOjo.y, 0f);
+            ojoIzq = Luces.Punto(transform, transform.TransformPoint(izq), colorOjos, 0f, 0.12f, "Ojo");
+            ojoDer = Luces.Punto(transform, transform.TransformPoint(der), colorOjos, 0f, 0.12f, "Ojo");
+            proximoParpadeo = Time.time + Random.Range(2f, 6f);
+        }
+        if (Time.time >= proximoParpadeo)
+        {
+            abreOjosEn = Time.time + 0.15f;
+            proximoParpadeo = Time.time + Random.Range(2f, 6f);
+        }
+        bool prendidos = estado == Estado.Quieto && Time.time >= abreOjosEn;
+        float objetivo = prendidos ? luzOjos : 0f;
+        float i = Mathf.MoveTowards(ojoIzq.intensity, objetivo, luzOjos * Time.deltaTime * 8f);
+        ojoIzq.intensity = ojoDer.intensity = i;
+        ojoIzq.enabled = ojoDer.enabled = i > 0.001f;
     }
 }

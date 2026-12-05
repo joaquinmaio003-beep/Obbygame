@@ -234,6 +234,14 @@ MonoBehaviour:
   encendido: 1.6
   verArrancar: 0.8
   arranqueSound: {fileID: 0}
+  explosion:
+  - {fileID: 21300000, guid: aa3287fe45f2e7f8375631a141e3aee5, type: 3}
+  - {fileID: 21300000, guid: 9c22c35633a242ea03a3ef3198f64d9b, type: 3}
+  - {fileID: 21300000, guid: 5b7541c990de64554f426cdd0147159b, type: 3}
+  - {fileID: 21300000, guid: 90c265413fe0c8d6a900bd4150fc4e51, type: 3}
+  - {fileID: 21300000, guid: 669c74fe47188e75a10a616cdcaa5bae, type: 3}
+  - {fileID: 21300000, guid: 10a7ee5726befce4233c878886d2e270, type: 3}
+  explosionFps: 12
 --- !u!1 &4410000000000000011
 GameObject:
   m_ObjectHideFlags: 0

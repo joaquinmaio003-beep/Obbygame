@@ -159,6 +159,7 @@ public partial class PlayerAnimator : MonoBehaviour
             Luces.Punto(transform, sr.bounds.center, softLightColor, softLightIntensity, softLightRadius, "Luz de Obby");
         if (lantern)   // hija del dibujo: se da vuelta y se mueve con Obby
             luzLinterna = Luces.Punto(visual, visual.TransformPoint(lanternOffset), lanternColor, lanternIntensity, lanternRadius, "Linterna");
+        if (lantern) AmbienteCueva.Asegurar();   // nivel de cueva: eco, gotas, polvo y brillos
 
         Play(idle, State.Idle, true);
     }

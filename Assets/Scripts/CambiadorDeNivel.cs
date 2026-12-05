@@ -77,7 +77,7 @@ public class CambiadorDeNivel : MonoBehaviour
         // (Celebrate Time en 0) pasa directo al fundido.
         if (celebrateTime > 0f)
         {
-            var cam = Camera.main != null ? Camera.main.GetComponent<CameraFollow2D>() : null;
+            var cam = CameraFollow2D.Principal;
             if (cam != null) cam.Acercar();
 
             // saluda recien al tocar el piso (en el aire el saludo se cortaba). Con tope, por si la meta esta sobre un pozo.

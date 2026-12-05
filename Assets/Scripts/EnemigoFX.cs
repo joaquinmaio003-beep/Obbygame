@@ -161,4 +161,43 @@ public static class EnemigoFX
             yield return null;
         }
     }
+
+    /// <summary>
+    /// Pedazos que se abren hacia afuera y caen, y se destruyen solos (sin collider: son solo
+    /// visuales). Uno de cada sprite de 'sprites', en orden; sin sprites usa el dibujo de
+    /// 'origen' en chico ('escala'). Lo usan las plataformas que se rompen y los rompibles.
+    /// </summary>
+    public static void Pedazos(Bounds b, SpriteRenderer origen, Sprite[] sprites, int cantidad, float escala,
+                               float gravedad, float abrir, float fuerza, float giro, float vida)
+    {
+        float z = origen != null ? origen.transform.position.z : 0f;
+        for (int i = 0; i < cantidad; i++)
+        {
+            var go = new GameObject("Pedazo");
+            go.transform.position = new Vector3(Random.Range(b.min.x, b.max.x), Random.Range(b.min.y, b.max.y), z);
+
+            var psr = go.AddComponent<SpriteRenderer>();
+            if (sprites != null && sprites.Length > 0) psr.sprite = sprites[i % sprites.Length];   // no se repiten
+            else if (origen != null)
+            {
+                psr.sprite = origen.sprite;
+                go.transform.localScale = origen.transform.lossyScale * escala;
+            }
+            if (origen != null)
+            {
+                psr.sortingLayerID = origen.sortingLayerID;
+                psr.sortingOrder = origen.sortingOrder + 1;   // al frente de lo que se rompio
+                psr.sharedMaterial = origen.sharedMaterial;
+            }
+
+            var prb = go.AddComponent<Rigidbody2D>();
+            prb.gravityScale = gravedad;
+            // se abren hacia afuera alternando lados, asi no salen todos apilados al medio
+            float side = (i % 2 == 0) ? -1f : 1f;
+            prb.linearVelocity = new Vector2(side * Random.Range(0.6f, 1f) * abrir, Random.Range(0.5f, 1.1f)) * fuerza;
+            prb.angularVelocity = Random.Range(-giro, giro);
+
+            Object.Destroy(go, vida);
+        }
+    }
 }

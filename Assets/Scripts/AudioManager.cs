@@ -50,6 +50,7 @@ public class AudioManager : MonoBehaviour
             musicSource = gameObject.AddComponent<AudioSource>();
             musicSource.loop = true;
             musicSource.playOnAwake = false;
+            musicSource.reverbZoneMix = 0f;   // la musica no hace eco en la cueva (los efectos si)
         }
         if (sfxPool == null || sfxPool.Length == 0)
         {

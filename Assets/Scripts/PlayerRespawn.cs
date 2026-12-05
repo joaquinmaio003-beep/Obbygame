@@ -77,7 +77,7 @@ public class PlayerRespawn : MonoBehaviour
         anim = GetComponent<PlayerAnimator>();
         checkpoint = startPoint != null ? startPoint.position : transform.position;
         lives = maxLives;
-        if (Camera.main != null) cam = Camera.main.GetComponent<CameraFollow2D>();
+        cam = CameraFollow2D.Principal;
     }
 
     void Update()
@@ -283,9 +283,7 @@ public class PlayerRespawn : MonoBehaviour
         PushableBox.ResetAll();        // rocas empujables en su lugar (si no, podias quedar trabado)
         Emboscada.ResetAll();          // los enemigos de las emboscadas desaparecen y las zonas se rearman
         FallingSpike.ResetAll();       // los pinchos que cayeron vuelven a colgar
-        Enemy.ResetAll();              // enemigos: los muertos reaparecen y todos vuelven a su lugar
-        WarriorEnemy.ResetAll();
-        EnemigoSierra.ResetAll();
+        EnemigoBase.ResetAll();        // soldados (tirador, guerrero, sierra): los muertos reaparecen y todos vuelven a su lugar
         foreach (var bala in FindObjectsByType<EnemyProjectile>(FindObjectsSortMode.None))
             Destroy(bala.gameObject);  // las balas que venian en el aire
         Dinamita.ResetAll();           // las dinamitas tiradas (en el aire o con la mecha prendida)

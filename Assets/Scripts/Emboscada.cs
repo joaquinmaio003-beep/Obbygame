@@ -125,7 +125,6 @@ public partial class Emboscada : MonoBehaviour
     int caidos;           // cuantos ya hizo aparecer
     bool disparada;       // ya arranco (no vuelve a dispararse hasta rearmarse)
     bool activa;          // siguen llegando enemigos
-    bool bloqueeControl;
     float esperarHasta;   // los que llegan antes de este momento esperan parados (dura la cinematica)
     float cuentaAbajo;    // reparte quienes entran desde abajo (ver fromBelow)
     Vector2 ultimoPie;    // donde quedo (o va a quedar) parado el ultimo que llego
@@ -145,7 +144,7 @@ public partial class Emboscada : MonoBehaviour
 
     void Start()
     {
-        if (Camera.main != null) cam = Camera.main.GetComponent<CameraFollow2D>();
+        cam = CameraFollow2D.Principal;
         if (enemyPrefabs == null || enemyPrefabs.Length == 0)
             Debug.LogWarning("Emboscada: falta poner al menos un prefab de enemigo en Enemy Prefabs.", this);
     }
@@ -325,8 +324,7 @@ public partial class Emboscada : MonoBehaviour
     void BloquearControl(bool bloquear)
     {
         if (obby == null) return;
-        if (bloquear) { obby.ControlBloqueado = true; bloqueeControl = true; }
-        else if (bloqueeControl) { obby.ControlBloqueado = false; bloqueeControl = false; }
+        obby.BloquearControl(this, bloquear);
     }
 
     // ---------------- volver al checkpoint ----------------

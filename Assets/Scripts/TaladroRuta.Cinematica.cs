@@ -19,7 +19,7 @@ public partial class TaladroRuta
     [Tooltip("Sonido al encenderse. Vacio = el de fabrica.")]
     public AudioClip arranqueSound;
 
-    bool cinematicaVista, bloqueeControl;
+    bool cinematicaVista, enCinematica;
     Transform foco;
     CameraFollow2D cam;
 
@@ -36,7 +36,7 @@ public partial class TaladroRuta
     IEnumerator Encender()
     {
         cinematicaVista = true;
-        cam = Camera.main != null ? Camera.main.GetComponent<CameraFollow2D>() : null;
+        cam = CameraFollow2D.Principal;
         Bloquear(true);
         if (cam != null) cam.Enfocar(foco);
         yield return new WaitForSeconds(verAntes);
@@ -80,14 +80,14 @@ public partial class TaladroRuta
     void Bloquear(bool si)
     {
         if (obbyPc == null) return;
-        if (si) { obbyPc.ControlBloqueado = true; bloqueeControl = true; }
-        else if (bloqueeControl) { obbyPc.ControlBloqueado = false; bloqueeControl = false; }
+        obbyPc.BloquearControl(this, si);
+        enCinematica = si;
     }
 
     // por si se corta en el medio (volver al checkpoint): devuelve todo
     void TerminarCinematica()
     {
-        if (cam != null && bloqueeControl) cam.SoltarFoco();
+        if (cam != null && enCinematica) cam.SoltarFoco();
         Bloquear(false);
     }
 }

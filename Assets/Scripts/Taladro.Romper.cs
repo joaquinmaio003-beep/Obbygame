@@ -128,7 +128,7 @@ public partial class Taladro
     internal static void EfectoRomper(Vector2 donde, Rigidbody2D quien, float volumen = 1f)
     {
         Sonidos.PlayEn(null, "roca_rompe", donde, Sonidos.EnPantalla, volumen);
-        var cam = Camera.main != null ? Camera.main.GetComponent<CameraFollow2D>() : null;
+        var cam = CameraFollow2D.Principal;
         if (cam != null && EnPantalla(donde)) cam.Shake(0.15f, 0.12f);
         PolvoDelTecho.Sacudir(donde, 2f, 4, quien);
     }

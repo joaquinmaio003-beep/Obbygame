@@ -216,49 +216,11 @@ public class BreakablePlatform : MonoBehaviour
             if (enemigo != null) enemigo.CaerYMorir(gravedad, enemyFallTime);
         }
     }
-    // Crea pedazos (a partir de los sprites cargados) que salen despedidos y caen, y se destruyen solos.
+    // Pedazos que salen despedidos y caen, y se destruyen solos.
     void SpawnPieces()
     {
-        Bounds b = col.bounds;
-        for (int i = 0; i < pieceCount; i++)
-        {
-            var go = new GameObject("Pedazo");
-            go.transform.position = new Vector3(
-                Random.Range(b.min.x, b.max.x),
-                Random.Range(b.min.y, b.max.y),
-                transform.position.z);
-
-            var psr = go.AddComponent<SpriteRenderer>();
-            if (pieceSprites != null && pieceSprites.Length > 0)
-            {
-                // uno de CADA pedazo, en orden: no se repiten ni parecen de mas
-                psr.sprite = pieceSprites[i % pieceSprites.Length];
-            }
-            else if (sr != null)
-            {
-                // fallback: el propio sprite de la plataforma, en chico
-                psr.sprite = sr.sprite;
-                go.transform.localScale = transform.lossyScale * pieceScale;
-            }
-            if (sr != null)
-            {
-                psr.sortingLayerID = sr.sortingLayerID;
-                psr.sortingOrder = sr.sortingOrder + 1; // al frente de la plataforma
-                psr.sharedMaterial = sr.sharedMaterial;
-            }
-
-            var prb = go.AddComponent<Rigidbody2D>();
-            prb.gravityScale = pieceGravity;
-            // se abre hacia AFUERA: el pedazo que nacio a la izquierda vuela a la izquierda y
-            // viceversa, con una velocidad lateral minima para que no salgan todos apilados al medio.
-            float side = (i % 2 == 0) ? -1f : 1f; // alterna izquierda/derecha: siempre se abren parejo
-            float vx = side * Random.Range(0.6f, 1f) * pieceSideSpread;
-            float vy = Random.Range(0.5f, 1.1f);
-            prb.linearVelocity = new Vector2(vx, vy) * pieceForce;
-            prb.angularVelocity = Random.Range(-pieceSpin, pieceSpin);
-
-            Destroy(go, pieceLifetime); // sin collider: son solo visuales, caen y desaparecen
-        }
+        EnemigoFX.Pedazos(col.bounds, sr, pieceSprites, pieceCount, pieceScale,
+                          pieceGravity, pieceSideSpread, pieceForce, pieceSpin, pieceLifetime);
     }
 
     // Prende/apaga el collider y el sprite (romper = apagar; reaparecer = prender).

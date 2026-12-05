@@ -175,7 +175,7 @@ public partial class Taladro : MonoBehaviour
             // 2) prende el fuego y BAJA (si Obby esta encima, se quema)
             PonerFuego(true);
             if (fireSound != null && AudioManager.Instance != null)
-                AudioManager.Instance.PlaySFX(fireSound, VolumenPorDistancia());   // solo cerca: lejos no suena
+                AudioManager.Instance.PlaySFX(fireSound, Sonidos.Volumen(transform.position, soundDistance));   // solo cerca: lejos no suena
             bajando = true;
             yield return Mover(inicio + Vector2.down * dropDistance, dropSpeed);
             bajando = false;
@@ -187,15 +187,6 @@ public partial class Taladro : MonoBehaviour
             // 4) vuelve a su lugar
             yield return Mover(inicio, returnSpeed);
         }
-    }
-
-    // Que tan fuerte se escucha desde donde esta la camara: entero cerca, se va apagando de la
-    // mitad de Sound Distance para afuera, y nada mas lejos. (Antes sonaba igual en todo el nivel.)
-    float VolumenPorDistancia()
-    {
-        if (soundDistance <= 0f || Camera.main == null) return 1f;
-        float d = Vector2.Distance(Camera.main.transform.position, transform.position);
-        return 1f - Mathf.InverseLerp(soundDistance * 0.5f, soundDistance, d);
     }
 
     IEnumerator Mover(Vector2 destino, float velocidad)
@@ -253,9 +244,15 @@ public partial class Taladro : MonoBehaviour
                 new Vector2(tipSize.x * Mathf.Abs(escala.x), tipSize.y * Mathf.Abs(escala.y)));
     }
 
-    // Todo lo que este en esa zona: Obby pierde una vida (una sola vez; despues queda
-    // invulnerable un rato, lo maneja PlayerRespawn) y los enemigos mueren.
-    void Golpear(Vector2 centro, Vector2 tam)
+    void Golpear(Vector2 centro, Vector2 tam) { GolpearEn(centro, tam, rb); }
+
+    /// <summary>
+    /// Todo lo que este en esa zona: Obby pierde una vida (una sola vez; despues queda invulnerable
+    /// un rato, lo maneja PlayerRespawn) y los enemigos mueren. propio = el cuerpo del que pega
+    /// (no se golpea a si mismo). toca (opcional): solo lo que esa forma toca de verdad.
+    /// Lo usan los dos taladros.
+    /// </summary>
+    internal static void GolpearEn(Vector2 centro, Vector2 tam, Rigidbody2D propio, System.Func<Bounds, bool> toca = null)
     {
         var filtro = new ContactFilter2D();
         filtro.NoFilter();   // incluye triggers: los enemigos tienen el collider en trigger
@@ -266,11 +263,12 @@ public partial class Taladro : MonoBehaviour
             var c = s_buf[i];
             // Obby y los enemigos siempre tienen Rigidbody2D: el piso, las paredes y el propio taladro
             // se saltean sin buscarles nada (la punta pasa todo el ciclo tocando alguno)
-            if (c == null || c.attachedRigidbody == null || c.attachedRigidbody == rb) continue;
+            if (c == null || c.attachedRigidbody == null || c.attachedRigidbody == propio) continue;
+            if (toca != null && !toca(c.bounds)) continue;
             if (!obbyGolpeado)
             {
                 var resp = c.GetComponentInParent<PlayerRespawn>();
-                if (resp != null) { resp.Hurt(transform.position); obbyGolpeado = true; continue; }
+                if (resp != null) { resp.Hurt(centro); obbyGolpeado = true; continue; }
             }
             var enemigo = c.GetComponentInParent<IStunnable>();
             if (enemigo != null) enemigo.Defeat();

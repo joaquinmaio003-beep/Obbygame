@@ -7,6 +7,17 @@ using UnityEngine;
 [RequireComponent(typeof(Camera))]
 public class CameraFollow2D : MonoBehaviour
 {
+    static CameraFollow2D s_principal;
+    /// <summary>La camara del nivel (la de la Main Camera), o null si no hay. Se busca una sola vez por nivel.</summary>
+    public static CameraFollow2D Principal
+    {
+        get
+        {
+            if (s_principal == null && Camera.main != null) s_principal = Camera.main.GetComponent<CameraFollow2D>();
+            return s_principal;
+        }
+    }
+
     public Transform target;
     [Tooltip("Cuanto mas alto, mas rapido llega al objetivo.")]
     public float smooth = 8f;

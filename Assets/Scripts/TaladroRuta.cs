@@ -63,7 +63,6 @@ public partial class TaladroRuta : MonoBehaviour
     public PolygonCollider2D punta;
 
     static readonly List<TaladroRuta> todos = new();
-    static readonly Collider2D[] s_buf = new Collider2D[16];
     static readonly WaitForFixedUpdate s_pasoFisica = new WaitForFixedUpdate();
 
     Rigidbody2D rb;
@@ -82,6 +81,7 @@ public partial class TaladroRuta : MonoBehaviour
     Vector2[] puntaLocal, puntaMundo;   // la forma de la punta (en el mundo se recalcula cada paso)
     Vector2[] cuerpoLocal, cuerpoMundo; // la forma del cuerpo (el Polygon Collider del objeto)
     System.Func<Bounds, bool> tocaParaRomper;
+    System.Func<Bounds, bool> tocaPunta;
 
     void Awake()
     {
@@ -122,6 +122,7 @@ public partial class TaladroRuta : MonoBehaviour
             cuerpoMundo = new Vector2[cuerpoLocal.Length];
         }
         tocaParaRomper = TocaParaRomper;
+        tocaPunta = TocaPunta;
         if (cuadros != null && cuadros.Length > 0 && cuadros[0] != null) sr.sprite = cuadros[0];
         CrearFoco();
         CrearFarol();
@@ -249,6 +250,8 @@ public partial class TaladroRuta : MonoBehaviour
         ActualizarPunta();
         Golpear();
         if (rompiendo) Romper();
+        if (rompiendo) ControlarQueNoQuedeAtras();
+        ControlarArriba();   // TaladroRuta.Persecucion.cs
     }
 
     // ---- la forma de la punta y del cuerpo ----
@@ -333,23 +336,7 @@ public partial class TaladroRuta : MonoBehaviour
     void Golpear()
     {
         Bounds caja = CajaPunta();
-        var filtro = new ContactFilter2D();
-        filtro.NoFilter();   // incluye triggers: los enemigos tienen el collider en trigger
-        int n = Physics2D.OverlapBox(caja.center, caja.size, 0f, filtro, s_buf);
-        bool obbyGolpeado = false;
-        for (int i = 0; i < n; i++)
-        {
-            var c = s_buf[i];
-            if (c == null || c.attachedRigidbody == null || c.attachedRigidbody == rb) continue;
-            if (!TocaPunta(c.bounds)) continue;   // en la caja pero no en el triangulo: no pega
-            if (!obbyGolpeado)
-            {
-                var resp = c.GetComponentInParent<PlayerRespawn>();
-                if (resp != null) { resp.Hurt(caja.center); obbyGolpeado = true; continue; }
-            }
-            var enemigo = c.GetComponentInParent<IStunnable>();
-            if (enemigo != null) enemigo.Defeat();
-        }
+        Taladro.GolpearEn(caja.center, caja.size, rb, tocaPunta);   // en la caja pero no en el triangulo: no pega
     }
 
     // --- llevar a Obby parado encima (como la plataforma movil) ---
@@ -381,6 +368,7 @@ public partial class TaladroRuta : MonoBehaviour
         foreach (var p in GetComponentsInChildren<PlayerController2D>()) p.transform.SetParent(null, true);
         moviendo = false; rompiendo = false; animT = 0f; animVel = 1f;
         motorPrendido = false; encendiendo = false;   // vuelve a esperar apagado
+        ReiniciarPersecucion();
         rb.position = puntos[0];
         transform.position = new Vector3(puntos[0].x, puntos[0].y, transform.position.z);
         if (cuadros != null && cuadros.Length > 0 && cuadros[0] != null) sr.sprite = cuadros[0];

@@ -42,8 +42,7 @@ public partial class WarriorEnemy
         float x = CentroX(), y = transform.position.y;
         for (int i = 0; i < todos.Count; i++)
         {
-            WarriorEnemy o = todos[i];
-            if (o == this || o.muerto || !o.gameObject.activeInHierarchy) continue;
+            if (!(todos[i] is WarriorEnemy o) || o == this || o.muerto || !o.gameObject.activeInHierarchy) continue;
             if (!o.acomodado && (acomodado || o.turno > turno)) continue;   // recien llegado: se acomoda el, no yo
             if (Mathf.Abs(o.transform.position.y - y) > 1.2f) continue;     // en otro piso, o todavia cayendo: no estorba
             float dx = (o.CentroX() - x) * dir;
