@@ -13,7 +13,7 @@ public partial class AmbienteCueva
     public Color colorGota = new Color(0.6f, 0.8f, 1f, 0.9f);
     [Tooltip("Gravedad de la gota.")]
     public float gravedadGota = 20f;
-    [Tooltip("Sonido al caer al piso (opcional, no hay uno de fabrica).")]
+    [Tooltip("Sonido al caer al piso (opcional: vacio = sin sonido).")]
     public AudioClip sonidoGota;
     [Range(0f, 1f)] public float volumenGota = 0.35f;
 

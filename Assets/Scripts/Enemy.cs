@@ -29,10 +29,12 @@ public class Enemy : EnemigoBase
     public Vector2 fireOffset = new Vector2(0.4f, 0.4f);
     [Tooltip("Distancia (radial) a la que detecta a Obby. Saltar no te saca del rango.")]
     public float shootRange = 7f;
+    [Tooltip("Te ve aunque haya paredes o roca en el medio (los mineros de la TNT del nivel 6). Apagado = solo si no hay nada entre los dos.")]
+    public bool veATravesDeParedes = false;
     public float shootCooldown = 1.5f;
     [Tooltip("Tiempo de la anim de disparo antes de soltar el tiro.")]
     public float shootWindup = 0.4f;
-    [Tooltip("Al disparar.")]
+    [Tooltip("Al disparar. Vacio en el minero de la TNT = el de fabrica (al revolear la dinamita).")]
     public AudioClip shootSound;
 
     bool isShooting;
@@ -42,6 +44,13 @@ public class Enemy : EnemigoBase
     protected override bool Atacando => isShooting;
     protected override void CortarAtaque() { isShooting = false; }
     protected override void ReiniciarEstado() { shootCdTimer = 0f; }
+
+    // con 'Ve A Traves De Paredes' alcanza con que Obby este vivo y en rango (el rango lo mira Update)
+    protected override bool CanSeePlayer()
+    {
+        if (!veATravesDeParedes) return base.CanSeePlayer();
+        return player != null && !PlayerRespawn.ObbyMuerto(player);
+    }
 
     // la piedra de Obby: flash + stun (sin moverlo, para no buguearlo contra paredes/bordes)
     public override void HitByRock(Vector2 fromPos)
@@ -128,7 +137,9 @@ public class Enemy : EnemigoBase
             var tnt = go.GetComponent<Dinamita>();
             if (tnt != null)
                 tnt.Lanzar(player != null ? (Vector2)player.position : (Vector2)spawn + new Vector2(dir * 3f, 0f));
-            Sonidos.PlayEn(shootSound, transform.position, Sonidos.EnPantalla);
+            // el minero de la TNT tiene su sonido de fabrica al revolearla; el tirador usa el suyo
+            if (tnt != null) Sonidos.PlayEn(shootSound, "dinamita_tira", transform.position, Sonidos.EnPantalla);
+            else Sonidos.PlayEn(shootSound, transform.position, Sonidos.EnPantalla);
         }
 
         shootCdTimer = shootCooldown;

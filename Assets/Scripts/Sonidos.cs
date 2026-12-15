@@ -46,14 +46,35 @@ public static class Sonidos
     /// </summary>
     public static void PlayEn(AudioClip asignado, string deFabrica, Vector2 lugar, float alcance = 16f, float volumen = 1f)
     {
-        Play(asignado, deFabrica, volumen * Volumen(lugar, alcance));
+        float v = volumen * Volumen(lugar, alcance) * EnVista(lugar);
+        if (v > 0.01f) Play(asignado, deFabrica, v);
     }
 
     /// <summary>Igual, para un sonido que no tiene uno de fabrica: suena el asignado, segun lo lejos que este.</summary>
     public static void PlayEn(AudioClip clip, Vector2 lugar, float alcance = 16f)
     {
-        if (clip != null && AudioManager.Instance != null)
-            AudioManager.Instance.PlaySFX(clip, Volumen(lugar, alcance));
+        float v = Volumen(lugar, alcance) * EnVista(lugar);
+        if (clip != null && v > 0.01f && AudioManager.Instance != null)
+            AudioManager.Instance.PlaySFX(clip, v);
+    }
+
+    /// <summary>Unidades fuera del borde de la pantalla en las que un sonido se termina de apagar.</summary>
+    public const float FueraDePantalla = 3f;
+
+    /// <summary>
+    /// 1 si se ve en pantalla; afuera se apaga en 'FueraDePantalla' unidades y mas lejos no suena.
+    /// Mide hasta el BORDE de lo que se ve (no en circulo): antes lo de arriba o abajo de la
+    /// pantalla (otro piso de la cueva) sonaba entero aunque no se viera.
+    /// </summary>
+    public static float EnVista(Vector2 lugar)
+    {
+        var cam = Camera.main;
+        if (cam == null || !cam.orthographic) return 1f;
+        float alto = cam.orthographicSize, ancho = alto * cam.aspect;
+        Vector2 c = cam.transform.position;
+        float dx = Mathf.Max(0f, Mathf.Abs(lugar.x - c.x) - ancho);
+        float dy = Mathf.Max(0f, Mathf.Abs(lugar.y - c.y) - alto);
+        return 1f - Mathf.Clamp01(Mathf.Sqrt(dx * dx + dy * dy) / FueraDePantalla);
     }
 
     // Que tan fuerte se escucha algo desde donde esta la camara: 1 cerca, 0 mas alla de 'alcance'.

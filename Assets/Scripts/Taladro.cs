@@ -175,7 +175,8 @@ public partial class Taladro : MonoBehaviour
             // 2) prende el fuego y BAJA (si Obby esta encima, se quema)
             PonerFuego(true);
             if (fireSound != null && AudioManager.Instance != null)
-                AudioManager.Instance.PlaySFX(fireSound, Sonidos.Volumen(transform.position, soundDistance));   // solo cerca: lejos no suena
+                AudioManager.Instance.PlaySFX(fireSound, Sonidos.Volumen(transform.position, soundDistance)
+                                                         * Sonidos.EnVista(transform.position));   // solo cerca y a la vista: lejos o fuera de cuadro no suena
             bajando = true;
             yield return Mover(inicio + Vector2.down * dropDistance, dropSpeed);
             bajando = false;

@@ -35,6 +35,11 @@ public class Murcielago : MonoBehaviour
     [Tooltip("Segundos quieto despues de volver, antes de poder asustarse otra vez.")]
     public float calma = 2f;
 
+    [Header("Sonido")]
+    [Tooltip("Al salir volando (chillido y aleteo). Vacio = el de fabrica.")]
+    public AudioClip sonidoVuelo;
+    [Range(0f, 1f)] public float volumenVuelo = 0.6f;
+
     [Header("Mudarse")]
     [Tooltip("Despues de volar se va a descansar a OTRA estructura cercana (si no encuentra, vuelve a la suya).")]
     public bool cambiaDeLugar = true;
@@ -121,6 +126,7 @@ public class Murcielago : MonoBehaviour
     void SalirVolando()
     {
         estado = Estado.Volando;
+        Sonidos.PlayEn(sonidoVuelo, "murcielago_vuela", transform.position, Sonidos.EnPantalla, volumenVuelo);
         finVuelo = Time.time + Random.Range(vueloMin, vueloMax);
         puntoSeguro = casa;
         hayObjetivo = false;

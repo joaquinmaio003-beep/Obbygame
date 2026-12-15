@@ -63,7 +63,10 @@ public partial class PlayerController2D
             // solo con los pies ARRIBA de ella y sin venir subiendo rapido (el taladro sube a 2 al
             // volver). Si no, al atravesarla de un salto lo daba por parado un instante y podia
             // volver a saltar en el aire (doble salto).
-            bool piesArriba = col == null || col.bounds.min.y >= c.bounds.max.y - 0.05f;
+            // Se mira la superficie JUSTO en ese rayo (apenas arriba de los pies no hay maquina),
+            // no el punto mas alto de toda la maquina: el taladro horizontal tiene una chimenea mas
+            // alta que el resto del techo y parado en la parte baja quedaba en pose de salto.
+            bool piesArriba = col == null || !c.OverlapPoint(new Vector2(x, col.bounds.min.y + 0.05f));
             if (piesArriba && rb.linearVelocity.y < 4f) return true;
         }
         return false;
