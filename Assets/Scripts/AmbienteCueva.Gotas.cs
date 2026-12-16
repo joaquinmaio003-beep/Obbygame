@@ -133,7 +133,7 @@ public partial class AmbienteCueva
 
     // ---- brillos en los minerales ----
 
-    struct Mineral { public Vector2 centro, medio; }   // medio = la mitad del tamano del dibujo
+    struct Mineral { public Vector2 centro, medio; public Tilemap tm; public Vector3Int celda; }   // medio = la mitad del tamano del dibujo
     readonly List<Mineral> minerales = new();
     readonly List<int> aLaVista = new();
 
@@ -153,7 +153,7 @@ public partial class AmbienteCueva
                 if (tile == null || !tile.name.Contains("Mineral")) continue;
                 var s = tm.GetSprite(celda);
                 Vector2 medio = s != null ? (Vector2)Vector3.Scale(s.bounds.extents, tm.transform.lossyScale) : Vector2.one * 0.3f;
-                minerales.Add(new Mineral { centro = tm.GetCellCenterWorld(celda), medio = medio });
+                minerales.Add(new Mineral { centro = tm.GetCellCenterWorld(celda), medio = medio, tm = tm, celda = celda });
             }
         }
     }
@@ -165,7 +165,7 @@ public partial class AmbienteCueva
         {
             proximoBrillo = Time.time + Random.Range(0.5f, 1.5f) / Mathf.Max(0.05f, brillosPorSegundo);
             aLaVista.Clear();
-            for (int i = 0; i < minerales.Count; i++) if (vista.Contains(minerales[i].centro)) aLaVista.Add(i);
+            for (int i = 0; i < minerales.Count; i++) if (vista.Contains(minerales[i].centro) && SigueAhi(minerales[i])) aLaVista.Add(i);
             if (aLaVista.Count > 0)
             {
                 var m = minerales[aLaVista[Random.Range(0, aLaVista.Count)]];
@@ -194,6 +194,9 @@ public partial class AmbienteCueva
             if (b.t >= dura) { b.activo = false; b.h.enabled = b.v.enabled = b.luz.enabled = false; }
         }
     }
+
+    // el taladro lo pudo haber roto (vuelve al volver al checkpoint)
+    static bool SigueAhi(Mineral m) => m.tm != null && m.tm.HasTile(m.celda);
 
     Brillo BrilloLibre()
     {

@@ -197,7 +197,7 @@ public class Dinamita : MonoBehaviour
 
     IEnumerator MechaRoutine()
     {
-        Sonidos.PlayEn(mechaSound, "dinamita_mecha", transform.position, Sonidos.EnPantalla);
+        Sonidos.PlayAtaque(mechaSound, "dinamita_mecha", transform.position);
         float paso = 1f / Mathf.Max(1f, mechaFps);
         int i = 0;
         for (float t = 0f; t < fuseTime; t += paso)
@@ -225,7 +225,7 @@ public class Dinamita : MonoBehaviour
         col.enabled = false;
 
         Vector2 centro = col.bounds.center;
-        Sonidos.PlayEn(explosionSound, "dinamita_explota", centro, Sonidos.EnPantalla);
+        Sonidos.PlayAtaque(explosionSound, "dinamita_explota", centro);
         var cam = CameraFollow2D.Principal;
         if (cam != null) cam.Shake(0.3f, 0.2f);
         PolvoDelTecho.Sacudir(centro, 2.5f, 6, rb);   // se sacude la cueva: cae polvo del techo

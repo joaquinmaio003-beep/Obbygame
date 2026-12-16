@@ -39,6 +39,8 @@ public class CameraFollow2D : MonoBehaviour
     public float minY = -5f;
     [Tooltip("Borde de arriba del nivel (Y). Solo se usa si NO asignaste un fondo arriba.")]
     public float maxY = 15f;
+    [Tooltip("La camara nunca muestra lo que esta fuera de los bloques pintados del nivel (los tilemaps de la capa Grounded): ni a los costados, ni arriba, ni abajo. Calcula los bordes sola. Para los niveles de cueva (en el bosque taparia el cielo). Con esto, Min Y no se usa.")]
+    public bool limitarALosTiles = false;
 
     [Header("Zoom")]
     [Tooltip("Cuanto se acerca en momentos clave (meta, muerte). 0.85 = 15% mas cerca.")]
@@ -181,11 +183,31 @@ public class CameraFollow2D : MonoBehaviour
             Bounds bb = background.bounds;
             pos.y = ClampAxis(pos.y, bb.min.y + halfH, bb.max.y - halfH, bb.center.y);
         }
-        else
+        else if (!limitarALosTiles)
         {
             // sin fondo asignado: bloquea abajo con minY, arriba libre
             float floorY = minY + halfH;
             if (pos.y < floorY) pos.y = floorY;
+        }
+
+        // los bloques pintados del nivel: nunca se ve lo que esta afuera
+        if (limitarALosTiles && LimitesDeLosTiles(out Bounds t))
+        {
+            pos.x = ClampAxis(pos.x, t.min.x + halfW, t.max.x - halfW, t.center.x);
+            pos.y = ClampAxis(pos.y, t.min.y + halfH, t.max.y - halfH, t.center.y);
+        }
+
+        // pozos negros: no muestra lo que hay debajo del fondo de un pozo que esta a la vista. Si
+        // Obby esta mas abajo que ese pozo (otro piso de la cueva), ese pozo no cuenta.
+        float obbyY = target != null ? target.position.y : pos.y;
+        foreach (var pozo in PozoNegro.Todos)
+        {
+            if (pozo == null) continue;
+            Bounds b = pozo.Limites;
+            if (b.max.x < pos.x - halfW || b.min.x > pos.x + halfW) continue;   // no esta a la vista
+            if (obbyY < b.min.y) continue;
+            float piso = b.min.y + halfH;
+            if (pos.y < piso) pos.y = piso;
         }
 
         return pos;
@@ -204,6 +226,31 @@ public class CameraFollow2D : MonoBehaviour
     {
         shakeTime = Mathf.Max(shakeTime, duration);
         shakeIntensity = intensity;
+    }
+
+    // Hasta donde llegan los bloques pintados (tilemaps de la capa Grounded), en el mundo. Se calcula
+    // una vez: los que rompe el taladro no lo achican.
+    bool tilesMedidos, hayTiles;
+    Bounds tiles;
+    bool LimitesDeLosTiles(out Bounds b)
+    {
+        if (!tilesMedidos)
+        {
+            tilesMedidos = true;
+            int capa = LayerMask.NameToLayer("Grounded");
+            foreach (var tm in FindObjectsByType<UnityEngine.Tilemaps.Tilemap>(FindObjectsSortMode.None))
+            {
+                if (tm.gameObject.layer != capa) continue;
+                tm.CompressBounds();
+                if (tm.cellBounds.size.x <= 0 || tm.cellBounds.size.y <= 0) continue;
+                Bounds lb = tm.localBounds;
+                Vector3 a = tm.transform.TransformPoint(lb.min), z = tm.transform.TransformPoint(lb.max);
+                var w = new Bounds((a + z) * 0.5f, new Vector3(Mathf.Abs(z.x - a.x), Mathf.Abs(z.y - a.y), 0f));
+                if (hayTiles) tiles.Encapsulate(w); else { tiles = w; hayTiles = true; }
+            }
+        }
+        b = tiles;
+        return hayTiles;
     }
 
     // Limita el valor; si el mapa es mas chico que la vista, centra en ese eje.

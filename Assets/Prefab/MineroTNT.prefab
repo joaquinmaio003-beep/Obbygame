@@ -112,7 +112,7 @@ Transform:
   m_GameObject: {fileID: 5668680859397134510}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 1.08, y: 0.16, z: 0}
+  m_LocalPosition: {x: 0.375, y: -0.309, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -249,9 +249,9 @@ BoxCollider2D:
   m_Offset: {x: 0.03, y: -0.25}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0.44845366, y: 0.4770905}
-    oldSize: {x: 2, y: 2}
-    newSize: {x: 2, y: 2}
+    pivot: {x: 0.5, y: 0.5}
+    oldSize: {x: 2.5625, y: 1.125}
+    newSize: {x: 2.5625, y: 1.125}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
     adaptiveTiling: 0
@@ -305,12 +305,6 @@ MonoBehaviour:
     frames:
     - {fileID: 21300000, guid: 37d351af1cf9b336a2a3658e711ceb63, type: 3}
     fps: 8
-  shoot:
-    frames:
-    - {fileID: 21300000, guid: 37d351af1cf9b336a2a3658e711ceb63, type: 3}
-    - {fileID: 21300000, guid: 408c9783e102773338a5e2e0185a0611, type: 3}
-    - {fileID: 21300000, guid: a4492d07c5c41f8f6df0e17d158cd190, type: 3}
-    fps: 8
   stun:
     frames:
     - {fileID: 21300000, guid: 2cea6edff1be8fbd604ac565318b3c44, type: 3}
@@ -319,28 +313,45 @@ MonoBehaviour:
   stunRecover:
     frames: []
     fps: 4
-  moveSpeed: 0
+  spriteFacesRight: 1
   groundLayer:
     serializedVersion: 2
     m_Bits: 8
   wallCheckMargin: 0.08
-  ledgeCheckDistance: 0.7
   groundSnapDistance: 0.6
+  maxStepHeight: 0.4
+  maxDropHeight: 2
+  maxSlopeAngle: 55
+  fallGravity: 30
+  maxFallSpeed: 18
+  killY: -20
+  sightBlockers:
+    serializedVersion: 2
+    m_Bits: 0
+  memoryTime: 0.8
+  sleepDistance: 25
+  defaultStunTime: 5
+  alertIcon: {fileID: 858745344342237420}
+  stunSound: {fileID: 8300000, guid: db77372df5e459b4ea3f83317b3d266d, type: 3}
+  deathSound: {fileID: 8300000, guid: 5fa84670c53330a45b2eec0907100abc, type: 3}
+  alertSound: {fileID: 0}
+  scareSound: {fileID: 0}
+  shoot:
+    frames:
+    - {fileID: 21300000, guid: 37d351af1cf9b336a2a3658e711ceb63, type: 3}
+    - {fileID: 21300000, guid: 408c9783e102773338a5e2e0185a0611, type: 3}
+    - {fileID: 21300000, guid: a4492d07c5c41f8f6df0e17d158cd190, type: 3}
+    fps: 8
+  moveSpeed: 0
   canShoot: 1
   projectilePrefab: {fileID: 217138276951267385, guid: 6abfffe5d5bdadde7f36f2557db8ebf7, type: 3}
   firePoint: {fileID: 2530218668245076576}
   fireOffset: {x: 0.4, y: 0.4}
   shootRange: 7
-  sightBlockers:
-    serializedVersion: 2
-    m_Bits: 0
+  veATravesDeParedes: 0
   shootCooldown: 2.5
   shootWindup: 0.37
-  defaultStunTime: 5
-  alertIcon: {fileID: 858745344342237420}
   shootSound: {fileID: 0}
-  stunSound: {fileID: 8300000, guid: db77372df5e459b4ea3f83317b3d266d, type: 3}
-  deathSound: {fileID: 8300000, guid: 5fa84670c53330a45b2eec0907100abc, type: 3}
 --- !u!114 &7311220046655001001
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -58,6 +58,24 @@ public static class Sonidos
             AudioManager.Instance.PlaySFX(clip, v);
     }
 
+    /// <summary>
+    /// Para lo que ATACA a Obby (taladro, dinamita, tiros): suena segun la distancia aunque venga de
+    /// fuera de cuadro (el taladro escondido en el techo, el minero que tira desde arriba), asi avisa.
+    /// </summary>
+    public static void PlayAtaque(AudioClip asignado, string deFabrica, Vector2 lugar, float alcance = EnPantalla, float volumen = 1f)
+    {
+        float v = volumen * Volumen(lugar, alcance);
+        if (v > 0.01f) Play(asignado, deFabrica, v);
+    }
+
+    /// <summary>Igual, para un sonido que no tiene uno de fabrica.</summary>
+    public static void PlayAtaque(AudioClip clip, Vector2 lugar, float alcance = EnPantalla)
+    {
+        float v = Volumen(lugar, alcance);
+        if (clip != null && v > 0.01f && AudioManager.Instance != null)
+            AudioManager.Instance.PlaySFX(clip, v);
+    }
+
     /// <summary>Unidades fuera del borde de la pantalla en las que un sonido se termina de apagar.</summary>
     public const float FueraDePantalla = 3f;
 

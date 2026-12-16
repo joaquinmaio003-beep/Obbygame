@@ -14,6 +14,10 @@ using UnityEngine;
 /// - El collider ajustado a la forma del taladro.
 /// - Idle Frame = taladro_00 (sin fuego). Fire Frames = taladro_01, 02, 03 y 04.
 /// Solo se puede parar ENCIMA: de costado y de abajo se atraviesa (asi al bajar no aplasta a Obby).
+///
+/// HORIZONTAL: girale la Rotation Z del Transform y avanza para donde apunta la punta.
+/// Z = 90 -> va a la DERECHA, Z = -90 -> va a la IZQUIERDA (0 = baja, 180 = sube). El fuego sale
+/// por atras, la punta lastima adelante y Obby se puede parar arriba igual.
 /// </summary>
 [RequireComponent(typeof(SpriteRenderer))]
 [RequireComponent(typeof(Collider2D))]
@@ -31,7 +35,7 @@ public partial class Taladro : MonoBehaviour
     [Header("Ciclo")]
     [Tooltip("Segundos quieto arriba antes de bajar (ahi Obby se puede parar tranquilo).")]
     public float waitTime = 5f;
-    [Tooltip("Cuanto baja (unidades).")]
+    [Tooltip("Cuanto avanza (unidades): para abajo, o de costado si esta girado.")]
     public float dropDistance = 3f;
     [Tooltip("Velocidad al bajar.")]
     public float dropSpeed = 4f;
@@ -95,6 +99,7 @@ public partial class Taladro : MonoBehaviour
         var efector = GetComponent<PlatformEffector2D>();
         if (efector == null) efector = gameObject.AddComponent<PlatformEffector2D>();
         efector.useOneWay = true;
+        efector.rotationalOffset = -transform.eulerAngles.z;   // girado (horizontal): se para igual por ARRIBA
         col.usedByEffector = true;
 
         // tiene que contar como piso para que Obby pueda saltar desde arriba
@@ -111,15 +116,43 @@ public partial class Taladro : MonoBehaviour
     // La luz del fuego, como hija: baja y sube con el taladro.
     void CrearLuz()
     {
-        Bounds b = col.bounds;
-        float alto = burnHeight * Mathf.Abs(transform.lossyScale.y);
-        Vector3 centroFuego = new Vector3(b.center.x, b.max.y + alto * 0.5f, transform.position.z);
+        ZonaFuego(col.bounds, out Vector2 centro, out _);
+        Vector3 centroFuego = new Vector3(centro.x, centro.y, transform.position.z);
 
         if (fireLight)
         {
             luz = Luces.Punto(transform, centroFuego, fireLightColor, 0f, fireLightRadius, "Luz del fuego");
             luz.enabled = false;
         }
+    }
+
+    // Para donde avanza: la punta (abajo del dibujo). Girado, va de costado.
+    Vector2 Adelante => -(Vector2)transform.up;
+
+    // El fuego: pegado a la parte de ATRAS (la tapa), del ancho del taladro.
+    void ZonaFuego(Bounds b, out Vector2 centro, out Vector2 tam)
+    {
+        float alto = burnHeight * Mathf.Abs(transform.lossyScale.y);
+        Vector2 atras = transform.up;
+        if (Mathf.Abs(atras.y) >= Mathf.Abs(atras.x))   // derecho (o dado vuelta): fuego arriba o abajo
+        {
+            centro = new Vector2(b.center.x, atras.y > 0f ? b.max.y + alto * 0.5f : b.min.y - alto * 0.5f);
+            tam = new Vector2(b.size.x, alto);
+        }
+        else                                            // acostado: fuego a un costado
+        {
+            centro = new Vector2(atras.x > 0f ? b.max.x + alto * 0.5f : b.min.x - alto * 0.5f, b.center.y);
+            tam = new Vector2(alto, b.size.y);
+        }
+    }
+
+    // La punta, girada con el taladro.
+    void ZonaPunta(out Vector2 centro, out Vector2 tam)
+    {
+        Vector3 e = transform.lossyScale;
+        centro = transform.TransformPoint(tipOffset);
+        Vector3 t = transform.rotation * new Vector3(tipSize.x * Mathf.Abs(e.x), tipSize.y * Mathf.Abs(e.y), 0f);
+        tam = new Vector2(Mathf.Abs(t.x), Mathf.Abs(t.y));
     }
 
     // Prende y apaga suave la luz con el fuego. Parpadea como llama.
@@ -175,10 +208,9 @@ public partial class Taladro : MonoBehaviour
             // 2) prende el fuego y BAJA (si Obby esta encima, se quema)
             PonerFuego(true);
             if (fireSound != null && AudioManager.Instance != null)
-                AudioManager.Instance.PlaySFX(fireSound, Sonidos.Volumen(transform.position, soundDistance)
-                                                         * Sonidos.EnVista(transform.position));   // solo cerca y a la vista: lejos o fuera de cuadro no suena
+                AudioManager.Instance.PlaySFX(fireSound, Sonidos.Volumen(transform.position, soundDistance));   // solo cerca: lejos no suena (escondido en el techo si: avisa)
             bajando = true;
-            yield return Mover(inicio + Vector2.down * dropDistance, dropSpeed);
+            yield return Mover(inicio + Adelante * dropDistance, dropSpeed);
             bajando = false;
 
             // 3) abajo se apaga un toque
@@ -232,17 +264,15 @@ public partial class Taladro : MonoBehaviour
     // Zona del fuego, arriba de la tapa (mientras hay fuego).
     void Quemar()
     {
-        Bounds b = col.bounds;
-        float alto = burnHeight * Mathf.Abs(transform.lossyScale.y);
-        Golpear(new Vector2(b.center.x, b.max.y + alto * 0.5f), new Vector2(b.size.x, alto));
+        ZonaFuego(col.bounds, out Vector2 centro, out Vector2 tam);
+        Golpear(centro, tam);
     }
 
-    // Zona de la punta, la parte de abajo (lastima siempre).
+    // Zona de la punta, la parte de adelante (lastima siempre).
     void PuntaPega()
     {
-        Vector3 escala = transform.lossyScale;
-        Golpear(transform.TransformPoint(tipOffset),
-                new Vector2(tipSize.x * Mathf.Abs(escala.x), tipSize.y * Mathf.Abs(escala.y)));
+        ZonaPunta(out Vector2 centro, out Vector2 tam);
+        Golpear(centro, tam);
     }
 
     void Golpear(Vector2 centro, Vector2 tam) { GolpearEn(centro, tam, rb); }
@@ -280,9 +310,10 @@ public partial class Taladro : MonoBehaviour
     void OnDrawGizmosSelected()
     {
         Vector3 desde = Application.isPlaying ? (Vector3)inicio : transform.position;
+        Vector3 hasta = desde + (Vector3)(Adelante * dropDistance);
         Gizmos.color = Color.yellow;
-        Gizmos.DrawLine(desde, desde + Vector3.down * dropDistance);
-        Gizmos.DrawWireSphere(desde + Vector3.down * dropDistance, 0.15f);
+        Gizmos.DrawLine(desde, hasta);
+        Gizmos.DrawWireSphere(hasta, 0.15f);
 
         // punto de activacion: linea vertical donde Obby lo despierta
         if (activarEn != null)
@@ -295,15 +326,13 @@ public partial class Taladro : MonoBehaviour
 
         var c = GetComponent<Collider2D>();
         if (c == null) return;
-        Bounds b = c.bounds;
-        float alto = burnHeight * Mathf.Abs(transform.lossyScale.y);
+        ZonaFuego(c.bounds, out Vector2 fc, out Vector2 ft);
         Gizmos.color = new Color(1f, 0.4f, 0.1f, 0.8f);
-        Gizmos.DrawWireCube(new Vector3(b.center.x, b.max.y + alto * 0.5f, 0f), new Vector3(b.size.x, alto, 0f));
+        Gizmos.DrawWireCube(fc, ft);
 
         // zona de la punta que lastima
-        Vector3 e = transform.lossyScale;
+        ZonaPunta(out Vector2 pc, out Vector2 pt);
         Gizmos.color = new Color(1f, 0.1f, 0.1f, 0.8f);
-        Gizmos.DrawWireCube(transform.TransformPoint(tipOffset),
-                            new Vector3(tipSize.x * Mathf.Abs(e.x), tipSize.y * Mathf.Abs(e.y), 0f));
+        Gizmos.DrawWireCube(pc, pt);
     }
 }

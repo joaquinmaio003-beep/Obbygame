@@ -80,8 +80,10 @@ public partial class Taladro
     {
         mapas = new List<Tilemap>();
         int capa = LayerMask.NameToLayer("Grounded");
+        // los del piso (capa Grounded) y el de los minerales que va encima de la roca (si no, al
+        // romper la roca el mineral quedaba flotando)
         foreach (var tm in FindObjectsByType<Tilemap>(FindObjectsSortMode.None))
-            if (tm.gameObject.layer == capa) mapas.Add(tm);
+            if (tm.gameObject.layer == capa || tm.name == "Minerales") mapas.Add(tm);
     }
 
     // Rompe lo que tenga el cuerpo del taladro encima mientras baja.

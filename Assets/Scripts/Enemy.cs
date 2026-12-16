@@ -138,8 +138,8 @@ public class Enemy : EnemigoBase
             if (tnt != null)
                 tnt.Lanzar(player != null ? (Vector2)player.position : (Vector2)spawn + new Vector2(dir * 3f, 0f));
             // el minero de la TNT tiene su sonido de fabrica al revolearla; el tirador usa el suyo
-            if (tnt != null) Sonidos.PlayEn(shootSound, "dinamita_tira", transform.position, Sonidos.EnPantalla);
-            else Sonidos.PlayEn(shootSound, transform.position, Sonidos.EnPantalla);
+            if (tnt != null) Sonidos.PlayAtaque(shootSound, "dinamita_tira", transform.position);
+            else Sonidos.PlayAtaque(shootSound, transform.position);
         }
 
         shootCdTimer = shootCooldown;
