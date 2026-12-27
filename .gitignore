@@ -104,3 +104,6 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Pruebas y referencias pesadas (canciones de prueba, etc.): no van al repositorio
+/[Rr]eferencias/

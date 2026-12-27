@@ -22,6 +22,8 @@ public class PozoNegro : MonoBehaviour
     [Min(0f)] public float difuminado = 1.5f;
     [Tooltip("Orden de dibujo. 1 = detras de las estructuras (los bloques van en 2, que lo tapan) pero delante de Obby (0), asi se pierde en lo negro al caer.")]
     public int ordenDeDibujo = 1;
+    [Tooltip("Destildado: no mata, es solo oscuridad (la caida al tren del nivel 8).")]
+    public bool mata = true;
 
     /// <summary>Todos los pozos del nivel (la camara no baja mas que el fondo de los que se ven).</summary>
     public static readonly System.Collections.Generic.List<PozoNegro> Todos = new();
@@ -129,7 +131,7 @@ public class PozoNegro : MonoBehaviour
     // vida y vuelve al checkpoint. Asi no se lo ve morir arriba de lo negro.
     void OnTriggerStay2D(Collider2D other)
     {
-        if (!Application.isPlaying) return;
+        if (!Application.isPlaying || !mata) return;
         var obby = other.GetComponentInParent<PlayerRespawn>();
         if (obby == null) return;
         Bounds b = Limites;
@@ -140,7 +142,7 @@ public class PozoNegro : MonoBehaviour
     // Por si el pozo es bajito y lo atraviesa entero antes de quedar tapado: al salir por abajo, muere igual.
     void OnTriggerExit2D(Collider2D other)
     {
-        if (!Application.isPlaying) return;
+        if (!Application.isPlaying || !mata) return;
         var obby = other.GetComponentInParent<PlayerRespawn>();
         if (obby != null && other.bounds.center.y < Limites.min.y) obby.Respawn();
     }

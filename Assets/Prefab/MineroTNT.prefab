@@ -297,6 +297,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 63c58511c53a8ae4586dcbac5e1967a8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  miedo:
+    frames:
+    - {fileID: 21300000, guid: 34815e58206a479eb224175004cf9c4c, type: 3}
+    - {fileID: 21300000, guid: 6625f0f74bd04995a822fcc5460e0037, type: 3}
+    - {fileID: 21300000, guid: 880a81c4ab7d47a4a9a69c724f180f71, type: 3}
+    - {fileID: 21300000, guid: f3a544131d174a309583a7e9719edc28, type: 3}
+    - {fileID: 21300000, guid: 4c734eeceab74d29b6dbaed3ec6aedcc, type: 3}
+    - {fileID: 21300000, guid: 2dde1a53dc8c4523a993cadf81c66eb8, type: 3}
+    fps: 12
+  descansos:
+  - frames:
+    - {fileID: 21300000, guid: 3b7d9f26f0934c5b81329fa0146e3c84, type: 3}
+    - {fileID: 21300000, guid: c929552f8db44ba5b6aef4f4c7567034, type: 3}
+    - {fileID: 21300000, guid: 260bcee8292b4680b8b0f9ac4bec5801, type: 3}
+    - {fileID: 21300000, guid: e8ce6b01cc74483e8f78c51364ca7548, type: 3}
+    - {fileID: 21300000, guid: cb5afe96b6204a02adbe4a02bdd51f46, type: 3}
+    fps: 6.7
   idle:
     frames:
     - {fileID: 21300000, guid: 37d351af1cf9b336a2a3658e711ceb63, type: 3}

@@ -59,6 +59,10 @@ public class PlayerRespawn : MonoBehaviour
 
     public int Lives => lives;
 
+    static bool s_reinicio;
+    /// <summary>El nivel se cargo de nuevo porque Obby perdio todas las vidas (no porque llego del anterior).</summary>
+    public bool VieneDeMorir { get; private set; }
+
     /// <summary>Se esta muriendo (perdio la ultima vida): los enemigos lo dejan de atacar.</summary>
     public bool EstaMuerto => dying && lives <= 0;
 
@@ -72,6 +76,8 @@ public class PlayerRespawn : MonoBehaviour
 
     void Awake()
     {
+        VieneDeMorir = s_reinicio;
+        s_reinicio = false;
         rb = GetComponent<Rigidbody2D>();
         controller = GetComponent<PlayerController2D>();
         anim = GetComponent<PlayerAnimator>();
@@ -245,6 +251,7 @@ public class PlayerRespawn : MonoBehaviour
         int nivel = SceneManager.GetActiveScene().buildIndex;
         if (nivel >= 0)
         {
+            s_reinicio = true;
             SceneManager.LoadScene(nivel);
             yield break;
         }
@@ -290,6 +297,8 @@ public class PlayerRespawn : MonoBehaviour
         Taladro.ResetAll();            // los bloques que rompieron los taladros vuelven y ellos se esconden de nuevo
         TaladroRuta.ResetAll();        // los taladros horizontales vuelven a su lugar a esperar
         PersecucionSierra.ResetAll();  // la persecucion de los arboles se rearma (al final: vuelve a esconder su sierra)
+        Valija.ResetAll();             // las valijas del tren vuelven a su lugar
+        CinematicaTren.ResetAll();     // la salida de la cueva del nivel 8 arranca de nuevo (despues de reponer los bloques)
 
         // todo lo que se movio de lugar queda con su collider ya en el lugar nuevo (si no, el
         // primer paso de fisica lo calculaba con el lugar viejo y pegaba un salto)

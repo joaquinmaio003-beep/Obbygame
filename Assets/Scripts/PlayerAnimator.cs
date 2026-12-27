@@ -19,6 +19,7 @@ public partial class PlayerAnimator : MonoBehaviour
         public Sprite[] frames;
         [Tooltip("Cuadros por segundo de esta animacion.")]
         public float fps = 8f;
+        [System.NonSerialized] public float[] tiempos;   // si esta, manda sobre fps: segundos de cada cuadro
     }
 
     [Header("Animaciones (arrastra los frames)")]
@@ -40,7 +41,7 @@ public partial class PlayerAnimator : MonoBehaviour
     [Header("Comportamiento")]
     [Tooltip("Umbral de velocidad horizontal para considerar que camina.")]
     public float walkThreshold = 0.3f;
-    [Tooltip("Segundos quieto antes de que salude solo (secreta).")]
+    [Tooltip("Segundos quieto antes de que haga algo solo (saludar u otra al azar).")]
     public float waveAfterIdle = 6f;
     [Tooltip("Pose que se muestra mientras salta/cae. Si lo dejas vacio usa el primer frame de idle.")]
     public Sprite jumpSprite;
@@ -161,6 +162,7 @@ public partial class PlayerAnimator : MonoBehaviour
             luzLinterna = Luces.Punto(visual, visual.TransformPoint(lanternOffset), lanternColor, lanternIntensity, lanternRadius, "Linterna");
         if (lantern) AmbienteCueva.Asegurar();   // nivel de cueva: eco, gotas, polvo y brillos
 
+        if (idlesAlAzar) CargarIdles();
         Play(idle, State.Idle, true);
     }
 
@@ -195,6 +197,9 @@ public partial class PlayerAnimator : MonoBehaviour
             isWaving = false;
             idleTimer = 0f;
         }
+        CortarIdleEnCinematica();
+
+        if (Pose != null) { sr.sprite = Pose; return; }   // un dibujo fijo (tirando de una palanca)
 
         // --- decidir locomocion si no hay saludo ni one-shot en curso ---
         if (!isWaving && !oneShotPlaying)
@@ -229,6 +234,7 @@ public partial class PlayerAnimator : MonoBehaviour
         if (Mathf.Abs(player.Velocity.x) > walkThreshold) return true; // se mueve / dashea
         if (!player.IsGrounded) return true;                    // salta / cae
         if (InWater) return true;                               // entra al agua
+        if (Pulling || LlevaRoca) return true;                  // agarra la roca grande
         return false;
     }
 
@@ -338,17 +344,19 @@ public partial class PlayerAnimator : MonoBehaviour
             return;
         }
 
-        // quieto en el piso -> idle, y saludo secreto tras un rato
+        // quieto en el piso -> idle, y tras un rato una animacion al azar (en las cinematicas no)
         SwitchLoop(idle, State.Idle);
+        if (player.ControlBloqueado) { idleTimer = 0f; return; }
         idleTimer += Time.deltaTime;
         if (idleTimer >= waveAfterIdle)
-            StartWave();
+            EmpezarIdleAlAzar();
     }
 
     // Arranca el saludo y lo deja en loop hasta que el jugador actue.
     void StartWave()
     {
         isWaving = true;
+        enIdleAlAzar = false;
         idleTimer = 0f;
         Play(wave, State.Wave, true); // loop
     }
@@ -386,10 +394,9 @@ public partial class PlayerAnimator : MonoBehaviour
             return;
 
         frameTimer += Time.deltaTime;
-        float step = 1f / Mathf.Max(1f, current.fps);
-        while (frameTimer >= step)
+        while (current != null && frameTimer >= DuracionCuadro(current, frame))
         {
-            frameTimer -= step;
+            frameTimer -= DuracionCuadro(current, frame);
             frame++;
 
             if (frame >= current.frames.Length)
@@ -476,6 +483,12 @@ public partial class PlayerAnimator : MonoBehaviour
             Play(idle, State.Idle, true);
         }
     }
+
+    /// <summary>
+    /// Mientras no sea null, Obby muestra este dibujo en vez de su animacion (lo usa la palanca del vagon).
+    /// Es el mismo Obby de siempre: titila, se pone rojo y se muere como corresponde.
+    /// </summary>
+    public Sprite Pose { get; set; }
 
     /// <summary>Muestra u oculta a Obby (lo usa el parpadeo de invulnerabilidad).</summary>
     public void SetVisible(bool visible)

@@ -232,7 +232,7 @@ public partial class PlayerController2D : MonoBehaviour
     // Al empezar el nivel arranca parado en el piso (no cayendo desde donde lo pusiste en la escena).
     void Start()
     {
-        ApoyarEnElPiso();
+        if (!Nadando) ApoyarEnElPiso();
     }
 
     static readonly RaycastHit2D[] s_piso = new RaycastHit2D[6];
@@ -291,6 +291,7 @@ public partial class PlayerController2D : MonoBehaviour
         Vector2 mv = conControl && moveAction != null ? moveAction.ReadValue<Vector2>()
                    : new Vector2(conControl ? 0f : MoverSolo, 0f);   // en una cinematica, el piloto automatico
         moveInput = mv.x;
+        LeerNado(mv, conControl);
 
         // saltar SOLO con la accion Jump (Espacio). Antes W/flecha arriba tambien saltaba y,
         // al apretar los dos juntos, metia el salto (y el sonido) dos veces seguidas.
@@ -334,6 +335,8 @@ public partial class PlayerController2D : MonoBehaviour
         isGrounded = GroundCheck();
 
         Vector2 vel = rb.linearVelocity;
+
+        if (Nadando) { Nadar(); return; }   // abajo del agua
 
         // --- dash: sobrescribe el movimiento por un ratito ---
         if (isDashing)

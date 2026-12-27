@@ -19,6 +19,7 @@ public class SpikeHazard : MonoBehaviour
     /// </summary>
     public static bool HayAdelante(Bounds cuerpo, int dir, float subida, float bajada)
     {
+        if (s_cuantos == 0) return false;   // en este nivel no hay pinchos: no se busca nada
         float ancho = 0.4f;
         float x = cuerpo.center.x + dir * (cuerpo.extents.x + ancho * 0.5f);
         float arriba = cuerpo.min.y + subida + 0.2f;
@@ -30,6 +31,12 @@ public class SpikeHazard : MonoBehaviour
             if (s_buf[i] != null && s_buf[i].GetComponentInParent<SpikeHazard>() != null) return true;
         return false;
     }
+
+    static int s_cuantos;
+    void Awake() { s_cuantos++; }
+    void OnDestroy() { s_cuantos--; }
+    /// <summary>Hay pinchos fijos en el nivel?</summary>
+    public static bool Hay => s_cuantos > 0;
 
     void Reset()
     {

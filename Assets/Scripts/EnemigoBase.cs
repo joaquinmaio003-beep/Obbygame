@@ -151,6 +151,9 @@ public abstract partial class EnemigoBase : MonoBehaviour, IStunnable
 
     public bool IsStunned => isStunned || isRecovering;
 
+    /// <summary>Su collider.</summary>
+    public Collider2D Cuerpo => col;
+
     /// <summary>Esta muerto (o muriendose).</summary>
     public bool Muerto => muerto;
 
@@ -182,9 +185,14 @@ public abstract partial class EnemigoBase : MonoBehaviour, IStunnable
         if (!Asustado || isStunned || isRecovering) return false;
         if (alertIcon != null) alertIcon.SetActive(true);
         avisado = true;   // el susto ya tiene su sonido: al pasar no suena tambien el "!"
-        sustoGiro -= Time.deltaTime;
-        if (sustoGiro <= 0f) { Flip(); sustoGiro = 0.12f; }
-        if (current != walk) SetAnim(walk);
+        CortarDescanso();
+        if (Tiene(miedo)) SetAnimIfChanged(miedo);   // tiene su propia animacion de miedo (el caballero)
+        else
+        {
+            sustoGiro -= Time.deltaTime;
+            if (sustoGiro <= 0f) { Flip(); sustoGiro = 0.12f; }
+            if (current != walk) SetAnim(walk);
+        }
         Advance();
         return true;
     }
@@ -322,6 +330,14 @@ public abstract partial class EnemigoBase : MonoBehaviour, IStunnable
         foreach (var c in colliders) if (c != null) c.enabled = false;
     }
 
+    /// <summary>Lo lleva puesto algo (el cartel del tren): deja de hacer todo y queda desmayado. Lo mueve quien lo lleva.</summary>
+    public void LlevarPuesto()
+    {
+        if (muerto) return;
+        EmpezarMuerte();
+        SetAnim(stun);
+    }
+
     // Se apaga en vez de destruirse: asi puede volver si PlayerRespawn repone a los enemigos.
     protected void Desaparecer() { gameObject.SetActive(false); }
 
@@ -347,6 +363,7 @@ public abstract partial class EnemigoBase : MonoBehaviour, IStunnable
         flipCd = 0f;
         giroCd = 0f;
         recuerdo = 0f;
+        CortarDescanso();
         ReiniciarEstado();
         transform.position = posInicial;
         transform.localScale = escalaInicial;

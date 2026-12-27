@@ -96,6 +96,26 @@ public class CameraFollow2D : MonoBehaviour
     /// <summary>La camara vuelve a seguir al jugador.</summary>
     public void SoltarFoco() { foco = null; foco2 = null; focoRapido = false; }
 
+    // ---- sala cerrada (el vagon por dentro) ----
+    Bounds sala;
+    bool enSala;
+
+    /// <summary>Entra a un lugar cerrado: se acerca a 'tamano' y no muestra mas alla de sus costados.
+    /// Queda asi hasta que se cargue el nivel de nuevo.</summary>
+    public void EntrarASala(Bounds lugar, float tamano)
+    {
+        if (cam == null) cam = GetComponent<Camera>();
+        sala = lugar;
+        enSala = true;
+        baseSize = tamano;
+        zoomActual = 1f;
+        cam.orthographicSize = tamano;
+        SnapToTarget();
+    }
+
+    /// <summary>En una sala: la camara queda centrada aca (para los paneos de una cinematica).</summary>
+    public void MoverSala(Vector3 centro) { sala.center = new Vector3(centro.x, centro.y, 0f); }
+
     Transform foco2;     // con EnfocarDos: el otro que tiene que entrar en cuadro
     bool focoRapido;
     [Tooltip("Cuanto se puede alejar como mucho para que entren dos cosas en cuadro (cinematicas).")]
@@ -137,7 +157,7 @@ public class CameraFollow2D : MonoBehaviour
             objetivo = Mathf.Clamp(alto / baseSize, 1f, maxTwoShotZoom);
         }
         else if (zoomFijo > 0f) objetivo = zoomFijo;
-        else if (targetRb != null)
+        else if (targetRb != null && !enSala)
         {
             if (targetRb.linearVelocity.y < -2f) tiempoCayendo += Time.deltaTime;
             else tiempoCayendo = 0f;
@@ -171,6 +191,13 @@ public class CameraFollow2D : MonoBehaviour
 
         float halfH = cam.orthographicSize;
         float halfW = halfH * cam.aspect;
+
+        if (enSala)   // mas chica que la pantalla en un eje: queda centrada
+        {
+            pos.x = ClampAxis(pos.x, sala.min.x + halfW, sala.max.x - halfW, sala.center.x);
+            pos.y = ClampAxis(pos.y, sala.min.y + halfH, sala.max.y - halfH, sala.center.y);
+            return pos;
+        }
 
         // limite horizontal (solo si Use Bounds)
         if (useBounds)

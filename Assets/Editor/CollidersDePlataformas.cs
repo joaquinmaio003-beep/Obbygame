@@ -9,7 +9,8 @@ using UnityEngine.Tilemaps;
 /// - TILEMAP elegido: a los tiles que todavia no estan cubiertos por ningun collider del tilemap
 ///   (los que hiciste a mano se respetan) les arma UN Polygon Collider 2D nuevo pegado al dibujo,
 ///   pixel por pixel (lo transparente no cuenta), todos juntos sin costuras (asi Obby no se traba
-///   en las uniones). Las decoraciones
+///   en las uniones). El PASTO no va pixel por pixel: lleva el borde recto y mas hundido, para que
+///   Obby pise entre los pastitos y no en la punta (ver 'Hundido'). Las decoraciones
 ///   (ver 'Decoraciones') no llevan collider. Si lo tocas dos veces, la segunda no agrega nada.
 /// - Objeto con dibujo (SpriteRenderer) elegido: le pone un Polygon Collider 2D con la forma del
 ///   dibujo. Los que ya tienen collider no se tocan.
@@ -25,6 +26,13 @@ public static class CollidersDePlataformas
     // Suavizado del borde, en pixeles del dibujo: los escalones chiquitos se vuelven una linea recta
     // o diagonal que nunca se aleja del dibujo mas que esto. 0 = pixel por pixel, sin suavizar.
     const float Suavizado = 1f;
+
+    // PASTO: los tiles de este dibujo llevan el borde recto, metido para adentro estos pixeles.
+    const string DibujoPasto = "new_floor_obby";
+    const int Hundido = 5;          // de arriba (5 de 16 = 0.31, como los puestos a mano)
+    const int MetidoCostado = 2;    // de los costados
+    const int MetidoAbajo = 1;
+    const int HundidoPiedra = 3;    // lo que ya viene hundido el dibujo del piso de piedra
 
     [MenuItem(Menu)]
     static void Poner()
@@ -92,7 +100,8 @@ public static class CollidersDePlataformas
             var sprite = tm.GetSprite(pos);
             if (sprite == null) continue;
             if (res <= 0f) res = sprite.pixelsPerUnit;
-            MarcarPixeles(tm, pos, sprite, res, pixeles, texturas);
+            if (EsPasto(tm, pos)) MarcarPasto(tm, pos, res, pixeles);
+            else MarcarPixeles(tm, pos, sprite, res, pixeles, texturas);
             faltan++;
         }
 
@@ -143,6 +152,49 @@ public static class CollidersDePlataformas
         {
             Object.DestroyImmediate(copiaGo);
         }
+    }
+
+    // El pasto: la celda entera, metida para adentro en los lados que dan al aire. Si al lado sigue el
+    // piso de piedra (que va menos hundido), baja de a poco: un escalon ahi lo trabaria a Obby.
+    static void MarcarPasto(Tilemap tm, Vector3Int pos, float res, HashSet<Vector2Int> pixeles)
+    {
+        Vector3 esquina = tm.CellToLocal(pos) * res;
+        int x0 = Mathf.RoundToInt(esquina.x), y0 = Mathf.RoundToInt(esquina.y);
+        int ancho = Mathf.RoundToInt(tm.layoutGrid.cellSize.x * res), alto = Mathf.RoundToInt(tm.layoutGrid.cellSize.y * res);
+
+        bool arriba = !HayPiso(tm, pos + Vector3Int.up);
+        int desdeX = HayPiso(tm, pos + Vector3Int.left) ? 0 : MetidoCostado;
+        int hastaX = HayPiso(tm, pos + Vector3Int.right) ? ancho : ancho - MetidoCostado;
+        int desdeY = HayPiso(tm, pos + Vector3Int.down) ? 0 : MetidoAbajo;
+        bool piedraIzq = arriba && PiedraAlRas(tm, pos + Vector3Int.left);
+        bool piedraDer = arriba && PiedraAlRas(tm, pos + Vector3Int.right);
+
+        for (int x = desdeX; x < hastaX; x++)
+        {
+            int hundido = arriba ? Hundido : 0;
+            if (piedraIzq) hundido = Mathf.Min(hundido, HundidoPiedra + x / 5);
+            if (piedraDer) hundido = Mathf.Min(hundido, HundidoPiedra + (ancho - 1 - x) / 5);
+            for (int y = desdeY; y < alto - hundido; y++) pixeles.Add(new Vector2Int(x0 + x, y0 + y));
+        }
+    }
+
+    static bool EsPasto(Tilemap tm, Vector3Int pos)
+    {
+        var s = tm.GetSprite(pos);
+        return s != null && s.texture != null && s.texture.name == DibujoPasto;
+    }
+
+    // Hay un tile que no es decoracion?
+    static bool HayPiso(Tilemap tm, Vector3Int pos)
+    {
+        var t = tm.GetTile(pos);
+        return t != null && !EsDecoracion(t.name);
+    }
+
+    // Ahi sigue el piso, a la misma altura, pero de piedra?
+    static bool PiedraAlRas(Tilemap tm, Vector3Int pos)
+    {
+        return HayPiso(tm, pos) && !EsPasto(tm, pos) && !HayPiso(tm, pos + Vector3Int.up);
     }
 
     // Marca cada pixel visible del tile (alfa de la mitad para arriba), en la grilla de pixeles del

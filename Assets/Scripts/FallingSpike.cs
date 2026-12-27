@@ -52,6 +52,8 @@ public class FallingSpike : MonoBehaviour
 
     // Registro de todos los pinchos (para volver a colgarlos al volver a un checkpoint).
     static readonly System.Collections.Generic.List<FallingSpike> todos = new();
+    /// <summary>Hay pinchos que caen en el nivel?</summary>
+    public static bool Hay => todos.Count > 0;
     static readonly Collider2D[] s_buf = new Collider2D[8];
     bool falling;   // solo daña mientras esta cayendo
 

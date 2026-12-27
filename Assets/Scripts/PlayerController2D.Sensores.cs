@@ -130,7 +130,7 @@ public partial class PlayerController2D
     // ¿Hay una caja empujable justo adelante (para no empujarla de mas con el dash)?
     bool BoxAhead(int d)
     {
-        if (col == null) return false;
+        if (col == null || !PushableBox.Hay) return false;
         Bounds b = col.bounds;
         float edgeX = d > 0 ? b.max.x : b.min.x;
         float inset = 0.06f;
@@ -152,7 +152,7 @@ public partial class PlayerController2D
         {
             var c = s_hitBuf[j].collider;
             if (c == null) continue;
-            if (c.GetComponentInParent<PushableBox>() == null) continue;
+            if (!PushableBox.Es(c)) continue;
             if (c.bounds.max.y <= feetY + 0.05f) continue; // esta parado ENCIMA de esa caja
             return true;
         }
@@ -163,7 +163,7 @@ public partial class PlayerController2D
     // ¿Obby esta parado ENCIMA de una caja empujable? (ahi no corresponde la pose de empujar)
     bool StandingOnBox()
     {
-        if (col == null) return false;
+        if (col == null || !PushableBox.Hay) return false;
         Bounds b = col.bounds;
         float len = Mathf.Max(0.05f, groundCheckSize.y) + 0.1f;
         float y = b.min.y + 0.02f;
@@ -181,7 +181,7 @@ public partial class PlayerController2D
         for (int j = 0; j < n; j++)
         {
             var c = s_hitBuf[j].collider;
-            if (c != null && c.GetComponentInParent<PushableBox>() != null) return true;
+            if (PushableBox.Es(c)) return true;
         }
         return false;
     }
@@ -189,9 +189,9 @@ public partial class PlayerController2D
     bool IsClingable(Collider2D c)
     {
         if (c.usedByEffector) return false;   // plataforma de un solo lado (el taladro): de costado se atraviesa
-        if (c.GetComponentInParent<PushableBox>() != null) return false;
-        if (c.GetComponentInParent<FallingSpike>() != null) return false;
-        if (c.GetComponentInParent<SpikeHazard>() != null) return false;
+        if (PushableBox.Es(c)) return false;
+        if (FallingSpike.Hay && c.GetComponentInParent<FallingSpike>() != null) return false;
+        if (SpikeHazard.Hay && c.GetComponentInParent<SpikeHazard>() != null) return false;
         return true;
     }
 

@@ -76,7 +76,7 @@ public abstract partial class EnemigoBase
             if (h.distance <= 0.0001f) continue;   // el rayo arranco DENTRO del collider: Unity
                                                    // devuelve el propio origen como punto y el
                                                    // snap lo mandaba volando para arriba
-            if (h.collider.GetComponentInParent<PushableBox>() != null) continue; // es una caja, no piso
+            if (PushableBox.Es(h.collider)) continue; // es una caja, no piso
             if (h.distance < bestD) { bestD = h.distance; best = h; }
         }
         return best;
@@ -91,9 +91,10 @@ public abstract partial class EnemigoBase
     // ¿Esta metido DENTRO de una caja? (para poder salir en vez de quedar trabado)
     protected bool OverlappingBox()
     {
+        if (!PushableBox.Hay) return false;
         int n = Physics2D.OverlapBox(col.bounds.center, col.bounds.size, 0f, GroundFilter(), s_colBuf);
         for (int i = 0; i < n; i++)
-            if (s_colBuf[i] != null && s_colBuf[i].GetComponentInParent<PushableBox>() != null) return true;
+            if (PushableBox.Es(s_colBuf[i])) return true;
         return false;
     }
 
@@ -169,7 +170,7 @@ public abstract partial class EnemigoBase
         {
             var h = s_hitBuf[i];
             if (h.collider == null) continue;
-            bool esCaja = h.collider.GetComponentInParent<PushableBox>() != null;
+            bool esCaja = PushableBox.Es(h.collider);
             if (ignorarCaja && esCaja) continue;                 // ya esta adentro: lo deja salir
             if (!esCaja && EsPendienteCaminable(h)) continue;    // es una cuesta, no una pared
             return true;

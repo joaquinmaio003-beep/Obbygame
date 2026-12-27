@@ -154,5 +154,18 @@ public partial class PlayerAnimator
         // los pies quedan en el mismo lugar (si no, al aplastarse quedaria flotando)
         float pie = sr.sprite != null ? sr.sprite.bounds.min.y : 0f;
         visual.localPosition = new Vector3(0f, pie * (1f - escalaVisual.y), 0f);
+
+        // rodando (cinematica del tren): gira sobre el centro del cuerpo, que esta un poco mas abajo del dibujo
+        if (Giro == 0f && Inclinado == 0f && visual.localRotation == Quaternion.identity) return;
+        // Giro: para el mismo lado de la pantalla mire donde mire (por eso el signo). Inclinado: se espeja con el.
+        visual.localRotation = Quaternion.Euler(0f, 0f, Giro * Mathf.Sign(transform.lossyScale.x) + Inclinado);
+        var centro = new Vector3(0f, -0.13f, 0f);
+        visual.localPosition += centro - visual.localRotation * centro;
     }
+
+    /// <summary>Grados que esta girado el dibujo de Obby (rodando). 0 = parado. Solo se ve: no gira el cuerpo.</summary>
+    public float Giro { get; set; }
+
+    /// <summary>Grados que tiene la cabeza para arriba (positivo) o para abajo (negativo), mire para el lado que mire. Nadando.</summary>
+    public float Inclinado { get; set; }
 }

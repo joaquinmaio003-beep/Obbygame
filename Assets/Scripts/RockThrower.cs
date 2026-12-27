@@ -1,6 +1,12 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+/// <summary>Algo que Obby lleva arriba de la cabeza y tira con el boton de ataque.</summary>
+public interface ICargable
+{
+    void TirarDeObby(int direccion);
+}
+
 /// <summary>
 /// Deja que Obby tire piedras con el boton Attack (si tiene municion).
 /// La municion se rellena tocando un RockPile (el monton).
@@ -112,14 +118,14 @@ public class RockThrower : MonoBehaviour
             AudioManager.Instance.PlaySFX(throwSound);
     }
 
-    // ---- roca grande (la del jefe) ----
-    RocaGrande rocaGrande;
+    // ---- cosas que lleva arriba de la cabeza (la roca grande del jefe, las valijas del tren) ----
+    ICargable rocaGrande;
 
     /// <summary>Lleva una roca grande arriba de la cabeza.</summary>
     public bool LlevaRocaGrande => rocaGrande != null;
 
     /// <summary>La llama RocaGrande al pasarle por encima. Devuelve false si ya lleva una.</summary>
-    public bool AgarrarRocaGrande(RocaGrande roca)
+    public bool AgarrarRocaGrande(ICargable roca)
     {
         if (rocaGrande != null || roca == null) return false;
         if (controller != null && !controller.enabled) return false;   // muerto no agarra nada
@@ -135,7 +141,7 @@ public class RockThrower : MonoBehaviour
     public SpriteRenderer DibujoDeObby => animator != null ? animator.Dibujo : GetComponentInChildren<SpriteRenderer>();
 
     /// <summary>La roca que llevaba se rompio o desaparecio.</summary>
-    public void SoltarRocaGrande(RocaGrande roca)
+    public void SoltarRocaGrande(ICargable roca)
     {
         if (rocaGrande == roca) rocaGrande = null;
     }

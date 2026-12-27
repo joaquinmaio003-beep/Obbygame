@@ -14,6 +14,14 @@ public class Enemy : EnemigoBase
 {
     [Header("Animacion del tiro")]
     public Anim shoot;        // enemy_shoot_00..02
+    [Tooltip("Despues de cada tiro, mientras espera para el proximo. Vacio = se queda apuntando.")]
+    public Anim recarga;
+
+    [Header("Cuando pierde de vista a Obby")]
+    [Tooltip("Se queda buscandolo para los dos lados. Vacio = sigue patrullando de una.")]
+    public Anim busca;
+    [Tooltip("Segundos que lo busca.")]
+    public float tiempoBuscando = 3.6f;
 
     [Header("Patrulla")]
     [Tooltip("0 = no patrulla, se queda en su lugar (el minero de la TNT).")]
@@ -40,10 +48,13 @@ public class Enemy : EnemigoBase
     bool isShooting;
     bool isAlerted;           // vio a Obby: se detiene y dispara
     float shootCdTimer;
+    float recargaHasta;       // recargando hasta este momento
+    float buscarHasta;        // buscando a Obby hasta este momento
+    bool estabaAlerta;
 
     protected override bool Atacando => isShooting;
-    protected override void CortarAtaque() { isShooting = false; }
-    protected override void ReiniciarEstado() { shootCdTimer = 0f; }
+    protected override void CortarAtaque() { isShooting = false; recargaHasta = 0f; }
+    protected override void ReiniciarEstado() { shootCdTimer = 0f; buscarHasta = 0f; estabaAlerta = false; }
 
     // con 'Ve A Traves De Paredes' alcanza con que Obby este vivo y en rango (el rango lo mira Update)
     protected override bool CanSeePlayer()
@@ -73,6 +84,9 @@ public class Enemy : EnemigoBase
         else if (recuerdo > 0f) recuerdo -= Time.deltaTime;
         isAlerted = !isStunned && !isRecovering && recuerdo > 0f;
         Alerta(isAlerted);
+        if (isAlerted || isStunned || isRecovering) { CortarDescanso(); buscarHasta = 0f; }
+        else if (estabaAlerta && Tiene(busca)) buscarHasta = Time.time + tiempoBuscando;   // lo acaba de perder
+        estabaAlerta = isAlerted;
 
         // parado apuntando: dispara repetido mientras te VE (de memoria no tira; cayendo tampoco)
         if (ve && isAlerted && !isShooting && canShoot && shootCdTimer <= 0f && !enElAire)
@@ -82,8 +96,10 @@ public class Enemy : EnemigoBase
         if (isStunned) SetAnimIfChanged(stun);
         else if (isRecovering) SetAnimIfChanged(stunRecover);
         else if (isShooting) SetAnimIfChanged(shoot);
+        else if (isAlerted && Time.time < recargaHasta) SetAnimIfChanged(recarga);
         else if (isAlerted) ShowAimPose();   // parado apuntando: pose fija, no repite idle
-        else SetAnimIfChanged(Mathf.Abs(rb.linearVelocity.x) > 0.05f ? walk : idle);
+        else if (Time.time < buscarHasta) SetAnimIfChanged(busca);
+        else SetAnimIfChanged(Mathf.Abs(rb.linearVelocity.x) > 0.05f ? walk : AnimQuieto);
         Advance();
     }
 
@@ -101,8 +117,9 @@ public class Enemy : EnemigoBase
         // te ve: se queda quieto y te encara
         if (isAlerted) { EncararConCalma(); rb.linearVelocity = Vector2.zero; return; }
 
-        // disparando, o Move Speed en 0 (el minero de la TNT): no camina
-        if (isShooting || moveSpeed <= 0f) { rb.linearVelocity = Vector2.zero; return; }
+        // disparando, buscando a Obby, o Move Speed en 0 (el minero de la TNT): no camina
+        if (moveSpeed <= 0f) DescansoFijo();
+        if (isShooting || moveSpeed <= 0f || Time.time < buscarHasta || Descansar()) { rb.linearVelocity = Vector2.zero; return; }
 
         // patrulla: si adelante hay pared/precipicio/escalon alto -> FRENA y gira (pero SI baja colinas)
         if (flipCd > 0f) flipCd -= Time.fixedDeltaTime;
@@ -144,6 +161,7 @@ public class Enemy : EnemigoBase
 
         shootCdTimer = shootCooldown;
         isShooting = false;
+        if (Tiene(recarga)) recargaHasta = Time.time + AnimDuration(recarga) - 0.02f;   // una vuelta justa
     }
 
     // parado apuntando: se queda fijo en el primer frame de shoot (no repite idle)

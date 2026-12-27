@@ -19,8 +19,8 @@ public partial class EnemigoSierra
                                                    // devuelve el propio origen como punto y el
                                                    // snap lo mandaba volando para arriba
 
-            bool rompible = h.collider.GetComponentInParent<PushableBox>() != null
-                         || h.collider.GetComponentInParent<Destructible>() != null;
+            bool rompible = PushableBox.Es(h.collider)
+                         || Destructible.Es(h.collider);
             if (rompible && h.point.y > feetY + 0.1f) continue;   // esta a su altura: la parte, no se le sube
 
             if (h.distance < bestD) { bestD = h.distance; best = h; }
@@ -65,6 +65,7 @@ public partial class EnemigoSierra
     // (arbol, pincho) o una roca empujable (PushableBox). Si no hay nada, null.
     GameObject RompibleAdelante()
     {
+        if (!Destructible.Hay && !PushableBox.Hay) return null;
         if (col == null) return null;
         Bounds b = col.bounds;
 
@@ -109,8 +110,8 @@ public partial class EnemigoSierra
         {
             var c = s_hitBuf[i].collider;
             if (c == null) continue;
-            if (c.GetComponentInParent<Destructible>() != null) continue;   // lo rompe, no lo esquiva
-            if (c.GetComponentInParent<PushableBox>() != null) continue;    // la roca grande tambien la parte
+            if (Destructible.Es(c)) continue;   // lo rompe, no lo esquiva
+            if (PushableBox.Es(c)) continue;    // la roca grande tambien la parte
             if (EsPendienteCaminable(s_hitBuf[i])) continue;                // es una cuesta: la sube caminando
             return true;
         }

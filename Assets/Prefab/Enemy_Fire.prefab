@@ -296,6 +296,34 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 63c58511c53a8ae4586dcbac5e1967a8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  descansos:
+  - frames:
+    - {fileID: 21300000, guid: bd6fd39b304642e48b7fa390b4c9fad9, type: 3}
+    - {fileID: 21300000, guid: e1f5403da2994424b81d6272245bf7fc, type: 3}
+    - {fileID: 21300000, guid: b599fe73a9f241e0967876389e35c2b2, type: 3}
+    - {fileID: 21300000, guid: fa1632d012c547918e6811d41bb73da2, type: 3}
+    - {fileID: 21300000, guid: 7558d4d50d964e48893dc849386a3513, type: 3}
+    fps: 5.5
+  - frames:
+    - {fileID: 21300000, guid: 0b63284d2e8140a4bfd5bbb1166e24b6, type: 3}
+    - {fileID: 21300000, guid: 52fd58c24cb44728b421b1004baa02ee, type: 3}
+    - {fileID: 21300000, guid: 5ab7c66924d347c6827a95fc2227d5ac, type: 3}
+    - {fileID: 21300000, guid: ed8336cc43604df0832b86553f5d3d7e, type: 3}
+    fps: 2.2
+  recarga:
+    frames:
+    - {fileID: 21300000, guid: 6303f181049b4d3ba14d1bffb599bdd0, type: 3}
+    - {fileID: 21300000, guid: de1d5d6cfc8549b99615c364f3cc9b28, type: 3}
+    - {fileID: 21300000, guid: f2a8524ecbfb45b5bcc8fb02c0437ca2, type: 3}
+    - {fileID: 21300000, guid: 66373125e55c4134824efd4ede2fdee3, type: 3}
+    fps: 3.8
+  busca:
+    frames:
+    - {fileID: 21300000, guid: 0b63284d2e8140a4bfd5bbb1166e24b6, type: 3}
+    - {fileID: 21300000, guid: 52fd58c24cb44728b421b1004baa02ee, type: 3}
+    - {fileID: 21300000, guid: 5ab7c66924d347c6827a95fc2227d5ac, type: 3}
+    - {fileID: 21300000, guid: ed8336cc43604df0832b86553f5d3d7e, type: 3}
+    fps: 2.2
   idle:
     frames:
     - {fileID: 21300000, guid: 0c83a5511176ebf48b065e7850bb4138, type: 3}

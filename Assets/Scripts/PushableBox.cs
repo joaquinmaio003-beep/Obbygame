@@ -87,6 +87,12 @@ public partial class PushableBox : MonoBehaviour
 
     // Registro de todas las rocas (para reponerlas al volver a un checkpoint).
     static readonly System.Collections.Generic.List<PushableBox> todas = new();
+
+    /// <summary>Hay alguna caja empujable en el nivel? (en la mayoria no: ahi nadie tiene que buscarlas).</summary>
+    public static bool Hay => todas.Count > 0;
+    /// <summary>Este collider es de una caja empujable? Sin cajas en el nivel contesta sin buscar nada.</summary>
+    public static bool Es(Collider2D c) => todas.Count > 0 && c != null && c.GetComponentInParent<PushableBox>() != null;
+
     Vector3 posInicial;
     float rotInicial;
     float masaNormal;      // el Mass del Rigidbody (la que tiene en el aire)

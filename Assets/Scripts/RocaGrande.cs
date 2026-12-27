@@ -14,7 +14,7 @@ using UnityEngine.InputSystem;
 ///
 /// No se pone a mano: la crea JefeCaballero.
 /// </summary>
-public class RocaGrande : MonoBehaviour
+public class RocaGrande : MonoBehaviour, ICargable
 {
     enum Estado { Volando, EnElPiso, Cargada, Tapon }
 
@@ -304,7 +304,7 @@ public class RocaGrande : MonoBehaviour
         if (ApretoE()) Tiron();
     }
 
-    static bool ApretoE()
+    internal static bool ApretoE()
     {
         return (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
             || (Gamepad.current != null && Gamepad.current.buttonNorth.wasPressedThisFrame);
@@ -455,7 +455,9 @@ public class RocaGrande : MonoBehaviour
     // Los dibujos de la tecla: Resources/Dibujos/tecla_e_0 y _1 (para cambiarlos, reemplaza esos archivos).
     static Sprite[] s_teclas = new Sprite[0];
 
-    static bool CargarTeclas()
+    internal static Sprite[] Teclas => s_teclas;
+
+    internal static bool CargarTeclas()
     {
         if (s_teclas.Length > 0) return true;
         var a = Resources.Load<Sprite>("Dibujos/tecla_e_0");

@@ -18,6 +18,18 @@ public static class Sonidos
     public const float EnPantalla = 22f;
     static readonly Dictionary<string, AudioClip> cache = new();
 
+    // Los de fabrica se cargan todos juntos al abrir el juego (son 3 MB). Antes cada uno se leia del disco la primera
+    // vez que sonaba, en el medio de la accion: un tironcito en el primer salto, el primer golpe, etc.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void Precargar()
+    {
+        foreach (var clip in Resources.LoadAll<AudioClip>(Carpeta.TrimEnd('/')))
+        {
+            clip.LoadAudioData();
+            cache[clip.name] = clip;
+        }
+    }
+
     /// <summary>El clip asignado; si esta vacio, el de fabrica con ese nombre (null si no existe).</summary>
     public static AudioClip O(AudioClip asignado, string deFabrica)
     {
@@ -86,7 +98,7 @@ public static class Sonidos
     /// </summary>
     public static float EnVista(Vector2 lugar)
     {
-        var cam = Camera.main;
+        var cam = Pantalla.Camara;
         if (cam == null || !cam.orthographic) return 1f;
         float alto = cam.orthographicSize, ancho = alto * cam.aspect;
         Vector2 c = cam.transform.position;
@@ -98,8 +110,9 @@ public static class Sonidos
     // Que tan fuerte se escucha algo desde donde esta la camara: 1 cerca, 0 mas alla de 'alcance'.
     public static float Volumen(Vector2 lugar, float alcance)
     {
-        if (alcance <= 0f || Camera.main == null) return 1f;
-        float d = Vector2.Distance(Camera.main.transform.position, lugar);
+        var cam = Pantalla.Camara;
+        if (alcance <= 0f || cam == null) return 1f;
+        float d = Vector2.Distance(cam.transform.position, lugar);
         return 1f - Mathf.InverseLerp(alcance * 0.5f, alcance, d);
     }
 }

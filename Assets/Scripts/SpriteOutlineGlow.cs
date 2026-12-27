@@ -85,6 +85,8 @@ public class SpriteOutlineGlow : MonoBehaviour
         bool cambioVisible = sr.enabled != lastEnabled;
         if (cambioSprite) lastSprite = sr.sprite;
         if (cambioVisible) lastEnabled = sr.enabled;
+        // fuera de pantalla (o apagado) no hace falta seguir el latido de los 8 pedazos
+        if (!cambioSprite && !cambioVisible && !sr.isVisible) return;
 
         for (int i = 0; i < parts.Length; i++)
         {

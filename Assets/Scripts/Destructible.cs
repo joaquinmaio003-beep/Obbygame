@@ -46,6 +46,11 @@ public class Destructible : MonoBehaviour
     // Registro de todos (para rearmarlos al volver a un checkpoint).
     static readonly System.Collections.Generic.List<Destructible> todos = new();
 
+    /// <summary>Hay algo rompible en el nivel?</summary>
+    public static bool Hay => todos.Count > 0;
+    /// <summary>Este collider es de algo rompible? Sin rompibles en el nivel contesta sin buscar nada.</summary>
+    public static bool Es(Collider2D c) => todos.Count > 0 && c != null && c.GetComponentInParent<Destructible>() != null;
+
     void Awake()     { todos.Add(this); }
     void OnDestroy() { todos.Remove(this); }
 

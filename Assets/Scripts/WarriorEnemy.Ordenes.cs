@@ -153,6 +153,16 @@ public partial class WarriorEnemy
         PonerDelante(true);
     }
 
+    /// <summary>
+    /// Igual, pero sale de ATRAS de algo (el tren): sube dibujado en 'orden', tapado por lo que tenga delante, y
+    /// vuelve a su orden de siempre cuando ya paso por arriba.
+    /// </summary>
+    public void EntrarDeAtras(float piesHasta, int orden)
+    {
+        EntrarSaltando(piesHasta);
+        sr.sortingOrder = orden;
+    }
+
     // Se dibuja por delante de todo mientras atraviesa el techo o el piso al entrar.
     void PonerDelante(bool delante)
     {

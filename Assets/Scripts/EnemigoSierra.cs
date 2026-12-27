@@ -231,8 +231,8 @@ public partial class EnemigoSierra : EnemigoBase
         {
             var c = s_hitBuf[i].collider;
             if (c == null) continue;
-            if (c.GetComponentInParent<Destructible>() != null) continue;  // una roca/arbol no lo tapa
-            if (c.GetComponentInParent<PushableBox>() != null) continue;   // la caja tampoco
+            if (Destructible.Es(c)) continue;  // una roca/arbol no lo tapa
+            if (PushableBox.Es(c)) continue;   // la caja tampoco
             return false;                                                  // pared o piso: no te ve
         }
         return true;

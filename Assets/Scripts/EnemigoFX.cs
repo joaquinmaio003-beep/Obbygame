@@ -105,8 +105,10 @@ public static class EnemigoFX
             Vector2 local = new Vector2((px + w * 0.5f - s.pivot.x) / ppu, (py + h * 0.5f - s.pivot.y) / ppu);
             if (!DentroDelDibujo(local, verts, tris)) continue;   // borde transparente: no hay nada
 
+            // el false: que no les arme contorno de fisica (son unos 100 por dibujo y nadie los choca)
             sprites.Add(Sprite.Create(s.texture, new Rect(r.x + px, r.y + py, w, h),
-                                      new Vector2(0.5f, 0.5f), ppu, 0, SpriteMeshType.FullRect));
+                                      new Vector2(0.5f, 0.5f), ppu, 0, SpriteMeshType.FullRect,
+                                      Vector4.zero, false));
             locales.Add(local);
         }
 

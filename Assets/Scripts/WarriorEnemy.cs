@@ -65,6 +65,7 @@ public partial class WarriorEnemy : EnemigoBase
     {
         base.Awake();
         ordenNormal = sr.sortingOrder;
+        ElegirOcupacion();
     }
 
     protected override bool Atacando => isAttacking;
@@ -81,6 +82,7 @@ public partial class WarriorEnemy : EnemigoBase
         retirada = false;
         attackCdTimer = 0f;
         atento = false;
+        ElegirOcupacion();
     }
 
     // la piedra de Obby: flash + stun (sin moverlo, para no buguearlo contra paredes/bordes)
@@ -113,8 +115,11 @@ public partial class WarriorEnemy : EnemigoBase
                      // Obby no: ahi cada espadazo que se ve es uno de verdad (si no, parecia que le
                      // pegaban y no le hacian nada)
                      : amenaza && atento && !InRange(attackRange + 1.5f) ? attack
+                     : golpeando ? golpeEscudo
                      : Mathf.Abs(rb.linearVelocity.x) > 0.05f ? walk
-                     : idle;
+                     : atento || enElAire ? idle
+                     : ocupado != null ? ocupado   // siesta o farol
+                     : AnimQuieto;
         SetAnimIfChanged(target);
         Advance();
     }
@@ -125,9 +130,12 @@ public partial class WarriorEnemy : EnemigoBase
         if (Dormido()) { rb.linearVelocity = Vector2.zero; return; }
         bool veniaCaminando = caminando;   // para saber si recien arranca a caminar (ver los saltitos)
         caminando = false;
+        golpeando = false;
 
         SnapToGround();
         ActualizarAtencion();
+        // algo lo desperto: Obby cerca, la roca, una piedra
+        if (atento || Asustado || isStunned || isRecovering || isAttacking) { ocupado = null; CortarDescanso(); }
         // quieto: asustado (lo lleva la roca), en el aire (cae derecho), aturdido o pegando
         if (Asustado || enElAire || isStunned || isRecovering || isAttacking) { rb.linearVelocity = Vector2.zero; return; }
 
@@ -140,6 +148,10 @@ public partial class WarriorEnemy : EnemigoBase
         // te ve (o te vio hace un momento) y podes alcanzarlo: te persigue, pero NO se trepa ni se cae.
         // Si Obby esta colgado muy arriba de una pared, no lo persigue (no gira como loco debajo).
         if (atento) { Perseguir(veniaCaminando); return; }
+
+        // durmiendo, con el farol o descansando: parado en el lugar
+        if (patrolSpeed <= 0f) DescansoFijo();
+        if (ocupado != null || patrolSpeed <= 0f || (separacion <= 0f && Descansar())) { rb.linearVelocity = Vector2.zero; return; }
 
         // patrulla: si adelante hay pared/precipicio/escalon alto -> FRENA y gira (pero SI baja colinas)
         if (flipCd > 0f) flipCd -= Time.fixedDeltaTime;
@@ -154,6 +166,7 @@ public partial class WarriorEnemy : EnemigoBase
     void Perseguir(bool veniaCaminando)
     {
         EncararConCalma();
+        if (GolpearEscudo()) { golpeando = true; rb.linearVelocity = Vector2.zero; return; }
         // se frena (y te sigue encarando) si ya te tiene a tiro, si no puede avanzar, o si
         // adelante tiene a otro guerrero: hacen fila en vez de encimarse
         MirarFila(out bool frenar, out bool apurar);
@@ -189,7 +202,8 @@ public partial class WarriorEnemy : EnemigoBase
     void ActualizarAtencion()
     {
         if (giroCd > 0f) giroCd -= Time.fixedDeltaTime;
-        if (InRange(detectRange) && Reachable() && CanSeePlayer()) recuerdo = memoryTime;
+        float rango = ocupado != null ? Mathf.Min(rangoDespertar, detectRange) : detectRange;
+        if (InRange(rango) && Reachable() && CanSeePlayer()) recuerdo = memoryTime;
         else if (recuerdo > 0f) recuerdo -= Time.fixedDeltaTime;
         atento = recuerdo > 0f;
     }
