@@ -11,6 +11,8 @@ public class Cielo : MonoBehaviour
     [Tooltip("Que parte de la pantalla (desde abajo) ya es del color del horizonte.")]
     [Range(0f, 0.9f)] public float alturaHorizonte = 0.25f;
     public int orden = -100;
+    [Tooltip("Vacio = el de siempre, le llega la luz del nivel. En la salida de la cueva va uno sin luz: afuera es de dia aunque adentro este oscuro.")]
+    public Material material;
 
     Camera cam;
     Transform quad;
@@ -35,6 +37,7 @@ public class Cielo : MonoBehaviour
         var sr = go.AddComponent<SpriteRenderer>();
         sr.sprite = sprite;
         sr.sortingOrder = orden;
+        if (material != null) sr.sharedMaterial = material;
         quad = go.transform;
     }
 

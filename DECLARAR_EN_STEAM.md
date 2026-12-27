@@ -5,14 +5,14 @@ Antes de publicar (o de subir una demo), completar en Steamworks la parte de
 
 ## Texto para pegar
 
-> Algunas animaciones secundarias, los carteles del tren y parte de los efectos de sonido se hicieron con
-> ayuda de IA. Las animaciones parten de los dibujos originales del autor. La musica, los personajes y el
+> Algunas animaciones, los enemigos del agua, los carteles del tren y parte de los efectos de sonido se hicieron con
+> ayuda de IA. Las animaciones y esos enemigos parten de dibujos originales del autor. La musica, los demas personajes y el
 > resto del arte son originales y se hicieron sin IA.
 
 En ingles:
 
-> Some secondary animations, the train signs and part of the sound effects were made with the help of
-> AI. The animations are based on the author's original drawings. The music, the characters and the rest of
+> Some animations, the underwater enemies, the train signs and part of the sound effects were made with the help of
+> AI. The animations and those enemies are based on the author's original drawings. The music, the other characters and the rest of
 > the art are original and were made without AI.
 
 ## Nota del desarrollador (va abajo del texto)
@@ -36,6 +36,10 @@ En ingles:
   - Minero: siesta, farol, transpira, tnt_malabares, susto
   - Soldado: recarga, busca, lustra
   - Caballero: miedo, descansa, escudo
+- [ ] **Enemigos del agua** (`Assets/Art/Enemy/Agua`): los dibujos originales son del autor, las animaciones y el traje a vapor se hicieron con IA
+  - Soldado del agua: quieto, nada, ataca, patrulla, busca, burbuja, siesta
+  - Camaron boxeador: quieto, nada, ataca
+  - Camaron pistolero: quieto, nada, ataca, y su bala
 - [ ] **Carteles del tren** (`Assets/Art/Tren/cartel_*.png`): los 12
 - [ ] **Efectos de sonido nuevos** (`Assets/Resources/refe_claud`): los que no se hayan reemplazado
 
@@ -44,7 +48,7 @@ En ingles:
 - La musica (`Assets/Audio/Music`): la hizo un musico contratado. Todavia no esta puesta en los niveles.
   - Nombre del musico para los creditos:
 - Los efectos de sonido viejos (`Assets/Audio`).
-- Los personajes, los niveles y el resto de los dibujos.
+- Los demas personajes, los niveles y el resto de los dibujos.
 
 Si algo de esta lista se rehace de cero o se saca, borrarlo de aca y del texto.
 

@@ -10,6 +10,7 @@ using UnityEngine.SceneManagement;
 /// - Al perder las 3 vidas -> muere y el nivel ARRANCA DE NUEVO desde el principio.
 ///   Volver al checkpoint es solo al caerse, y ahi se reinicia TODO el nivel (enemigos, pinchos,
 ///   plataformas, rocas...): solo Obby queda en el checkpoint.
+///   En los niveles de agua (no hay pozos) al perder las 3 vidas vuelve a la ultima ancla que toco.
 ///   En el dash es invulnerable.
 /// Va en el mismo GameObject que el PlayerController2D.
 /// </summary>
@@ -247,9 +248,13 @@ public class PlayerRespawn : MonoBehaviour
         if (ScreenFader.Instance != null)
             yield return ScreenFader.Instance.FadeOut(fadeDuration);
 
+        // abajo del agua no hay pozos: si ya toco un ancla, muere y vuelve a ella con las vidas llenas
+        // (si no, el checkpoint no serviria para nada en esos niveles)
+        bool vuelveAlAncla = controller != null && controller.Nadando && checkpointOrder != int.MinValue;
+
         // reinicia el nivel entero; el ScreenFader hace solo el fundido de vuelta al cargar
         int nivel = SceneManager.GetActiveScene().buildIndex;
-        if (nivel >= 0)
+        if (nivel >= 0 && !vuelveAlAncla)
         {
             s_reinicio = true;
             SceneManager.LoadScene(nivel);
@@ -258,7 +263,7 @@ public class PlayerRespawn : MonoBehaviour
 
         // la escena no esta en la lista de escenas (no se puede recargar): por las dudas,
         // revive en el ultimo checkpoint con las vidas llenas, como antes
-        Debug.LogWarning("PlayerRespawn: la escena no esta en File > Build Profiles > Scene List; no se puede reiniciar el nivel.");
+        if (!vuelveAlAncla) Debug.LogWarning("PlayerRespawn: la escena no esta en File > Build Profiles > Scene List; no se puede reiniciar el nivel.");
         lives = maxLives;
         rb.gravityScale = 0f;   // la gravedad vuelve a manejarla el control
         rb.constraints = trabasVivo;

@@ -51,6 +51,8 @@ public class PaisajeEnMovimiento : MonoBehaviour
     public float ancho = 28f;
     [Tooltip("Se ve solo si la camara esta a menos de esto (a lo ancho) de este objeto.")]
     public float alcance = 60f;
+    [Tooltip("Vacio = el de siempre, le llega la luz del nivel. En la salida de la cueva va uno sin luz: afuera es de dia aunque adentro este oscuro.")]
+    public Material material;
 
     /// <summary>1 = corre normal, 0 = quieto (las nubes siguen igual). Lo usa la cinematica del final del tren.</summary>
     public float Ritmo { get; set; } = 1f;
@@ -108,6 +110,7 @@ public class PaisajeEnMovimiento : MonoBehaviour
         sr.sprite = s;
         sr.color = color;
         sr.sortingOrder = orden;
+        if (material != null) sr.sharedMaterial = material;
         return sr;
     }
 

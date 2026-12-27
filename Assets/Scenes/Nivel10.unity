@@ -275,7 +275,7 @@ MonoBehaviour:
   background: {fileID: 0}
   useBounds: 1
   minX: 0
-  maxX: 81.1
+  maxX: 400
   minY: -8
   maxY: 3
   limitarALosTiles: 0
@@ -1539,7 +1539,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 40.55, y: -8.4}
+  m_Offset: {x: 200, y: -8.4}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0}
@@ -1549,7 +1549,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 86, y: 2}
+  m_Size: {x: 405, y: 2}
   m_EdgeRadius: 0
 --- !u!61 &890000013
 BoxCollider2D:
@@ -1585,7 +1585,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 40.55, y: 6.6}
+  m_Offset: {x: 200, y: 6.6}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0}
@@ -1595,7 +1595,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 86, y: 2}
+  m_Size: {x: 405, y: 2}
   m_EdgeRadius: 0
 --- !u!61 &890000014
 BoxCollider2D:
@@ -1677,7 +1677,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 81.9, y: -1}
+  m_Offset: {x: 400.8, y: -1}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0}
@@ -1954,6 +1954,1147 @@ Tilemap:
     e31: 0
     e32: 0
     e33: 1
+--- !u!1001 &890000101
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 8900100000000000003, guid: 24ac702ef06bb949c5626feb17469a90, type: 3}
+      propertyPath: m_Name
+      value: Checkpoint ancla 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000000007, guid: 24ac702ef06bb949c5626feb17469a90, type: 3}
+      propertyPath: order
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000000004, guid: 24ac702ef06bb949c5626feb17469a90, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 80
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000000004, guid: 24ac702ef06bb949c5626feb17469a90, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -7.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000000004, guid: 24ac702ef06bb949c5626feb17469a90, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000000004, guid: 24ac702ef06bb949c5626feb17469a90, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000000004, guid: 24ac702ef06bb949c5626feb17469a90, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000000004, guid: 24ac702ef06bb949c5626feb17469a90, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000000004, guid: 24ac702ef06bb949c5626feb17469a90, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 24ac702ef06bb949c5626feb17469a90, type: 3}
+--- !u!1001 &890000102
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 8900100000000000003, guid: 24ac702ef06bb949c5626feb17469a90, type: 3}
+      propertyPath: m_Name
+      value: Checkpoint ancla 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000000007, guid: 24ac702ef06bb949c5626feb17469a90, type: 3}
+      propertyPath: order
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000000004, guid: 24ac702ef06bb949c5626feb17469a90, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 160
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000000004, guid: 24ac702ef06bb949c5626feb17469a90, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -7.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000000004, guid: 24ac702ef06bb949c5626feb17469a90, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000000004, guid: 24ac702ef06bb949c5626feb17469a90, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000000004, guid: 24ac702ef06bb949c5626feb17469a90, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000000004, guid: 24ac702ef06bb949c5626feb17469a90, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000000004, guid: 24ac702ef06bb949c5626feb17469a90, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 24ac702ef06bb949c5626feb17469a90, type: 3}
+--- !u!1001 &890000103
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 8900100000000000003, guid: 24ac702ef06bb949c5626feb17469a90, type: 3}
+      propertyPath: m_Name
+      value: Checkpoint ancla 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000000007, guid: 24ac702ef06bb949c5626feb17469a90, type: 3}
+      propertyPath: order
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000000004, guid: 24ac702ef06bb949c5626feb17469a90, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 240
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000000004, guid: 24ac702ef06bb949c5626feb17469a90, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -7.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000000004, guid: 24ac702ef06bb949c5626feb17469a90, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000000004, guid: 24ac702ef06bb949c5626feb17469a90, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000000004, guid: 24ac702ef06bb949c5626feb17469a90, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000000004, guid: 24ac702ef06bb949c5626feb17469a90, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000000004, guid: 24ac702ef06bb949c5626feb17469a90, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 24ac702ef06bb949c5626feb17469a90, type: 3}
+--- !u!1001 &890000104
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 8900100000000000003, guid: 24ac702ef06bb949c5626feb17469a90, type: 3}
+      propertyPath: m_Name
+      value: Checkpoint ancla 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000000007, guid: 24ac702ef06bb949c5626feb17469a90, type: 3}
+      propertyPath: order
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000000004, guid: 24ac702ef06bb949c5626feb17469a90, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 320
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000000004, guid: 24ac702ef06bb949c5626feb17469a90, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -7.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000000004, guid: 24ac702ef06bb949c5626feb17469a90, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000000004, guid: 24ac702ef06bb949c5626feb17469a90, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000000004, guid: 24ac702ef06bb949c5626feb17469a90, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000000004, guid: 24ac702ef06bb949c5626feb17469a90, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000000004, guid: 24ac702ef06bb949c5626feb17469a90, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 24ac702ef06bb949c5626feb17469a90, type: 3}
+--- !u!1001 &890000201
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 8900100000000020006, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_Name
+      value: SoldadoDeAgua 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000020010, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 28
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000020010, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000020010, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000020010, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000020010, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000020010, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000020010, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+--- !u!1001 &890000202
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 8900100000000020006, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_Name
+      value: SoldadoDeAgua 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000020010, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 48
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000020010, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000020010, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000020010, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000020010, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000020010, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000020010, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+--- !u!1001 &890000203
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 8900100000000030006, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+      propertyPath: m_Name
+      value: CamaronBoxeador 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000030010, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 62
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000030010, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -4
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000030010, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000030010, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000030010, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000030010, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000030010, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+--- !u!1001 &890000204
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 8900100000000020006, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_Name
+      value: SoldadoDeAgua 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000020010, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 96
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000020010, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -3
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000020010, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000020010, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000020010, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000020010, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000020010, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+--- !u!1001 &890000205
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 8900100000000040006, guid: 1548fd516d47359050b278cefc624fb1, type: 3}
+      propertyPath: m_Name
+      value: CamaronPistolero 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000040010, guid: 1548fd516d47359050b278cefc624fb1, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 112
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000040010, guid: 1548fd516d47359050b278cefc624fb1, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000040010, guid: 1548fd516d47359050b278cefc624fb1, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000040010, guid: 1548fd516d47359050b278cefc624fb1, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000040010, guid: 1548fd516d47359050b278cefc624fb1, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000040010, guid: 1548fd516d47359050b278cefc624fb1, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000040010, guid: 1548fd516d47359050b278cefc624fb1, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 1548fd516d47359050b278cefc624fb1, type: 3}
+--- !u!1001 &890000206
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 8900100000000030006, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+      propertyPath: m_Name
+      value: CamaronBoxeador 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000030010, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 130
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000030010, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000030010, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000030010, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000030010, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000030010, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000030010, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+--- !u!1001 &890000207
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 8900100000000020006, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_Name
+      value: SoldadoDeAgua 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000020010, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 146
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000020010, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 2.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000020010, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000020010, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000020010, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000020010, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000020010, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+--- !u!1001 &890000208
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 8900100000000040006, guid: 1548fd516d47359050b278cefc624fb1, type: 3}
+      propertyPath: m_Name
+      value: CamaronPistolero 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000040010, guid: 1548fd516d47359050b278cefc624fb1, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 174
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000040010, guid: 1548fd516d47359050b278cefc624fb1, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -3
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000040010, guid: 1548fd516d47359050b278cefc624fb1, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000040010, guid: 1548fd516d47359050b278cefc624fb1, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000040010, guid: 1548fd516d47359050b278cefc624fb1, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000040010, guid: 1548fd516d47359050b278cefc624fb1, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000040010, guid: 1548fd516d47359050b278cefc624fb1, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 1548fd516d47359050b278cefc624fb1, type: 3}
+--- !u!1001 &890000209
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 8900100000000020006, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_Name
+      value: SoldadoDeAgua 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000020010, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 187
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000020010, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000020010, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000020010, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000020010, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000020010, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000020010, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+--- !u!1001 &890000210
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 8900100000000030006, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+      propertyPath: m_Name
+      value: CamaronBoxeador 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000030010, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 205
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000030010, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000030010, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000030010, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000030010, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000030010, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000030010, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+--- !u!1001 &890000211
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 8900100000000030006, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+      propertyPath: m_Name
+      value: CamaronBoxeador 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000030010, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 222
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000030010, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000030010, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000030010, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000030010, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000030010, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000030010, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+--- !u!1001 &890000212
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 8900100000000040006, guid: 1548fd516d47359050b278cefc624fb1, type: 3}
+      propertyPath: m_Name
+      value: CamaronPistolero 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000040010, guid: 1548fd516d47359050b278cefc624fb1, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 256
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000040010, guid: 1548fd516d47359050b278cefc624fb1, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000040010, guid: 1548fd516d47359050b278cefc624fb1, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000040010, guid: 1548fd516d47359050b278cefc624fb1, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000040010, guid: 1548fd516d47359050b278cefc624fb1, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000040010, guid: 1548fd516d47359050b278cefc624fb1, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000040010, guid: 1548fd516d47359050b278cefc624fb1, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 1548fd516d47359050b278cefc624fb1, type: 3}
+--- !u!1001 &890000213
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 8900100000000020006, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_Name
+      value: SoldadoDeAgua 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000020010, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 269
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000020010, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -4
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000020010, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000020010, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000020010, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000020010, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000020010, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+--- !u!1001 &890000214
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 8900100000000030006, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+      propertyPath: m_Name
+      value: CamaronBoxeador 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000030010, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 285
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000030010, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000030010, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000030010, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000030010, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000030010, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000030010, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+--- !u!1001 &890000215
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 8900100000000040006, guid: 1548fd516d47359050b278cefc624fb1, type: 3}
+      propertyPath: m_Name
+      value: CamaronPistolero 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000040010, guid: 1548fd516d47359050b278cefc624fb1, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 298
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000040010, guid: 1548fd516d47359050b278cefc624fb1, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -4.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000040010, guid: 1548fd516d47359050b278cefc624fb1, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000040010, guid: 1548fd516d47359050b278cefc624fb1, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000040010, guid: 1548fd516d47359050b278cefc624fb1, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000040010, guid: 1548fd516d47359050b278cefc624fb1, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000040010, guid: 1548fd516d47359050b278cefc624fb1, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 1548fd516d47359050b278cefc624fb1, type: 3}
+--- !u!1001 &890000216
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 8900100000000020006, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_Name
+      value: SoldadoDeAgua 7
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000020010, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 309
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000020010, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000020010, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000020010, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000020010, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000020010, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000020010, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+--- !u!1001 &890000217
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 8900100000000020006, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_Name
+      value: SoldadoDeAgua 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000020010, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 337
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000020010, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000020010, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000020010, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000020010, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000020010, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000020010, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 33dd3b0881fe6d958202e00f560cebb8, type: 3}
+--- !u!1001 &890000218
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 8900100000000030006, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+      propertyPath: m_Name
+      value: CamaronBoxeador 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000030010, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 347
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000030010, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -3.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000030010, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000030010, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000030010, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000030010, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000030010, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+--- !u!1001 &890000219
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 8900100000000040006, guid: 1548fd516d47359050b278cefc624fb1, type: 3}
+      propertyPath: m_Name
+      value: CamaronPistolero 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000040010, guid: 1548fd516d47359050b278cefc624fb1, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 360
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000040010, guid: 1548fd516d47359050b278cefc624fb1, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000040010, guid: 1548fd516d47359050b278cefc624fb1, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000040010, guid: 1548fd516d47359050b278cefc624fb1, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000040010, guid: 1548fd516d47359050b278cefc624fb1, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000040010, guid: 1548fd516d47359050b278cefc624fb1, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000040010, guid: 1548fd516d47359050b278cefc624fb1, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 1548fd516d47359050b278cefc624fb1, type: 3}
+--- !u!1001 &890000220
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 8900100000000040006, guid: 1548fd516d47359050b278cefc624fb1, type: 3}
+      propertyPath: m_Name
+      value: CamaronPistolero 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000040010, guid: 1548fd516d47359050b278cefc624fb1, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 373
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000040010, guid: 1548fd516d47359050b278cefc624fb1, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -4
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000040010, guid: 1548fd516d47359050b278cefc624fb1, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000040010, guid: 1548fd516d47359050b278cefc624fb1, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000040010, guid: 1548fd516d47359050b278cefc624fb1, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000040010, guid: 1548fd516d47359050b278cefc624fb1, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000040010, guid: 1548fd516d47359050b278cefc624fb1, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 1548fd516d47359050b278cefc624fb1, type: 3}
+--- !u!1001 &890000221
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 8900100000000030006, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+      propertyPath: m_Name
+      value: CamaronBoxeador 7
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000030010, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 385
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000030010, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000030010, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000030010, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000030010, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000030010, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8900100000000030010, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: dc8e79152c03655e9aa04e2dcadd8418, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -1968,3 +3109,28 @@ SceneRoots:
   - {fileID: 890000021}
   - {fileID: 890000031}
   - {fileID: 890000041}
+  - {fileID: 890000101}
+  - {fileID: 890000102}
+  - {fileID: 890000103}
+  - {fileID: 890000104}
+  - {fileID: 890000201}
+  - {fileID: 890000202}
+  - {fileID: 890000203}
+  - {fileID: 890000204}
+  - {fileID: 890000205}
+  - {fileID: 890000206}
+  - {fileID: 890000207}
+  - {fileID: 890000208}
+  - {fileID: 890000209}
+  - {fileID: 890000210}
+  - {fileID: 890000211}
+  - {fileID: 890000212}
+  - {fileID: 890000213}
+  - {fileID: 890000214}
+  - {fileID: 890000215}
+  - {fileID: 890000216}
+  - {fileID: 890000217}
+  - {fileID: 890000218}
+  - {fileID: 890000219}
+  - {fileID: 890000220}
+  - {fileID: 890000221}
