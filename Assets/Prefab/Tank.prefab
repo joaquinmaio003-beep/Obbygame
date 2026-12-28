@@ -184,11 +184,15 @@ MonoBehaviour:
     fps: 8
   walk:
     frames:
-    - {fileID: 21300000, guid: ac98564f5cc23a74498f12d6aefd12fa, type: 3}
-    - {fileID: 21300000, guid: 486dc1c0fbfae054b92119c7a601c14e, type: 3}
-    - {fileID: 21300000, guid: ac98564f5cc23a74498f12d6aefd12fa, type: 3}
-    - {fileID: 21300000, guid: 486dc1c0fbfae054b92119c7a601c14e, type: 3}
-    fps: 8
+    - {fileID: 21300000, guid: f99d3048fd2aeb2d2277e06c20c4dce4, type: 3}
+    - {fileID: 21300000, guid: 95dea1c3b9377ea5c84c0edda8839c1a, type: 3}
+    - {fileID: 21300000, guid: 80920283e2fe6ef3b9b02ce8c94fb987, type: 3}
+    - {fileID: 21300000, guid: fa9ecb1de341056b775d0b03490b2a69, type: 3}
+    - {fileID: 21300000, guid: bad6968261a9289b08198bf04dda3d71, type: 3}
+    - {fileID: 21300000, guid: d486b0f6f8a626db29f2defcc1fc906a, type: 3}
+    - {fileID: 21300000, guid: bad04c3e9e6f1033aa4e20e1d6e33d9f, type: 3}
+    - {fileID: 21300000, guid: c8456e446e75d0ea7653fdc09a378fe7, type: 3}
+    fps: 10
   attack:
     frames:
     - {fileID: 21300000, guid: 495c97651e39f5a419c1643ac8bc1887, type: 3}

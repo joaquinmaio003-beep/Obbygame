@@ -24,11 +24,11 @@ public partial class PlayerAnimator : MonoBehaviour
 
     [Header("Animaciones (arrastra los frames)")]
     public SpriteAnim idle;      // idle_00, idle_01
-    public SpriteAnim walk;      // walk_00..03
+    public SpriteAnim walk;      // obby_corre_00..07
     public SpriteAnim fall;      // fall_00  (pose en el aire / caida)
     public SpriteAnim wallslide; // wallslide_00  (deslizando por pared)
     public SpriteAnim push;      // obby_push_00  (empujando una caja)
-    public SpriteAnim attack;   // attack_00..02  (un tiro)
+    public SpriteAnim attack;   // obby_tira_00..04  (un tiro)
     public SpriteAnim death;    // death_00..03   (un tiro)
     public SpriteAnim wave;     // wave_00..02    (un tiro, secreta)
     public SpriteAnim swim;     // swim_00..02
@@ -59,6 +59,10 @@ public partial class PlayerAnimator : MonoBehaviour
     public Vector2 jumpStretch = new Vector2(0.8f, 1.2f);
     [Tooltip("Que tan rapido vuelve a su forma normal.")]
     public float squashRecover = 12f;
+
+    [Header("Agarrado de la pared")]
+    [Tooltip("Cuanto se separa el dibujo de la pared, en unidades, para que no quede metido adentro (0.31 = 10 pixeles). Es solo visual.")]
+    public float separacionPared = 0.31f;
     [Tooltip("Velocidad de caida minima para aplastarse al aterrizar (saltitos chicos no).")]
     public float landSquashMinSpeed = 4f;
 
@@ -98,6 +102,7 @@ public partial class PlayerAnimator : MonoBehaviour
     Vector2 escalaVisual = Vector2.one;
     bool pisoAntes = true;
     float velCaida;
+    float arrimado;                   // cuanto esta corrido el dibujo por la pared
 
     // --- estado interno ---
     SpriteRenderer sr;
@@ -274,7 +279,9 @@ public partial class PlayerAnimator : MonoBehaviour
     {
         if (player == null) { SwitchLoop(idle, State.Idle); return; }
 
-        // tironeando la roca clavada: hace fuerza con la animacion de levantar
+        if (LlevarCarga()) return;   // una valija o la roca grande (ver PlayerAnimator.Cargas)
+
+        // (sin esos dibujos) tironeando la roca clavada: hace fuerza con la animacion de levantar
         if (Pulling && lift != null && lift.frames != null && lift.frames.Length > 0)
         {
             SwitchLoop(lift, State.Lift);
@@ -359,26 +366,6 @@ public partial class PlayerAnimator : MonoBehaviour
         enIdleAlAzar = false;
         idleTimer = 0f;
         Play(wave, State.Wave, true); // loop
-    }
-
-    // Animacion mientras esta en el aire (saltando/cayendo).
-    void ShowAir()
-    {
-        // si cargaste la animacion de caida, usala
-        if (fall != null && fall.frames != null && fall.frames.Length > 0)
-        {
-            SwitchLoop(fall, State.Air);
-            return;
-        }
-
-        // si no, pose fija (jumpSprite o primer frame de idle)
-        if (state == State.Air) return;
-        state = State.Air;
-        current = null; // que Advance() no pise el sprite
-        if (jumpSprite != null)
-            sr.sprite = jumpSprite;
-        else if (idle.frames != null && idle.frames.Length > 0)
-            sr.sprite = idle.frames[0];
     }
 
     // cambia a una animacion en loop solo si no la estamos jugando ya

@@ -49,7 +49,7 @@ public partial class NavecitaDelTecho : MonoBehaviour
         cada = cadaCuanto;
         obby = aQuien;
         pelea = deQuien;
-        proximo = TardaEnCaer + Random.Range(0.5f, 1f) * cadaCuanto;   // no tiran todas juntas
+        proximo = TardaEnCaer + Random.Range(0.3f, 0.7f) * cadaCuanto;   // no tiran todas juntas
 
         sr = gameObject.AddComponent<SpriteRenderer>();
         sr.sortingOrder = 6;
@@ -76,11 +76,16 @@ public partial class NavecitaDelTecho : MonoBehaviour
         AcomodarPasajero();
     }
 
-    /// <summary>Viene el cartel: ya no tira mas.</summary>
-    public void DejarDeTirar()
+    /// <summary>Vuela a la par del tren: se corre lo mismo que se corrio la camara.</summary>
+    public void Acompanar(float x)
     {
-        tira = false;
-        if (sr != null) sr.color = colorBase;
+        if (x == 0f || !enabled) return;
+        lugar.x += x;
+        ahi.x += x;
+        desdeCarga.x += x;
+        izquierda += x;
+        derecha += x;
+        if (enPicada || paso == Paso.Corre) transform.position += Vector3.right * x;
     }
 
     void Update()

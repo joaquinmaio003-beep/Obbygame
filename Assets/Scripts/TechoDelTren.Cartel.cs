@@ -9,9 +9,7 @@ public partial class TechoDelTren
 
     IEnumerator Cartel()
     {
-        hayCartel = true;
         bool saltando = Random.value < 0.5f;   // el hueco: saltando el de abajo, o quedandose en el piso
-        foreach (var n in naves) if (n != null) n.DejarDeTirar();
 
         Sprite bajo = saltando ? Uno(cartelesBajos, ref ultimoBajo) : null, alto1 = Uno(cartelesAltos, ref ultimoAlto);
 
@@ -22,8 +20,12 @@ public partial class TechoDelTren
         float hueco = saltando ? HuecoSaltando : HuecoAbajo;
         Senal(cuantas++, Techo + hueco, alto - hueco);
         Sonidos.Play(null, "jefe_aviso", 0.8f);
+        float borde = Borde;
         for (float k = 0f; k < aviso; k += Time.deltaTime)
         {
+            // el aviso va pegado al borde aunque la camara avance
+            for (int i = 0; i < cuantas; i++) senales[i].transform.position += Vector3.right * (Borde - borde);
+            borde = Borde;
             bool ver = Mathf.Repeat(k * 8f, 1f) < 0.6f;
             for (int i = 0; i < cuantas; i++) senales[i].enabled = ver;
             yield return null;
@@ -33,10 +35,10 @@ public partial class TechoDelTren
         // viene
         Armar(saltando, hueco, bajo, alto1);
         Sonidos.Play(null, "roca_grande_tira");
-        float x = Borde + 2f, fin = 2f * cam.transform.position.x - Borde - 2f;
+        float x = Borde + 2f;
         float vel = Mathf.Lerp(velocidad.x, velocidad.y, Avance);
         bool pego = false;
-        while (x > fin)
+        while (x > 2f * cam.transform.position.x - Borde - 2f)   // hasta pasar el borde izquierdo (la camara se puede mover)
         {
             x -= vel * Time.deltaTime;
             foreach (var p in partes)
@@ -51,20 +53,25 @@ public partial class TechoDelTren
             Llevarse(x);
             yield return null;
         }
-        Limpiar();   // ya estan todos afuera de la pantalla (y por las dudas: no queda ninguno)
+        SacarCartel();
+    }
+
+    // Saca el cartel y a los que se llevo.
+    void SacarCartel()
+    {
+        foreach (var e in empujados) if (e.quien != null) Destroy(e.quien);
+        empujados.Clear();
+        foreach (var p in partes) p.enabled = false;
+        if (pata != null) pata.enabled = false;
     }
 
     // Saca el cartel y a todos los enemigos.
     void Limpiar()
     {
-        foreach (var e in empujados) if (e.quien != null) Destroy(e.quien);
-        empujados.Clear();
+        SacarCartel();
         foreach (var n in naves) if (n != null) { n.Empujada(); Destroy(n.gameObject); }
         naves.Clear();
         foreach (var s in soldados) if (s != null) Destroy(s.gameObject);
-        foreach (var p in partes) p.enabled = false;
-        if (pata != null) pata.enabled = false;
-        hayCartel = false;
     }
 
     // Un poquito mas chico que el dibujo, para que no parezca injusto.

@@ -25,6 +25,8 @@ public class TrucoTren : MonoBehaviour
         if (escena.name == "Nivel8" || escena.name == "Nivel9") new GameObject("Truco del tren (J)").AddComponent<TrucoTren>();
     }
 
+    bool yaSalteo;
+
     void Update()
     {
         if (Keyboard.current == null || !Keyboard.current.jKey.wasPressedThisFrame) return;
@@ -32,8 +34,13 @@ public class TrucoTren : MonoBehaviour
         var techo = FindFirstObjectByType<TechoDelTren>();
         if (techo != null)
         {
-            if (techo.Andando) { techo.GanarYa(); return; }
-            if (techo.final == null || !techo.final.Andando) return;   // todavia esta subiendo al techo
+            if (techo.Andando) { yaSalteo = true; techo.GanarYa(); return; }
+            if (techo.final == null || !techo.final.Andando)   // todavia esta en la escena del comienzo: tambien se saltea
+            {
+                var subida = FindFirstObjectByType<SubidaAlTecho>();
+                if (subida != null && !yaSalteo) { yaSalteo = true; subida.Saltear(); }
+                return;
+            }
         }
         int siguiente = SceneManager.GetActiveScene().buildIndex + 1;
         if (siguiente > 0 && siguiente < SceneManager.sceneCountInBuildSettings)

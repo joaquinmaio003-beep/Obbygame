@@ -214,10 +214,15 @@ MonoBehaviour:
     fps: 8
   walk:
     frames:
-    - {fileID: 21300000, guid: 54bddc644244afb767b46ea3fa6faa19, type: 3}
-    - {fileID: 21300000, guid: 60cc455217fd4a087aa463cdcab71042, type: 3}
-    - {fileID: 21300000, guid: 867325c3833d866c1a278907d4e1bb30, type: 3}
-    fps: 8
+    - {fileID: 21300000, guid: 490d1d8b677653e0f45f1b9fe3c90b19, type: 3}
+    - {fileID: 21300000, guid: 3d4606055254ea9dcff3227a397ba69e, type: 3}
+    - {fileID: 21300000, guid: 0d25bfbea4ea286c46373759d628071b, type: 3}
+    - {fileID: 21300000, guid: 02064cd0bb5399f4961370d829185a4f, type: 3}
+    - {fileID: 21300000, guid: 9023c63ef48066b900d951fa3914ea62, type: 3}
+    - {fileID: 21300000, guid: 2c5e08a6d32af2e9b367b1411b1b5a21, type: 3}
+    - {fileID: 21300000, guid: e1d1cca7121f414aa4b5ccc3aed57dd3, type: 3}
+    - {fileID: 21300000, guid: f5dde22b172c65813d7c6c26d702101c, type: 3}
+    fps: 14
   attack:
     frames:
     - {fileID: 21300000, guid: 998e6ef7246119650741338df3ed2eca, type: 3}

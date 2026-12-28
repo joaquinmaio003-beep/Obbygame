@@ -153,7 +153,11 @@ public partial class PlayerAnimator
         visual.localScale = new Vector3(escalaVisual.x, escalaVisual.y, 1f);
         // los pies quedan en el mismo lugar (si no, al aplastarse quedaria flotando)
         float pie = sr.sprite != null ? sr.sprite.bounds.min.y : 0f;
-        visual.localPosition = new Vector3(0f, pie * (1f - escalaVisual.y), 0f);
+        // agarrado de una pared: el dibujo es mas ancho que el cuerpo, asi que se separa para no quedar adentro,
+        // y si todavia no la toca se arrima (mira siempre hacia ella: positivo = para el lado de la pared)
+        float hastaLaPared = state == State.WallSlide && player != null ? player.DistanciaALaPared - separacionPared : 0f;
+        arrimado = Mathf.MoveTowards(arrimado, hastaLaPared, 6f * Time.deltaTime);
+        visual.localPosition = new Vector3(arrimado, pie * (1f - escalaVisual.y), 0f);
 
         // rodando (cinematica del tren): gira sobre el centro del cuerpo, que esta un poco mas abajo del dibujo
         if (Giro == 0f && Inclinado == 0f && visual.localRotation == Quaternion.identity) return;
@@ -168,4 +172,24 @@ public partial class PlayerAnimator
 
     /// <summary>Grados que tiene la cabeza para arriba (positivo) o para abajo (negativo), mire para el lado que mire. Nadando.</summary>
     public float Inclinado { get; set; }
+
+    // Animacion mientras esta en el aire (saltando/cayendo).
+    void ShowAir()
+    {
+        // si cargaste la animacion de caida, usala
+        if (fall != null && fall.frames != null && fall.frames.Length > 0)
+        {
+            SwitchLoop(fall, State.Air);
+            return;
+        }
+
+        // si no, pose fija (jumpSprite o primer frame de idle)
+        if (state == State.Air) return;
+        state = State.Air;
+        current = null; // que Advance() no pise el sprite
+        if (jumpSprite != null)
+            sr.sprite = jumpSprite;
+        else if (idle.frames != null && idle.frames.Length > 0)
+            sr.sprite = idle.frames[0];
+    }
 }

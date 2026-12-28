@@ -35,7 +35,7 @@ public class Valija : MonoBehaviour, ICargable
     public AudioClip tirarSound;
     public AudioClip romperSound;
 
-    enum Estado { EnSuLugar, Cargada, Volando, Rota }
+    enum Estado { EnSuLugar, Cargada, Envion, Volando, Rota }   // Envion: ya la esta tirando, todavia en las manos
 
     static readonly List<Valija> todas = new();
     static readonly Collider2D[] s_toca = new Collider2D[16];
@@ -49,6 +49,8 @@ public class Valija : MonoBehaviour, ICargable
     float vuelveEn;
     int ultimo = -1, orden;
     RockThrower obby;
+    PlayerAnimator animObby;
+    float sale;             // cuando deja las manos
     Collider2D cuerpoObby;
     PlayerController2D control;
     LayerMask piso;
@@ -76,6 +78,7 @@ public class Valija : MonoBehaviour, ICargable
         {
             cuerpoObby = obby.GetComponent<Collider2D>();
             control = obby.GetComponent<PlayerController2D>();
+            animObby = obby.GetComponent<PlayerAnimator>();
         }
         Aparecer();
     }
@@ -156,6 +159,8 @@ public class Valija : MonoBehaviour, ICargable
         if (!aca || !RocaGrande.ApretoE() || !obby.AgarrarRocaGrande(this)) return;
 
         estado = Estado.Cargada;
+        float lado = transform.position.x - obby.transform.position.x;
+        if (Mathf.Abs(lado) > 0.05f) control.MirarHacia(lado > 0f ? 1 : -1);   // se da vuelta para agarrarla
         MostrarTecla(false);
         var dibujo = obby.DibujoDeObby;
         if (dibujo != null) sr.sortingOrder = dibujo.sortingOrder - 1;   // las manos por delante
@@ -177,12 +182,14 @@ public class Valija : MonoBehaviour, ICargable
             q.y = apoyada + (Time.time < s_saltoHasta ? 1f / 16f : 0f);
             transform.position = q;
         }
-        if (estado != Estado.Cargada || obby == null) return;
-        // sube a las manos levantadas de Obby y lo sigue
+        if ((estado != Estado.Cargada && estado != Estado.Envion) || obby == null) return;
+        // va pegada a las manos de Obby, cuadro por cuadro; si no esta en esos dibujos, arriba de la cabeza
         Vector3 o = obby.transform.position;
         var manos = new Vector3(o.x, o.y + 0.34f + Medio.y, transform.position.z);
+        if (animObby != null && animObby.LugarDeCarga(Medio.y, out Vector3 ahi, out _)) { ahi.z = manos.z; manos = ahi; }
+        if (estado == Estado.Envion && Time.time >= sale) { Soltar(manos); return; }
         float falta = Vector3.Distance(transform.position, manos);
-        transform.position = falta < 0.3f ? manos : Vector3.Lerp(transform.position, manos, 1f - Mathf.Exp(-18f * Time.deltaTime));
+        transform.position = falta < 0.3f || estado == Estado.Envion ? manos : Vector3.Lerp(transform.position, manos, 1f - Mathf.Exp(-30f * Time.deltaTime));
     }
 
     // ---- tirarla ----
@@ -191,9 +198,16 @@ public class Valija : MonoBehaviour, ICargable
     public void TirarDeObby(int direccion)
     {
         if (estado != Estado.Cargada) return;
+        estado = Estado.Envion;   // sale recien cuando Obby estira los brazos
+        sale = Time.time + (animObby != null ? animObby.DemoraAlTirar : 0f);
+        vel = new Vector2(direccion * velocidad, haciaArriba);
+    }
+
+    void Soltar(Vector3 desde)
+    {
+        transform.position = desde;
         estado = Estado.Volando;
         sr.sortingOrder = orden;
-        vel = new Vector2(direccion * velocidad, haciaArriba);
         Sonidos.Play(tirarSound, "roca_grande_tira", 0.7f);
     }
 

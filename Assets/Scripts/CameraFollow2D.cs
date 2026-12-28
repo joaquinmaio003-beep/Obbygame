@@ -135,10 +135,23 @@ public class CameraFollow2D : MonoBehaviour
         if (shakeTime > 0f)
         {
             shakeTime -= Time.unscaledDeltaTime;
-            pos += (Vector3)(Random.insideUnitCircle * shakeIntensity);
+            pos = Sacudir(pos, Random.insideUnitCircle * shakeIntensity);
         }
 
         transform.position = pos;
+    }
+
+    // Corre la camara por el temblor SIN pasarse de los limites del mapa (en el fondo de un pozo se veia
+    // el fondo de Unity). Si para ese lado no hay lugar, tiembla para el otro: se siente igual de fuerte.
+    // En una sala cerrada (el vagon) la camara esta clavada y afuera se ve el tren: ahi tiembla libre.
+    Vector3 Sacudir(Vector3 pos, Vector2 golpe)
+    {
+        if (enSala) return pos + (Vector3)(golpe * Mathf.Clamp(baseSize / 12f, 0.25f, 0.5f));   // mas cerca se ve el doble de fuerte: mas suave
+        Vector3 p = pos + (Vector3)golpe;
+        Vector3 q = ClampToBounds(p);
+        if (!Mathf.Approximately(q.x, p.x)) p.x = pos.x - golpe.x;
+        if (!Mathf.Approximately(q.y, p.y)) p.y = pos.y - golpe.y;
+        return ClampToBounds(p);
     }
 
     // Zoom suave: acercada si alguien lo pidio (meta, muerte); si no, se aleja un poco

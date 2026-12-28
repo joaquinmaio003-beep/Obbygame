@@ -3,8 +3,11 @@ using UnityEngine;
 // Parte de NavecitaDelTecho: los ataques especiales. A cada una le toca como mucho uno por ronda (lo reparte TechoDelTren).
 public partial class NavecitaDelTecho
 {
+    /// <summary>Le toca un ataque especial y todavia no lo termino.</summary>
+    public bool VaAAtacar => picadaEn >= 0f || cargaEn >= 0f;
+
     // ---- caida suicida ----
-    const float AvisoPicada = 0.8f;
+    const float AvisoPicada = 0.55f;
     float picadaEn = -1f, picadaVel, techo;     // -1: esta no se tira
     bool enPicada;
     Vector2 rumbo;
@@ -32,6 +35,7 @@ public partial class NavecitaDelTecho
             if (!avisada)
             {
                 avisada = true;
+                if (pasajero != null) SoltarPasajero();   // el que venia arriba se baja antes
                 ahi = transform.position;
                 Sonidos.PlayAtaque(null, "jefe_aviso", ahi);
             }
@@ -77,7 +81,7 @@ public partial class NavecitaDelTecho
     // Baja hasta el techo en la otra punta, avisa, y lo cruza entero a la carrera contra Obby. Va por atras del tren:
     // el techo le tapa la bandera. Se esquiva saltandola (o con el dash). Despues vuelve a caer del cielo a su lugar.
     enum Paso { No, Baja, Avisa, Corre }
-    const float AlturaCarga = 0.55f, TardaEnBajar = 0.9f, AvisoCarga = 0.7f;
+    const float AlturaCarga = 0.55f, TardaEnBajar = 0.55f, AvisoCarga = 0.45f;
 
     Paso paso;
     float cargaEn = -1f, cargaVel, izquierda, derecha, relojPaso, velActual;
@@ -108,6 +112,7 @@ public partial class NavecitaDelTecho
         {
             if (!tira || obby == null || PlayerRespawn.ObbyMuerto(obby)) { cargaEn = -1f; return false; }   // viene el cartel: no
             paso = Paso.Baja;
+            if (pasajero != null) SoltarPasajero();
             relojPaso = 0f;
             desdeCarga = p;
             lado = obby.position.x > (izquierda + derecha) * 0.5f ? 1 : -1;   // arranca de la punta que esta mas lejos de Obby
@@ -143,7 +148,7 @@ public partial class NavecitaDelTecho
             Sonidos.PlayAtaque(null, "jefe_dash", transform.position);
         }
 
-        velActual = Mathf.MoveTowards(velActual, cargaVel, 30f * Time.deltaTime);
+        velActual = Mathf.MoveTowards(velActual, cargaVel, 40f * Time.deltaTime);
         p.x += lado * velActual * Time.deltaTime;
         p.y = y + Mathf.Abs(Mathf.Sin(relojPaso * 16f)) * 0.12f;   // al galope
         transform.position = p;

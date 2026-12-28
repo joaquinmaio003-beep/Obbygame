@@ -71,7 +71,7 @@ public class RockThrower : MonoBehaviour
         {
             if (puedeTirar && attackAction != null && attackAction.WasPressedThisFrame())
             {
-                if (animator != null) animator.PlayAttack();
+                if (animator != null) animator.PlayTirarCarga();
                 if (dustFX != null) dustFX.ThrowPuff();
                 rocaGrande.TirarDeObby(controller != null ? controller.Facing : 1);
                 rocaGrande = null;
@@ -130,7 +130,8 @@ public class RockThrower : MonoBehaviour
         if (rocaGrande != null || roca == null) return false;
         if (controller != null && !controller.enabled) return false;   // muerto no agarra nada
         rocaGrande = roca;
-        if (animator != null) animator.PlayLift();   // la levanta del piso (despues corre con ella)
+        // la levanta del piso (despues corre con ella)
+        if (animator != null) animator.PlayAgarrar(roca);
         return true;
     }
 

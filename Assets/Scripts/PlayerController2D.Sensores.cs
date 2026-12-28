@@ -111,6 +111,7 @@ public partial class PlayerController2D
                 if (Mathf.Abs(hit.normal.y) > 0.4f) continue;  // superficie tumbada = colina/piso, NO una pared:
                                                                // bajando una cuesta la loma de atras contaba como
                                                                // pared y le daba vuelta la cara a Obby
+                DistanciaALaPared = Mathf.Max(0f, hit.distance - inset);
                 return true;                                // pared de verdad
             }
         }

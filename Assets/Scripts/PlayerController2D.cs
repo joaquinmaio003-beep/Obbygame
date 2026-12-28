@@ -127,6 +127,8 @@ public partial class PlayerController2D : MonoBehaviour
     public bool IsWallSliding => isWallSliding;
     // Lado de la pared que Obby esta tocando en el aire (0 = ninguna). Lo usa el animator.
     public int WallContact => wallContact;
+    /// <summary>Lo que falta desde el borde del cuerpo hasta la pared que toca (se agarra desde un poquito antes de tocarla).</summary>
+    public float DistanciaALaPared { get; private set; }
     // True cuando esta en el piso empujando una caja que tiene justo adelante.
     public bool IsPushing => isPushing;
     // Stamina de agarre 0..1 (por si queres una barrita en el HUD).

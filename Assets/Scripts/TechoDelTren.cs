@@ -5,15 +5,15 @@ using UnityEngine;
 using UnityEngine.Events;
 
 /// <summary>
-/// EL TECHO DEL TREN: una pelea de camara quieta. hay que aguantar un minuto y medio (el reloj va arriba en el medio).
-/// Va por RONDAS, una atras de otra:
+/// EL TECHO DEL TREN: Obby persigue al soldado de la baliza corriendo por los techos (ver TechoDelTren.Persecucion).
+/// Mientras corre, todo el tiempo:
 /// 1) Caen del cielo 2 o 3 navecitas y se quedan flotando y disparandole a Obby. A veces tambien vienen
 ///    soldados: saltan desde atras del tren, o vienen parados arriba de una navecita y se tiran al techo.
 ///    Alguna navecita, al azar, se tira en picada contra Obby o cruza el techo a la carga. Si agarran a un
 ///    soldado, sale volando.
-/// 2) A los 10 segundos titila un aviso rojo en el borde derecho y pasa un CARTEL que empuja a todos afuera de la
+/// 2) Uno atras del otro, titila un aviso rojo en el borde derecho y pasa un CARTEL que empuja a todos afuera de la
 ///    pantalla: navecitas y soldados. Obby lo tiene que esquivar: por el hueco que deja (saltando o quedandose abajo).
-/// Cada ronda es un poco mas dificil. Al terminar el tiempo arranca la cinematica del final.
+/// Cuanto mas avanza, mas dificil. Cuando alcanza al soldado arranca la cinematica del final.
 ///
 /// DIBUJOS: arrastralos a Navecita, Carteles Bajos y Carteles Altos. Mientras esten vacios usa rectangulos
 /// de color, para probar. Va en el Nivel 9. La arranca SubidaAlTecho cuando Obby ya esta arriba.
@@ -33,19 +33,13 @@ public partial class TechoDelTren : MonoBehaviour
     [Tooltip("Carteles que cuelgan de arriba.")]
     public Sprite[] cartelesAltos;
 
-    [Header("El tiempo")]
-    [Tooltip("Segundos que hay que aguantar.")]
-    public float duracion = 90f;
-    [Tooltip("El texto del reloj, arriba en el medio.")]
-    public TMP_Text reloj;
-
-    [Header("Cada ronda")]
-    [Tooltip("Segundos desde que caen las navecitas hasta que aparece el aviso del cartel.")]
-    public float ronda = 10f;
+    [Header("Cada tanda")]
     [Tooltip("Cuantas navecitas caen: minimo y maximo.")]
     public Vector2Int navecitas = new Vector2Int(2, 3);
+    [Tooltip("Cuantas puede haber a la vez, como mucho.")]
+    public int navecitasJuntas = 4;
     [Tooltip("Segundos entre tiro y tiro de cada navecita: en la primera ronda y al final.")]
-    public Vector2 cadaTiro = new Vector2(3.4f, 2.2f);
+    public Vector2 cadaTiro = new Vector2(2.4f, 1.6f);
     [Tooltip("La bala que tiran.")]
     public GameObject bala;
     public AudioClip tiroSound;
@@ -54,13 +48,13 @@ public partial class TechoDelTren : MonoBehaviour
     [Range(0f, 1f), Tooltip("Que tan seguido, en una ronda, una de las navecitas se tira en picada contra Obby (en la primera nunca).")]
     public float suicida = 0.6f;
     [Tooltip("Velocidad de la picada.")]
-    public float velocidadPicada = 15f;
+    public float velocidadPicada = 18f;
 
     [Header("Carga por el techo")]
     [Range(0f, 1f), Tooltip("Que tan seguido, en una ronda, una de las navecitas baja y cruza el techo a la carrera (en la primera nunca).")]
     public float carga = 0.5f;
     [Tooltip("Velocidad de la carga.")]
-    public float velocidadCarga = 11f;
+    public float velocidadCarga = 14f;
 
     [Header("Soldados")]
     [Tooltip("Los que saltan desde atras del tren (con WarriorEnemy).")]
@@ -74,22 +68,23 @@ public partial class TechoDelTren : MonoBehaviour
 
     [Header("El cartel")]
     [Tooltip("Segundos de aviso antes de que aparezca.")]
-    public float aviso = 1.2f;
+    public float aviso = 0.65f;
     [Tooltip("Velocidad con la que viene: en la primera ronda y al final.")]
-    public Vector2 velocidad = new Vector2(11f, 15f);
+    public Vector2 velocidad = new Vector2(17f, 23f);
 
     [Header("Lugar")]
     [Tooltip("Centro de la camara mientras dura.")]
     public Transform centroCamara;
     public float tamanoCamara = 6f;
-    [Tooltip("Las paredes invisibles de los costados (se prenden solas).")]
-    public Collider2D[] paredes;
+    [Tooltip("Las paredes invisibles de los costados (se prenden y se mueven solas).")]
+    public Collider2D paredAtras;
+    public Collider2D paredAdelante;
     [Tooltip("Altura del techo, respecto de este objeto.")]
     public float alturaTecho;
 
     [Tooltip("La cinematica del final: la montana, el salto y el agua.")]
     public CinematicaFinalTren final;
-    [Tooltip("Algo extra que quieras que pase cuando aguanto todo el tiempo (opcional).")]
+    [Tooltip("Algo extra que quieras que pase cuando lo alcanza (opcional).")]
     public UnityEvent alTerminar;
 
     const float MedioAncho = 7.5f;                    // de punta a punta de lo que ocupan navecitas y soldados
@@ -108,27 +103,16 @@ public partial class TechoDelTren : MonoBehaviour
     Transform obby;
     Collider2D cuerpo;
     Camera cam;
-    bool andando, hayCartel;
-    float t;
-    int segundosPuestos = -1;
+    bool andando;
 
-    /// <summary>De 0 a 1: cuanto del tiempo ya paso.</summary>
-    public float Avance => duracion <= 0f ? 1f : Mathf.Clamp01(t / duracion);
     public bool Andando => andando;
 
     void Awake()
     {
         Paredes(false);
-        if (reloj != null) reloj.enabled = false;
     }
 
-    /// <summary>La camara se queda quieta mirando el techo.</summary>
-    public void PonerCamara(CameraFollow2D c)
-    {
-        if (c != null && centroCamara != null) c.EntrarASala(new Bounds(centroCamara.position, Vector3.zero), tamanoCamara);
-    }
-
-    /// <summary>Arranca el reloj y empiezan a venir. Lo llama SubidaAlTecho.</summary>
+    /// <summary>Arranca la persecucion. Lo llama SubidaAlTecho.</summary>
     public void Empezar(PlayerController2D quien)
     {
         control = quien;
@@ -136,24 +120,25 @@ public partial class TechoDelTren : MonoBehaviour
         vidas = quien.GetComponent<PlayerRespawn>();
         cuerpo = quien.GetComponent<Collider2D>();
         cam = Camera.main;
+        arranco = obby.position.x;
+        camAntes = centroX = cam.transform.position.x;
+        MoverParedes();
         Paredes(true);
-        t = 0f;
         andando = true;
-        if (reloj != null) reloj.enabled = true;
-        StartCoroutine(Pelea());
+        StartCoroutine(Persecucion());
     }
 
     void Paredes(bool si)
     {
-        if (paredes == null) return;
-        foreach (var p in paredes) if (p != null) p.enabled = si;
+        if (paredAtras != null) paredAtras.enabled = si;
+        if (paredAdelante != null) paredAdelante.enabled = si;
     }
 
     void Update()
     {
         if (!andando) return;
-        t += Time.deltaTime;
-        PonerReloj();
+        Acompanar();
+        MoverParedes();
 
         // los que ya murieron se sacan del todo (si no, volverian al reponer el nivel)
         for (int i = soldados.Count - 1; i >= 0; i--)
@@ -165,43 +150,23 @@ public partial class TechoDelTren : MonoBehaviour
         }
     }
 
-    void PonerReloj()
-    {
-        if (reloj == null) return;
-        int s = Mathf.CeilToInt(Mathf.Max(0f, duracion - t));
-        if (s == segundosPuestos) return;
-        segundosPuestos = s;
-        reloj.text = (s / 60) + ":" + (s % 60).ToString("00");
-    }
-
     float Borde => cam.transform.position.x + cam.orthographicSize * cam.aspect;
     float Arriba => cam.transform.position.y + cam.orthographicSize;
     float Techo => transform.position.y + alturaTecho;
 
     // ---- las rondas ----
 
-    IEnumerator Pelea()
-    {
-        yield return new WaitForSeconds(1.2f);   // un respiro al arrancar
-        for (int numero = 0; duracion - t > 5f; numero++)
-        {
-            LlegarNavecitas(numero);
-            // la ultima ronda se acorta para que el cartel pase justo cuando se termina el tiempo
-            float hasta = Mathf.Min(t + ronda, duracion - aviso);
-            while (t < hasta) yield return null;
-            yield return Cartel();
-            yield return new WaitForSeconds(0.6f);
-        }
-        while (t < duracion) yield return null;
-        yield return Terminar();
-    }
-
     IEnumerator Terminar()
     {
         andando = false;
-        yield return new WaitForSeconds(0.8f);
-        if (reloj != null) reloj.enabled = false;
+        Limpiar();
+        foreach (var s in senales) s.enabled = false;
+        control.BloquearControl(this, true);   // lo alcanzo: desde aca es todo cinematica
+        control.MoverSolo = 0f;
+        yield return new WaitForSeconds(0.3f);
+        ClavarCamara();
         alTerminar?.Invoke();
+        if (final != null) final.soldado = actor;
         if (final != null && final.Empezar(control)) Paredes(false);
     }
 
@@ -212,23 +177,34 @@ public partial class TechoDelTren : MonoBehaviour
         StopAllCoroutines();
         Limpiar();
         foreach (var s in senales) s.enabled = false;
+        // como si ya hubiera llegado hasta el soldado (que capaz todavia venia corriendo: se frena y aparece en su lugar)
+        SoldadoListo();
+        if (CameraFollow2D.Principal != null) CameraFollow2D.Principal.SoltarFoco();
+        Paredes(false);
+        obby.position = new Vector3(loAlcanza, Techo + 0.7f, obby.position.z);
+        var rb = obby.GetComponent<Rigidbody2D>();
+        if (rb != null) { rb.position = obby.position; rb.linearVelocity = Vector2.zero; }
+        Physics2D.SyncTransforms();
+        PonerCamara(CameraFollow2D.Principal);
         StartCoroutine(Terminar());
     }
 
     void LlegarNavecitas(int numero)
     {
-        int cuantas = Random.Range(navecitas.x, navecitas.y + 1);
+        naves.RemoveAll(n => n == null);
+        int cuantas = Mathf.Min(Random.Range(navecitas.x, navecitas.y + 1), navecitasJuntas - naves.Count);
+        if (cuantas < 0) cuantas = 0;
         int vienen = numero > 0 && Random.value < probabilidad ? Random.Range(1, maximo + 1) : 0;
         float cada = Mathf.Lerp(cadaTiro.x, cadaTiro.y, Avance);
-        float carril = 2f * MedioAncho / cuantas;   // cada una en su pedazo de cielo: no se enciman
+        float carril = 2f * MedioAncho / Mathf.Max(1, cuantas);   // cada una en su pedazo de cielo: no se enciman
 
         for (int i = 0; i < cuantas; i++)
         {
             var n = new GameObject("Navecita").AddComponent<NavecitaDelTecho>();
             n.transform.SetParent(transform, true);
-            float x = transform.position.x - MedioAncho + carril * (i + 0.5f) + Random.Range(-0.2f, 0.2f) * carril;
+            float x = centroX - MedioAncho + carril * (i + 0.5f) + Random.Range(-0.2f, 0.2f) * carril;
             n.Preparar(navecita, navecitaTira, navecitaCae, navecitaFps, new Vector2(x, Techo + Random.Range(4.7f, 6.2f)), Arriba + 2f, carril * 0.2f,
-                       Random.Range(0f, 1.4f), bala, tiroSound, cada, obby, this);
+                       Random.Range(0f, 0.5f), bala, tiroSound, cada, obby, this);
             naves.Add(n);
 
             // algun soldado viene parado arriba
@@ -241,13 +217,13 @@ public partial class TechoDelTren : MonoBehaviour
         }
         // los ataques especiales: a dos navecitas distintas
         int primera = naves.Count - cuantas, cualPica = Random.Range(0, cuantas);
-        if (numero > 0 && Random.value < suicida)
-            naves[primera + cualPica].TirarseEn(Random.Range(4f, 7.5f), velocidadPicada, Techo, vidas, cuerpo);
+        if (cuantas > 0 && numero > 0 && Random.value < suicida)
+            naves[primera + cualPica].TirarseEn(Random.Range(0.7f, 1.3f), velocidadPicada, Techo, vidas, cuerpo);
         if (numero > 0 && cuantas > 1 && Random.value < carga)
-            naves[primera + (cualPica + Random.Range(1, cuantas)) % cuantas].CargarEn(Random.Range(2.5f, 4.5f), velocidadCarga, Techo,
+            naves[primera + (cualPica + Random.Range(1, cuantas)) % cuantas].CargarEn(Random.Range(0.2f, 0.6f), velocidadCarga, Techo,
                                                                                      2f * cam.transform.position.x - Borde, Borde, vidas, cuerpo);
         // los demas saltan desde atras del tren
-        for (; vienen > 0 && Hay(desdeAbajo); vienen--) StartCoroutine(SaltarDesdeAbajo(Random.Range(1.5f, 5f)));
+        for (; vienen > 0 && Hay(desdeAbajo); vienen--) StartCoroutine(SaltarDesdeAbajo(Random.Range(0f, 1.2f)));
     }
 
     static bool Hay(GameObject[] lista) => lista != null && lista.Length > 0;
@@ -255,11 +231,9 @@ public partial class TechoDelTren : MonoBehaviour
     IEnumerator SaltarDesdeAbajo(float espera)
     {
         yield return new WaitForSeconds(espera);
-        if (hayCartel || !andando) yield break;   // ya viene el cartel: que no aparezca justo ahi
-        // lejos de Obby: que no le aparezca encima
-        float x = transform.position.x + Random.Range(-MedioAncho, MedioAncho);
-        if (Mathf.Abs(x - obby.position.x) < 3f)
-            x = obby.position.x + (obby.position.x > transform.position.x ? -1f : 1f) * Random.Range(3f, 5f);
+        if (!andando) yield break;
+        // adelante de Obby, que viene corriendo: con lugar para verlo
+        float x = Mathf.Min(obby.position.x + Random.Range(7f, 10f), loAlcanza + 2f);
         // arranca parado atras del vagon, que lo tapa entero: recien se lo ve cuando asoma por arriba del techo
         var s = Crear(desdeAbajo, new Vector3(x, Techo, 0f));
         if (s == null) yield break;
@@ -312,7 +286,7 @@ public partial class TechoDelTren : MonoBehaviour
     void Tirar(EnemigoBase s, bool muere)
     {
         float lado = s.transform.position.x >= obby.position.x ? 1f : -1f;   // siempre mas lejos de Obby
-        float medio = transform.position.x;
+        float medio = centroX;
         s.SalirVolando(new Vector2(lado * Random.Range(6f, 8f), Random.Range(8f, 10f)), muere, medio - MedioAncho - 1f, medio + MedioAncho + 1.5f);
         Sonidos.Play(null, "pina_impacto", 0.7f);
     }

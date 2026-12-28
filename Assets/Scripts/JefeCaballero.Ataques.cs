@@ -132,8 +132,8 @@ public partial class JefeCaballero
         yield return EsperarApoyado();
         Encarar();
         // se agacha y CARGA el salto (titilando y crujiendo)
-        Anim agachado = lift != null && lift.frames != null && lift.frames.Length > 0
-            ? new Anim { frames = new[] { lift.frames[0] }, fps = 1f } : jump;
+        Anim agachado = Tiene(carga) ? carga
+            : Tiene(lift) ? new Anim { frames = new[] { lift.frames[0] }, fps = 1f } : jump;
         Poner(agachado, true);
         yield return Avisar(stompCharge / Furia);
 
@@ -155,7 +155,7 @@ public partial class JefeCaballero
         Sonidos.PlayEn(jumpSound, "jefe_salta", transform.position, Sonidos.EnPantalla);
         for (float t = 0f; enElAire && t < 3f; t += Time.deltaTime) yield return null;
         pisoteando = false;
-        Poner(idle, true);
+        PonerSiTiene(aterriza);
         yield return new WaitForSeconds(0.25f);
     }
 
@@ -266,8 +266,17 @@ public partial class JefeCaballero
         yield return new WaitForSeconds(DuracionDe(lift) / Furia);
         yield return Avisar(0.2f / Furia);
         Lanzar(hasta, TamanoRoca(), rockFlightTime / Mathf.Sqrt(Furia), false, clavada);
-        Poner(idle, true);
+        PonerSiTiene(tira);
         yield return new WaitForSeconds(0.25f);
+    }
+
+    static bool Tiene(Anim a) { return a != null && a.frames != null && a.frames.Length > 0; }
+
+    // Un gesto cortito, una sola vez; si no tiene ese dibujo queda parado.
+    void PonerSiTiene(Anim a)
+    {
+        if (Tiene(a)) Poner(a, false);
+        else Poner(idle, true);
     }
 
     static bool Vacia(PlayerAnimator.SpriteAnim a) { return a == null || a.frames == null || a.frames.Length == 0; }
@@ -349,18 +358,20 @@ public partial class JefeCaballero
         go.AddComponent<DesvanecerEstela>();
     }
 
-    // SE CANSA: queda quieto parpadeando en blanco. Es el momento de pegarle con una roca grande.
+    // SE CANSA: se arrodilla apoyado en la espada, parpadeando en blanco. Es el momento de pegarle con una roca grande.
     IEnumerator Cansarse()
     {
         yield return EsperarApoyado();
         cansado = true;
-        var jadeo = new Anim { frames = idle.frames, fps = 2f };
-        Poner(jadeo, true);
+        var jadeo = Tiene(jadea) ? jadea : new Anim { frames = idle.frames, fps = 2f };
+        float arrodillado = Tiene(seCansa) ? DuracionDe(seCansa) : 0f;   // primero clava la espada y se arrodilla
+        if (arrodillado > 0f) Poner(seCansa, false); else Poner(jadeo, true);
         float dura = Mathf.Max(1.8f, tiredTime - 0.6f * (Fase - 1));
         float proximoJadeo = 0f;
         for (float t = 0f; t < dura && !muerto; t += 0.22f)
         {
             hitFX.Flash();   // parpadeo blanco
+            if (anim != jadeo && t >= arrodillado) Poner(jadeo, true);
             if (t >= proximoJadeo)   // jadea
             {
                 proximoJadeo = t + 1.2f;

@@ -13,7 +13,7 @@ public class PuertaDelVagon : MonoBehaviour
 {
     [Tooltip("El muro negro que se levanta (con su collider en la capa Grounded).")]
     public SpriteRenderer puerta;
-    [Tooltip("Obby tirando de la palanca, en orden (el dibujo trae la palanca incluida).")]
+    [Tooltip("Los dibujos de antes. Ahora usa Resources/Dibujos/obby_palanca_00 al 09; si esos faltan, usa estos.")]
     public Sprite[] obbyTira;
     public float cuadrosPorSegundo = 8f;
     [Tooltip("Que tan cerca tiene que estar Obby para tirarla.")]
@@ -26,6 +26,21 @@ public class PuertaDelVagon : MonoBehaviour
     /// <summary>Obby esta al lado de una palanca que se puede tirar (las valijas no usan la E en ese momento).</summary>
     public static bool ObbyAlLado { get; private set; }
     static PuertaDelVagon s_cual;
+
+    // La animacion: se afirma, tira y no se mueve, hace fuerza, cede de golpe y se va para atras. Cuanto dura cada cuadro.
+    static readonly float[] Tiempos = { 0.09f, 0.1f, 0.13f, 0.09f, 0.16f, 0.05f, 0.05f, 0.17f, 0.1f, 0.06f };
+    const int CuadroFuerza = 2, CuadroTope = 7;   // cuando hace fuerza y cuando la palanca llega al tope
+    static Sprite[] s_tira;
+
+    static bool HayDibujos()
+    {
+        if (s_tira == null || s_tira[0] == null)
+        {
+            s_tira = new Sprite[Tiempos.Length];
+            for (int i = 0; i < s_tira.Length; i++) s_tira[i] = Resources.Load<Sprite>("Dibujos/obby_palanca_" + i.ToString("00"));
+        }
+        return System.Array.TrueForAll(s_tira, d => d != null);
+    }
 
     const float Retrocede = 0.72f;   // lo que retrocede Obby en el dibujo, de la palanca hasta donde termina
 
@@ -75,20 +90,27 @@ public class PuertaDelVagon : MonoBehaviour
         MostrarTecla(false);
         obby.BloquearControl(this, true);
 
-        if (obbyTira != null && obbyTira.Length > 0 && anim != null)
+        bool nuevos = HayDibujos();
+        Sprite[] cuadros = nuevos ? s_tira : obbyTira;
+        if (cuadros != null && cuadros.Length > 0 && anim != null)
         {
             yield return Arrimarse();
             // desde aca la palanca la trae el dibujo de Obby
             sr.enabled = false;
-            for (int i = 0; i < obbyTira.Length && !Murio; i++)
+            for (int i = 0; i < cuadros.Length && !Murio; i++)
             {
-                anim.Pose = obbyTira[i];
-                if (i == obbyTira.Length - 1) Sonidos.Play(palancaSound, "palanca");
-                yield return new WaitForSeconds(1f / Mathf.Max(1f, cuadrosPorSegundo));
+                anim.Pose = cuadros[i];
+                if (nuevos && i == CuadroFuerza) Sonidos.Play(null, "obby_fuerza");
+                if (i == (nuevos ? CuadroTope : cuadros.Length - 1))
+                {
+                    Sonidos.Play(palancaSound, "palanca");
+                    if (nuevos && CameraFollow2D.Principal != null) CameraFollow2D.Principal.Shake(0.12f, 0.05f);
+                }
+                yield return new WaitForSeconds(nuevos ? Tiempos[i] : 1f / Mathf.Max(1f, cuadrosPorSegundo));
             }
             if (!Murio)
             {
-                yield return new WaitForSeconds(0.2f);
+                if (!nuevos) yield return new WaitForSeconds(0.2f);
                 PonerEn(transform.position.x - Retrocede);   // Obby queda donde termina el dibujo
             }
             anim.Pose = null;
@@ -138,6 +160,26 @@ public class PuertaDelVagon : MonoBehaviour
         }
         puerta.enabled = false;
         foreach (var c in puerta.GetComponents<Collider2D>()) c.enabled = false;
+    }
+
+    /// <summary>Se levanta para que pase alguien de una cinematica (el soldado de la baliza) y se cierra atras de el.
+    /// Obby la tiene que abrir igual con la palanca.</summary>
+    public void DejarPasar(Transform quien) { if (!abierta && puerta != null) StartCoroutine(Pasada(quien)); }
+
+    IEnumerator Pasada(Transform quien)
+    {
+        Transform t = puerta.transform;
+        Vector3 p0 = t.position;
+        float alto = puerta.bounds.size.y * 0.8f, lado = Mathf.Sign(p0.x - quien.position.x);
+        while (quien != null && (p0.x - quien.position.x) * lado > 4.5f) yield return null;
+        Sonidos.PlayEn(puertaSound, "puerta_abre", p0, Sonidos.EnPantalla);
+        for (float k = 0f; k < 1f; k += Time.deltaTime / 0.22f) { t.position = p0 + Vector3.up * (alto * k); yield return null; }
+        while (quien != null && (quien.position.x - p0.x) * lado < 1.4f) yield return null;
+        for (float k = 1f; k > 0f; k -= Time.deltaTime / 0.18f) { t.position = p0 + Vector3.up * (alto * k * k); yield return null; }
+        t.position = p0;
+        Sonidos.PlayEn(null, "roca_impacto", p0, Sonidos.EnPantalla);
+        var cam = CameraFollow2D.Principal;
+        if (cam != null) cam.Shake(0.15f, 0.05f);
     }
 
     void MostrarTecla(bool ver)

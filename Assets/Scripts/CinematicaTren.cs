@@ -5,18 +5,19 @@ using UnityEngine.Rendering.Universal;
 using UnityEngine.Tilemaps;
 
 /// <summary>
-/// CINEMATICA DEL NIVEL 8: Obby sale caminando solo de la cueva, se queda un segundo parado en la
-/// cornisa mirando, el piso cruje, se rompe en pixeles y cae a lo negro. La pantalla se pone negra
-/// y, al volver el color, Obby viene cayendo del cielo y aterriza en el carbon del tren en marcha
-/// (que esta en otra parte del nivel, lejos a la derecha). Rueda por el carbon para atras y se mete
-/// en el vagon; otra vez negro, y aparece rodando ADENTRO del vagon. Ahi se le devuelve el control.
+/// CINEMATICA DEL NIVEL 8: Obby sale caminando solo de la cueva y se le acerca al soldado de la baliza, que esta en la
+/// punta de la cornisa (ver CinematicaTren.Soldado). El piso cruje, se rompe en pixeles y caen los dos a lo negro. La
+/// pantalla se pone negra y, al volver el color, vienen cayendo del cielo al carbon del tren en marcha (que esta en otra
+/// parte del nivel, lejos a la derecha): primero el soldado, que se mete corriendo en el vagon, y despues Obby, que rueda
+/// para atras y tambien se mete. Otra vez negro, y aparece rodando ADENTRO del vagon: el soldado se le escapa corriendo
+/// para el fondo y se le devuelve el control.
 ///
 /// Los puntos son hijos y se pueden mover: "Donde arranca", "Donde se para", "Donde cae (carbon)",
 /// "Entrada del vagon" y "Adentro del vagon" (donde queda parado).
 /// Se rompe el piso desde un poquito atras de donde se para hasta el borde, asi que conviene que
 /// se pare en la punta de la cornisa.
 /// </summary>
-public class CinematicaTren : MonoBehaviour
+public partial class CinematicaTren : MonoBehaviour
 {
     [Header("Puntos (hijos, se mueven en la escena)")]
     public Transform dondeArranca;
@@ -83,7 +84,7 @@ public class CinematicaTren : MonoBehaviour
     float pieAbajo;  // de su centro a los pies
 
     void OnEnable() { todas.Add(this); }
-    void OnDisable() { todas.Remove(this); Soltar(); }
+    void OnDisable() { todas.Remove(this); Soltar(); if (congelados) Congelar(false); }
 
     void Start()
     {
@@ -130,6 +131,7 @@ public class CinematicaTren : MonoBehaviour
         Bounds sala = vagonAdentro.bounds;
         if (vagonUltimo != null) sala.Encapsulate(vagonUltimo.bounds);
         cam.EntrarASala(sala, zoomAdentro);
+        if (Camera.main != null) Camera.main.backgroundColor = Color.black;   // si algo tiembla, atras no se ve el cielo
     }
 
     /// <summary>La rearma (lo llama PlayerRespawn al volver al checkpoint).</summary>
@@ -146,6 +148,8 @@ public class CinematicaTren : MonoBehaviour
         rbObby.simulated = true;
         if (cam != null) cam.SoltarFoco();
         if (anim != null) anim.Giro = 0f;
+        if (congelados) Congelar(false);
+        SacarSoldado();
         if (enElTren) { Soltar(); return; }
         obby.BloquearControl(this, true);
         obby.MoverSolo = 0f;
@@ -159,19 +163,22 @@ public class CinematicaTren : MonoBehaviour
             if (cam != null) cam.SnapToTarget();
         }
         obby.ApoyarEnElPiso();
+        PonerSoldado();
         StartCoroutine(Cinematica());
     }
 
     IEnumerator Cinematica()
     {
         int lado = dondeSePara.position.x >= obby.transform.position.x ? 1 : -1;
+        float hasta = ParaObby(lado);
         obby.MirarHacia(lado);
+        if (actor != null) StartCoroutine(SoldadoLoVe(lado));
         yield return new WaitForSeconds(esperaAntes);
 
         // 1) sale caminando
         obby.MoverSolo = lado * Mathf.Clamp01(velocidad / Mathf.Max(0.1f, obby.moveSpeed));
         float ultimaX = obby.transform.position.x, trabado = 0f;
-        while ((dondeSePara.position.x - obby.transform.position.x) * lado > 0.05f)
+        while ((hasta - obby.transform.position.x) * lado > 0.05f)
         {
             yield return null;
             float x = obby.transform.position.x;
@@ -186,8 +193,9 @@ public class CinematicaTren : MonoBehaviour
         }
         obby.MoverSolo = 0f;
 
-        // 2) afuera, parado, mirando
+        // 2) afuera, parado, mirando (y el soldado, que lo vio, agarra la baliza)
         yield return new WaitForSeconds(mirando);
+        for (float t = 0f; actor != null && !actorListo && t < 4f; t += Time.deltaTime) yield return null;
 
         // 3) el piso cruje: tiembla cada vez mas y salta polvo de los pies
         Sonidos.Play(crujeSound, "plataforma_cruje");
@@ -204,7 +212,8 @@ public class CinematicaTren : MonoBehaviour
             yield return null;
         }
 
-        // 4) se rompe y cae
+        // 4) se rompe y caen
+        SoldadoCae();
         yield return RomperPiso(lado);
 
         // 5) cae hasta perderse en lo negro, y la pantalla se funde
@@ -232,9 +241,10 @@ public class CinematicaTren : MonoBehaviour
         if (cam != null) { cam.Enfocar(dondeCae); cam.SnapToTarget(); }
         yield return new WaitForSeconds(enNegro);
 
-        // 7) vuelve el color y viene cayendo del cielo
-        rbObby.simulated = true;
+        // 7) vuelve el color y vienen cayendo del cielo: primero el soldado, despues Obby
         pantalla.StartCoroutine(pantalla.FadeIn(fundido));
+        yield return SoldadoAlTren();
+        rbObby.simulated = true;
         yield return new WaitForSeconds(0.2f);
         while (!obby.IsGrounded) yield return null;
 
@@ -265,6 +275,7 @@ public class CinematicaTren : MonoBehaviour
         if (vidas != null) vidas.SetCheckpoint(fin, 0);
         const float Rueda = 3.2f;   // lo que viene rodando
         obby.transform.position = fin + Vector3.right * Rueda;
+        if (actor != null) { Congelar(true); SoldadoAdentro(fin); }
         CamaraAdentro();
         pantalla.StartCoroutine(pantalla.FadeIn(fundido));
         for (float t = 0f; t < 1f; t += Time.deltaTime / 0.9f)
@@ -279,7 +290,9 @@ public class CinematicaTren : MonoBehaviour
         rbObby.position = fin;
         rbObby.linearVelocity = Vector2.zero;
         rbObby.simulated = true;
-        yield return new WaitForSeconds(0.35f);
+        yield return new WaitForSeconds(actor != null ? 0.1f : 0.35f);
+        yield return SoldadoSeEscapa();
+        if (congelados) Congelar(false);
         Soltar();
     }
 
@@ -333,12 +346,13 @@ public class CinematicaTren : MonoBehaviour
     }
 
     // Pedacitos de carbon: pixeles de un color, los dos negros del dibujo.
-    void SaltarCarbon(int cuantos)
+    void SaltarCarbon(int cuantos) { SaltarCarbon(cuantos, obby.transform.position + Vector3.down * pieAbajo); }
+
+    void SaltarCarbon(int cuantos, Vector3 o)
     {
-        Vector3 o = obby.transform.position;
         for (int i = 0; i < cuantos; i++)
         {
-            var donde = new Vector3(o.x + Random.Range(-0.6f, 0.6f), o.y - pieAbajo, 0f);
+            var donde = new Vector3(o.x + Random.Range(-0.6f, 0.6f), o.y, 0f);
             var vel = new Vector2((donde.x - o.x) * 5f + Random.Range(-1f, 1f), Random.Range(2.5f, 6f));
             Color c = i % 3 == 0 ? new Color32(0x4A, 0x47, 0x47, 255) : new Color32(0, 0, 0, 255);
             float lado = (i % 2 + 1) / 16f;   // de uno o dos pixeles

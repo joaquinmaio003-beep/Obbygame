@@ -119,6 +119,19 @@ public class ScreenFader : MonoBehaviour
         SetAlpha(target);
     }
 
+    /// <summary>Cartel de GAME OVER sobre el negro, unos segundos (la pantalla ya tiene que estar en negro).</summary>
+    public IEnumerator GameOver(TMP_FontAsset fuente, float segundos)
+    {
+        float tamano = texto.fontSize;
+        if (fuente != null) texto.font = fuente;
+        texto.text = "GAME OVER";
+        texto.fontSize = tamano * 2f;
+        texto.gameObject.SetActive(true);
+        yield return new WaitForSecondsRealtime(segundos);
+        texto.gameObject.SetActive(false);
+        texto.fontSize = tamano;
+    }
+
     // ---------------- cambio de nivel ----------------
 
     /// <summary>

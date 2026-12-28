@@ -3,16 +3,17 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// FINAL DEL NIVEL 9. Cuando Obby aguanto todo el tiempo en el techo: la camara va hasta la locomotora y se ve
-/// que el tren se mete en un tunel de la montana. Vuelve a Obby, que se asusta, corre para atras y se tira
-/// justo antes de que lo choque. La camara se queda con el: el tren sigue y se pierde en el tunel, y Obby se
-/// zambulle de cabeza y sigue de largo nadando para el fondo. Despues, fundido y nivel siguiente (el fondo del agua).
+/// FINAL DEL NIVEL 9. Cuando Obby alcanza al soldado de la baliza: se asusta, la agarra y salta al carbon (ver
+/// CinematicaFinalTren.Soldado); la camara va hasta la locomotora y se ve que el tren se mete en un tunel de la montana. Vuelve a Obby, que se asusta, corre para atras y se tira
+/// justo antes de que lo choque. La camara se queda con el: el tren sigue y se pierde en el tunel, y Obby cae arriba
+/// de un bote, se enreda en su red de pesca y se va para el fondo (ver CinematicaFinalTren.Bote). Despues, fundido y
+/// nivel siguiente (el fondo del agua).
 ///
 /// 'Tierra' tiene la montana, el terraplen y el agua. En la escena esta donde queda AL FINAL: para cambiar la
 /// toma, movela. Mientras el tren "anda", es la tierra la que viene; cuando Obby salta, frena la tierra y sale
 /// el tren. La arranca TechoDelTren.
 /// </summary>
-public class CinematicaFinalTren : MonoBehaviour
+public partial class CinematicaFinalTren : MonoBehaviour
 {
     [Header("Cosas de la escena")]
     [Tooltip("Montana, terraplen y agua, donde quedan al final.")]
@@ -72,6 +73,7 @@ public class CinematicaFinalTren : MonoBehaviour
     {
         if (tierra == null) return;
         tierraFinal = tierra.position;
+        if (bote != null) boteQuieto = bote.transform.localPosition;
         tierra.gameObject.SetActive(false);
     }
 
@@ -102,6 +104,7 @@ public class CinematicaFinalTren : MonoBehaviour
         if (salto) cambio = Mathf.MoveTowards(cambio, 1f, Time.deltaTime / FrenaEn);
         falta = Mathf.Max(0f, falta - velocidad * (1f - cambio) * Time.deltaTime);
         tierra.position = tierraFinal + Vector3.right * falta;
+        FlotarBote();
         if (paisaje != null) paisaje.Ritmo = 1f - cambio;
         foreach (var v in vagones) if (v != null) v.position += Vector3.right * (velocidad * cambio * Time.deltaTime);
     }
@@ -112,6 +115,7 @@ public class CinematicaFinalTren : MonoBehaviour
         obby.MoverSolo = 0f;
         for (float t = 0f; t < 2f && !obby.IsGrounded; t += Time.deltaTime) yield return null;
         yield return new WaitForSeconds(0.3f);
+        if (soldado != null) yield return SoldadoSeAsusta();
 
         // 1) la camara va hasta la locomotora y aparece la montana, que se la traga
         var todos = new System.Collections.Generic.List<Transform>();
@@ -125,13 +129,15 @@ public class CinematicaFinalTren : MonoBehaviour
         Vector3 quieta = camara.transform.position;
         yield return Paneo(quieta, miraLocomotora.position, 1.3f);
         Sonidos.Play(null, "roca_arrastra", 0.9f);
-        while (falta > miraLocomotora.position.x - tierraFinal.x - 1f)
+        float tapa = soldado != null ? carbonX - 5.5f : miraLocomotora.position.x - 1f;   // hasta que la montana lo tapa
+        while (falta > tapa - tierraFinal.x)
         {
             camara.Shake(0.1f, 0.05f);
             yield return null;
         }
 
         // 2) vuelve a Obby, que ya esta parado en su lugar mirando para adelante
+        if (soldado != null) velocidad *= 0.5f;   // ya esta mas cerca: que le de tiempo
         Poner(obbyParado.position);
         obby.MirarHacia(1);
         yield return Paneo(miraLocomotora.position, quieta, 1.1f);
@@ -154,7 +160,9 @@ public class CinematicaFinalTren : MonoBehaviour
         while (obby.transform.position.x > obbySalta.position.x && falta > alSaltar) yield return null;
         obby.MoverSolo = 0f;
         while (falta > alSaltar) yield return null;
+        if (soldado != null) velocidad *= 2f;   // el tren se va a su velocidad de siempre
         yield return Tirarse(quieta);
+        if (bote != null) yield return CaerEnElBote();
 
         // 5) entra de cabeza al agua y sigue de largo, nadando para el fondo
         yield return Bucear();
@@ -176,13 +184,13 @@ public class CinematicaFinalTren : MonoBehaviour
         Sonidos.Play(null, "obby_susto", 0.8f);
 
         var clavado = Resources.Load<Sprite>("Dibujos/obby_clavado");   // el de nadar, sin las burbujas: todavia esta en el aire
-        Vector3 p0 = obby.transform.position, p = p0;
-        float vy = 11f, cae = p0.y - obbyCae.position.y;
+        Vector3 p0 = obby.transform.position, p = p0, donde = DondeCae;
+        float vy = 11f, cae = p0.y - donde.y;
         float dura = (vy + Mathf.Sqrt(vy * vy + 2f * Gravedad * cae)) / Gravedad;
         for (float t = 0f; t < dura; t += Time.deltaTime)
         {
             float k = t / dura;
-            p.x = Mathf.Lerp(p0.x, obbyCae.position.x, k);
+            p.x = Mathf.Lerp(p0.x, donde.x, k);
             p.y = p0.y + vy * t - 0.5f * Gravedad * t * t;
             obby.transform.position = p;
             // salta parado y en el aire se da vuelta de cabeza: un clavado
@@ -192,7 +200,7 @@ public class CinematicaFinalTren : MonoBehaviour
             yield return null;
         }
         camara.MoverSala(camaraFinal.position);
-        obby.transform.position = obbyCae.position;
+        obby.transform.position = donde;
     }
 
     // Entra con todo el envion y sigue bajando; la camara baja con el y el agua se pone cada vez mas oscura.
@@ -200,11 +208,11 @@ public class CinematicaFinalTren : MonoBehaviour
     {
         Sonidos.Play(agua, "agua_splash");
         camara.Shake(0.25f, 0.12f);
-        Salpicar();
+        Salpicar(obby.transform.position + Vector3.up * 0.5f, 34);
         anim.InWater = true;
-        anim.Pose = null;
+        if (!enredado) anim.Pose = null;   // enredado no nada: baja como cayo
         buceo = obby.transform.position;
-        velBuceo = 11f;
+        velBuceo = enredado ? 7f : 11f;
         anim.Dibujo.sortingOrder = 11;   // ya esta abajo del agua: se ve entero
         if (burbujas != null) burbujas.gameObject.SetActive(true);
         var hondo = new GameObject("Lo hondo").AddComponent<SpriteRenderer>();
@@ -222,10 +230,10 @@ public class CinematicaFinalTren : MonoBehaviour
 
     void Bajar()
     {
-        velBuceo = Mathf.MoveTowards(velBuceo, 5.5f, 7f * Time.deltaTime);
+        velBuceo = Mathf.MoveTowards(velBuceo, enredado ? 4.5f : 5.5f, 7f * Time.deltaTime);
         buceo += new Vector3(-0.4f, -velBuceo, 0f) * Time.deltaTime;
         obby.transform.position = buceo + Vector3.right * (Mathf.Sin(Time.time * 3f) * 0.12f);
-        anim.Inclinado = DeCabeza;
+        if (enredado) BajarEnredado(); else anim.Inclinado = DeCabeza;
         // la camara lo alcanza de a poco
         Vector3 c = camara.transform.position;
         c.z = 0f;
@@ -234,10 +242,9 @@ public class CinematicaFinalTren : MonoBehaviour
         camara.MoverSala(c);
     }
 
-    void Salpicar()
+    void Salpicar(Vector3 o, int cuantas)
     {
-        Vector3 o = obbyCae.position + Vector3.up * 0.5f;
-        for (int i = 0; i < 34; i++)
+        for (int i = 0; i < cuantas; i++)
         {
             float x = Random.Range(-1f, 1f);
             Color c = i % 3 == 0 ? Color.white : new Color(0f, 0.36f, 1f);

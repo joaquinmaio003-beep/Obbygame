@@ -16,7 +16,7 @@ using UnityEngine.InputSystem;
 /// </summary>
 public class RocaGrande : MonoBehaviour, ICargable
 {
-    enum Estado { Volando, EnElPiso, Cargada, Tapon }
+    enum Estado { Volando, EnElPiso, Cargada, Envion, Tapon }   // Envion: Obby ya la esta tirando, todavia en las manos
 
     const float Gravedad = 25f;
     const int MaximoEnElPiso = 4;      // si hay mas clavadas, la mas vieja se rompe
@@ -67,9 +67,9 @@ public class RocaGrande : MonoBehaviour, ICargable
     // en las manos de Obby: mas chica, y la tira rapido
     float tamano;
     float fraccionEnMano = 0.7f;   // en las manos: esta parte del tamano que tenia
-    float levantadaEn;             // cuando la saco del piso (sube hasta las manos en LevantarEn seg)
+    float levantadaEn;             // cuando la saco del piso (se acerca a las manos en LevantarEn seg)
     Vector3 desdeElPiso;
-    const float LevantarEn = 0.3f;
+    const float LevantarEn = 0.16f;
     const float ManosArriba = 0.34f;   // alto de las manos levantadas de Obby sobre su centro
     int ordenOriginal;
     float velocidadTiro = 20f;
@@ -375,15 +375,24 @@ public class RocaGrande : MonoBehaviour, ICargable
         }
 
         // cargada: va arriba de la cabeza de Obby
-        if (estado != Estado.Cargada || quienLaLleva == null) return;
-        transform.rotation = Quaternion.identity;
+        if ((estado != Estado.Cargada && estado != Estado.Envion) || quienLaLleva == null) return;
         transform.localScale = Vector3.MoveTowards(transform.localScale, escalaEnMano, 8f * Time.deltaTime * Mathf.Max(1f, transform.localScale.x));
-        // apoyada en las manos levantadas (en el dibujo de Obby estan 0.34 arriba de su centro)
+        // pegada a las manos de Obby, cuadro por cuadro; si no esta en esos dibujos, arriba de la cabeza
+        // (las manos levantadas estan 0.34 arriba de su centro)
         Vector3 obby = quienLaLleva.transform.position;
-        float medioAlto = sr.bounds.extents.y;
+        float medioAlto = sr.sprite.bounds.extents.y * Mathf.Abs(transform.lossyScale.y), giro = 0f;
         Vector3 manos = new Vector3(obby.x, obby.y + ManosArriba + medioAlto, transform.position.z);
-        float k = Mathf.Clamp01((Time.time - levantadaEn) / LevantarEn);   // recien sacada: sube desde el piso
-        transform.position = Vector3.Lerp(desdeElPiso, manos, k * k * (3f - 2f * k));
+        var anim = quienLaLleva.Animador;
+        if (anim != null && anim.LugarDeCarga(medioAlto, out Vector3 ahi, out giro)) manos = new Vector3(ahi.x, ahi.y, manos.z);
+        transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.Euler(0f, 0f, giro), 240f * Time.deltaTime);
+        if (estado == Estado.Envion)
+        {
+            transform.position = manos;
+            if (Time.time >= saleEn) Soltar();
+            return;
+        }
+        float k = Mathf.Clamp01((Time.time - levantadaEn) / LevantarEn);   // recien sacada: se acerca del piso a las manos
+        transform.position = k < 1f ? Vector3.Lerp(desdeElPiso, manos, k * k * (3f - 2f * k)) : Vector3.Lerp(transform.position, manos, 1f - Mathf.Exp(-35f * Time.deltaTime));
     }
 
     /// <summary>El tapon cae ya mismo en la puerta (al saltear la cinematica).</summary>
@@ -397,6 +406,15 @@ public class RocaGrande : MonoBehaviour, ICargable
     public void TirarDeObby(int direccion)
     {
         if (estado != Estado.Cargada) return;
+        vel = new Vector2(direccion * velocidadTiro, 3.5f);
+        estado = Estado.Envion;   // sale recien cuando Obby estira los brazos
+        saleEn = Time.time + (quienLaLleva != null && quienLaLleva.Animador != null ? quienLaLleva.Animador.DemoraAlTirar : 0f);
+    }
+    float saleEn;
+
+    // Deja las manos.
+    void Soltar()
+    {
         estado = Estado.Volando;
         delJefe = false;
         quedaClavada = false;   // la de Obby se rompe al caer: un solo tiro
@@ -407,7 +425,6 @@ public class RocaGrande : MonoBehaviour, ICargable
         rb.gravityScale = 0f;
         transform.localScale = escalaEnMano;   // por si la tira antes de terminar de achicarse
         if (ordenOriginal != 0) sr.sortingOrder = ordenOriginal;   // vuela por delante de todo otra vez
-        vel = new Vector2(direccion * velocidadTiro, 3.5f);
         sinAgarrarHasta = Time.time + 0.5f;
         Sonidos.Play(null, "roca_grande_tira");
     }

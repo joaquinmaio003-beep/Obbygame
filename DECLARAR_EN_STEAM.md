@@ -32,10 +32,22 @@ En ingles:
 ## Que hay que declarar
 
 - [ ] **Animaciones de Obby quieto** (`Assets/Resources/Dibujos`): idle_piedrita, idle_farol, idle_sentado
+- [ ] **Obby con la palanca** (`Assets/Resources/Dibujos`): obby_palanca_00 al 09, armadas con las piezas del dibujo del autor (idle_00) y su palanca
+- [ ] **Obby con las valijas** (`Assets/Resources/Dibujos`): obby_valija_agarra, quieto, corre y tira, armadas con las piezas del dibujo del autor (idle_00)
+- [ ] **Obby con la roca de LEBOSS** (`Assets/Resources/Dibujos`): obby_roca_tironea, levanta, quieto, corre y tira, armadas con las piezas del dibujo del autor (idle_00)
+- [ ] **Obby corriendo y tirando** (`Assets/Art/Player`): obby_corre y obby_tira, armadas con las piezas de los dibujos del autor (walk_01 e idle_00)
 - [ ] **Animaciones de enemigos** (`Assets/Art/Enemy`):
+  - Caminatas (armadas con las piezas de los dibujos del autor): soldado_camina, caballero_camina, minero_camina, tanque_anda
   - Minero: siesta, farol, transpira, tnt_malabares, susto
   - Soldado: recarga, busca, lustra
   - Caballero: miedo, descansa, escudo
+  - LEBOSS: jefe_camina, jefe_espada, jefe_puno, jefe_levanta, jefe_tira, jefe_agacha, jefe_salta, jefe_aterriza, jefe_secansa y jefe_cansado (armadas con las piezas de los dibujos del autor)
+  - Soldado de la baliza (final del nivel 4, y el tren: 8 y 9): todas sus poses, diseno y dibujo hechos con IA a partir de la raza de los soldados del autor
+- [ ] **Obby enredado en la red** (`Assets/Resources/Dibujos`): obby_enredado y obby_se_suelta, armadas con las piezas del dibujo del autor (idle_00)
+- [ ] **Olas del agua** (`Assets/Art/Agua`): agua_ola_00 a 07, rehechas a partir del agua del autor (agua_0). Se usan en los niveles 2 y 9
+- [ ] **Interior de la entrada de la cueva** (`Assets/Art/Cueva`): entrada_interior y entrada_sombra para el final del nivel 4, y entrada_luz para el comienzo del 5 (entrada_roca_frente es un recorte del dibujo del autor)
+- [ ] **Pasillo entre vagones** (`Assets/Art/Tren`): union_adentro (nivel 8). union_techo es un recorte del tren del autor
+- [ ] **Bote salvavidas** (`Assets/Art/Agua`): bote_con_red y bote_salvavidas (final del nivel 9). La red de pesca es dibujo del autor (RED.gif)
 - [ ] **Enemigos del agua** (`Assets/Art/Enemy/Agua`): los dibujos originales son del autor, las animaciones y el traje a vapor se hicieron con IA
   - Soldado del agua: quieto, nada, ataca, patrulla, busca, burbuja, siesta
   - Camaron boxeador: quieto, nada, ataca

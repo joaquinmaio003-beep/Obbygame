@@ -79,7 +79,7 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 3
-  m_Sprite: {fileID: 21300000, guid: 4a64d3b92d9541b3a0131eacebee294d, type: 3}
+  m_Sprite: {fileID: 21300000, guid: e294c3ce7c6abc7661add557bc78835d, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -115,9 +115,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   frames:
-  - {fileID: 21300000, guid: 4a64d3b92d9541b3a0131eacebee294d, type: 3}
-  - {fileID: 21300000, guid: 01f6b516c55b427caa3a8a74677db40f, type: 3}
-  fps: 4
+  - {fileID: 21300000, guid: e294c3ce7c6abc7661add557bc78835d, type: 3}
+  - {fileID: 21300000, guid: 70d55164fb8fd622be408c33bdb313b6, type: 3}
+  - {fileID: 21300000, guid: 4616ff1937beb05a2d757050bf514f04, type: 3}
+  - {fileID: 21300000, guid: b09af55a9cdf8959dce412359402a36f, type: 3}
+  - {fileID: 21300000, guid: 80d9b25272cdb38ce1aa6cdc0bae91f5, type: 3}
+  - {fileID: 21300000, guid: 0462909204088173f4df4402bcfafd08, type: 3}
+  - {fileID: 21300000, guid: 3839d1b3e96fb23f25b2a0b2fda73c6b, type: 3}
+  - {fileID: 21300000, guid: b30ff66a42c151b55d8a32c5642640c9, type: 3}
+  fps: 8
 --- !u!60 &1860318770309790125
 PolygonCollider2D:
   m_ObjectHideFlags: 0

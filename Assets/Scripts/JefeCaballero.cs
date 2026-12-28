@@ -42,11 +42,25 @@ public partial class JefeCaballero : MonoBehaviour, IStunnable
     [Header("Animaciones")]
     public Anim idle;    // 0, 1
     public Anim laugh;   // 2, 3 (se rie)
-    public Anim walk;    // 11, 12, 13, 12
-    public Anim jump;    // 11 (en el aire)
-    public Anim punch;   // 4, 5, 6
-    public Anim lift;    // 7, 8, 9, 10 (agarra la roca y la levanta)
-    public Anim sword;   // 14 a 21 (saca la espada, la levanta y estocada)
+    public Anim walk;    // jefe_camina
+    [Tooltip("En el aire. Con 3 cuadros: subiendo, arriba de todo y cayendo (los elige la velocidad).")]
+    public Anim jump;    // jefe_salta
+    [Tooltip("Carga la pina; el ULTIMO cuadro es el brazo estirado (el que pega).")]
+    public Anim punch;   // jefe_puno
+    [Tooltip("Agarra la roca y la levanta. Termina con la roca arriba de la cabeza.")]
+    public Anim lift;    // jefe_levanta
+    [Tooltip("Saca la espada y la levanta; los DOS ULTIMOS cuadros son la estocada (los que pegan).")]
+    public Anim sword;   // jefe_espada
+    [Tooltip("Despues de soltar la roca, los brazos siguen de largo. Vacio = queda quieto.")]
+    public Anim tira;    // jefe_tira
+    [Tooltip("Agachado cargando el pisoton. Vacio = el primer cuadro de Lift.")]
+    public Anim carga;   // jefe_agacha
+    [Tooltip("Aplastado al caer del pisoton. Vacio = queda quieto.")]
+    public Anim aterriza;   // jefe_aterriza
+    [Tooltip("Se cansa: saca la espada, la clava y se arrodilla apoyado. Vacio = usa Idle.")]
+    public Anim seCansa;    // jefe_secansa
+    [Tooltip("Cansado, jadeando (mientras titila y le podes tirar la roca). Vacio = usa Idle.")]
+    public Anim jadea;      // jefe_cansado
     [Tooltip("Destildar si el dibujo mira a la IZQUIERDA.")]
     public bool spriteFacesRight = true;
 
@@ -288,6 +302,7 @@ public partial class JefeCaballero : MonoBehaviour, IStunnable
         animT += Time.deltaTime;
         int n = Mathf.FloorToInt(animT * Mathf.Max(1f, anim.fps));
         n = animLoop ? n % anim.frames.Length : Mathf.Min(n, anim.frames.Length - 1);
+        if (anim == jump && anim.frames.Length == 3) n = velY > 4f ? 0 : velY > -4f ? 1 : 2;   // sube, arriba de todo, cae
         if (anim.frames[n] != null) sr.sprite = anim.frames[n];
     }
 

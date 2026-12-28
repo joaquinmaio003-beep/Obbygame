@@ -7,6 +7,7 @@ using UnityEngine;
 /// - UnoDos (camaron boxeador): te persigue y pega dos pinas seguidas.
 /// - Disparo (camaron pistolero): mantiene distancia, se pone a tu altura y tira.
 /// Sin Obby cerca patrulla alrededor de donde lo pusiste y cada tanto frena a hacer algo ('Descansos').
+/// La red de Obby los encierra unos segundos (Atrapar): forcejean, la rompen y vuelven a atacar.
 /// Lo comun con los soldados de tierra (piedra, stun, muerte, checkpoint, "!") esta en EnemigoBase.
 ///
 /// Uso: arrastra su prefab al nivel, a la altura que quieras. No atraviesa lo que este en la capa Grounded.
@@ -62,6 +63,9 @@ public class EnemigoDeAgua : EnemigoBase
     bool atacando, atento, volviendo;
     float cd, buscarHasta, giro;
     float fase;             // para que no suban y bajen todos juntos
+    RedCerrada red;         // != null: atrapado en la red de Obby
+    float redHasta;
+    AudioClip redSeRompe;
 
     protected override bool Atacando => atacando;
     protected override void CortarAtaque() { atacando = false; empuje = Vector2.zero; sr.color = colorBase; }
@@ -74,6 +78,7 @@ public class EnemigoDeAgua : EnemigoBase
 
     protected override void ReiniciarEstado()
     {
+        SacarRed();
         vel = Vector2.zero;
         atento = volviendo = false;
         cd = buscarHasta = giro = 0f;
@@ -87,8 +92,35 @@ public class EnemigoDeAgua : EnemigoBase
         Stun();
     }
 
+    /// <summary>Lo encierra la red de Obby por unos segundos. Devuelve false si ya estaba en una (o muerto).</summary>
+    public bool Atrapar(RedDePesca arma)
+    {
+        if (muerto || red != null || !gameObject.activeInHierarchy) return false;
+        Stun(arma.segundosAtrapado);   // no se mueve ni ataca, y se hunde despacio
+        red = RedCerrada.Envolver(sr, arma.cerrada, Mathf.Clamp(sr.bounds.size.y * 1.08f, 1.5f, 3.2f), hitFX != null ? hitFX.NormalMaterial : null);
+        redHasta = Time.time + arma.segundosAtrapado;
+        redSeRompe = arma.seRompe;
+        Sonidos.PlayEn(arma.atrapa, "red_atrapa", transform.position, Sonidos.EnPantalla);
+        return true;
+    }
+
+    // Forcejea cada vez mas fuerte hasta que la rompe. Un ratito despues ya puede pegar de nuevo.
+    void EnLaRed()
+    {
+        if (red == null) return;
+        red.Forcejeo = Mathf.Clamp01(1f - (redHasta - Time.time) / 2f);
+        if (isStunned) return;
+        red.Romper(redSeRompe);
+        red = null;
+        cd = Mathf.Max(cd, 0.6f);
+    }
+
+    void SacarRed() { if (red != null) red.Quitar(); red = null; }
+    protected override void AlMorir() { SacarRed(); }
+
     void Update()
     {
+        EnLaRed();
         if (muerto || DormidoUpdate()) return;
         Girar();
         if (cd > 0f) cd -= Time.deltaTime;
@@ -118,10 +150,11 @@ public class EnemigoDeAgua : EnemigoBase
     // Aturdido se da vuelta despacio y queda panza arriba, meciendose; al volver se endereza.
     void Girar()
     {
-        float quiere = isStunned ? GiroAturdido + Mathf.Sin(Time.time * 3f) * 8f : 0f;
+        float quiere = red != null ? Mathf.Sin(Time.time * 22f) * 9f * red.Forcejeo   // en la red queda derecho y se sacude
+                     : isStunned ? GiroAturdido + Mathf.Sin(Time.time * 3f) * 8f : 0f;
         if (Mathf.Approximately(giro, quiere)) return;
         giro = Mathf.Lerp(giro, quiere, 1f - Mathf.Exp(-(isStunned ? 5f : 12f) * Time.deltaTime));
-        if (quiere == 0f && giro < 0.5f) giro = 0f;
+        if (quiere == 0f && Mathf.Abs(giro) < 0.5f) giro = 0f;
         transform.rotation = Quaternion.Euler(0f, 0f, giro * dir);
     }
 

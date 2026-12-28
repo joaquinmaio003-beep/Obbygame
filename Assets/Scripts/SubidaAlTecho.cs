@@ -3,8 +3,8 @@ using UnityEngine;
 
 /// <summary>
 /// ARRANQUE DEL NIVEL 9 (el techo del tren): Obby aparece en el balconcito de atras del ultimo vagon, pega
-/// un salto, se sube al techo solo y ahi se le devuelve el control y empieza la pelea
-/// (TechoDelTren). La camara queda quieta todo el nivel.
+/// ve al soldado de la baliza parado en el techo, que se escapa corriendo para el lado de la locomotora, pega un salto, se
+/// sube y ahi se le devuelve el control y empieza la persecucion (TechoDelTren).
 /// Como es un nivel aparte, si pierde las 3 vidas vuelve a empezar desde aca y no desde la cueva.
 /// </summary>
 public class SubidaAlTecho : MonoBehaviour
@@ -38,7 +38,11 @@ public class SubidaAlTecho : MonoBehaviour
         obby.MirarHacia(1);
         pelea.PonerCamara(CameraFollow2D.Principal);
         if (vidas != null) vidas.SetCheckpoint(techo.position, 1);
+        // el soldado ya esta en el techo desde el primer momento y se escapa; si vuelve a empezar porque se murio, ya esta alla
+        bool primera = vidas == null || !vidas.VieneDeMorir;
+        if (primera) pelea.PonerSoldado(); else pelea.SoldadoListo();
         yield return new WaitForSeconds(espera);
+        if (primera) yield return pelea.MostrarSoldado();
 
         // salta y, ya arriba del borde, avanza sobre el techo
         obby.SaltarSolo();
@@ -53,6 +57,17 @@ public class SubidaAlTecho : MonoBehaviour
         yield return new WaitForSeconds(0.2f);
         obby.BloquearControl(this, false);
         pelea.Empezar(obby);
+    }
+
+    /// <summary>Saltea el comienzo y la corrida: va directo al final. Lo usa el truco de prueba (TrucoTren).</summary>
+    public void Saltear()
+    {
+        if (obby == null || pelea == null || pelea.Andando) return;
+        StopAllCoroutines();
+        obby.MoverSolo = 0f;
+        obby.BloquearControl(this, false);
+        pelea.Empezar(obby);
+        pelea.GanarYa();
     }
 
     void Poner(Rigidbody2D rb, Vector3 donde)

@@ -68,6 +68,7 @@ public partial class JefeCaballero
     IEnumerator Morir()
     {
         muerto = true;
+        MirarLaHuida(true);   // mientras se escapa la camara esta con el: Obby no se puede mover
         // el cuerpo (antes de apagar el collider: apagado ya no tiene tamano)
         Vector3 centroLocal = col.bounds.center - transform.position;
         Vector3 medio = col.bounds.extents;
@@ -93,6 +94,11 @@ public partial class JefeCaballero
         var corrida = new Anim { frames = walk.frames, fps = walk.fps * 2.2f };
         Poner(corrida, true);
         if (cam != null) cam.Enfocar(transform, true);
+
+        // del otro lado de la pared hay un soldado que lo ve escaparse (si el nivel lo tiene y se va para ese lado)
+        var testigo = FindFirstObjectByType<SoldadoAntena>();
+        if (testigo != null && (testigo.transform.position.x - transform.position.x) * lado <= 0f) testigo = null;
+        if (testigo != null) testigo.Aparecer();
 
         // los pisos que puede romper (los tilemaps de la capa del piso)
         var mapas = new System.Collections.Generic.List<Tilemap>();
@@ -142,18 +148,33 @@ public partial class JefeCaballero
                 }
             }
 
-            // ya paso la pared: la camara vuelve con Obby y el se pierde a lo lejos
+            // ya paso la pared: la camara vuelve con Obby (o se queda con el soldado que lo vio) y el se pierde a lo lejos
             float pasado = (transform.position.x - xRotura) * lado;
-            if (rompio && !soltoCamara && pasado > 3f) { soltoCamara = true; if (cam != null) cam.SoltarFoco(); }
+            if (rompio && !soltoCamara && pasado > (testigo != null ? 1f : 3f))
+            {
+                soltoCamara = true;
+                if (testigo != null) testigo.Empezar(transform, obby);   // la camara y Obby ahora los maneja el
+                else if (cam != null) cam.SoltarFoco();
+                MirarLaHuida(false);
+            }
             if ((rompio && pasado > 25f) || pies < -40f) break;
             yield return null;
         }
 
-        if (cam != null) cam.SoltarFoco();
+        if (cam != null && (testigo == null || !testigo.Actuando)) cam.SoltarFoco();
+        MirarLaHuida(false);   // por si no llego a romper la pared
         sr.enabled = false;
         if (barra != null) barra.Romper();   // ya se escapo: recien ahora la barra de vida se hace pedazos
         if (enableOnDefeat != null) enableOnDefeat.SetActive(true);
         onDefeated?.Invoke();
+    }
+
+    // Obby quieto mirando como se escapa (true), o de vuelta con el jugador (false).
+    void MirarLaHuida(bool mira)
+    {
+        if (obby == null) return;
+        if (mira) obby.MoverSolo = 0f;
+        obby.BloquearControl(this, mira);
     }
 
     // Rompe los cuadros del tilemap que caen dentro de la caja (en pixeles). Devuelve cuantos rompio.

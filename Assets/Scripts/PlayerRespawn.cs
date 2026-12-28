@@ -11,6 +11,7 @@ using UnityEngine.SceneManagement;
 ///   Volver al checkpoint es solo al caerse, y ahi se reinicia TODO el nivel (enemigos, pinchos,
 ///   plataformas, rocas...): solo Obby queda en el checkpoint.
 ///   En los niveles de agua (no hay pozos) al perder las 3 vidas vuelve a la ultima ancla que toco.
+///   Ademas cada seccion del juego aguanta una cantidad escondida de muertes (ver VidasDeSeccion).
 ///   En el dash es invulnerable.
 /// Va en el mismo GameObject que el PlayerController2D.
 /// </summary>
@@ -35,6 +36,8 @@ public class PlayerRespawn : MonoBehaviour
     public float deathDelay = 0.8f;
     [Tooltip("Duracion del fundido a negro / y de vuelta.")]
     public float fadeDuration = 0.5f;
+    [Tooltip("Segundos que se ve el cartel de GAME OVER (cuando gasto todas las vidas de la seccion).")]
+    public float gameOverTime = 2.5f;
 
     [Header("Sonido")]
     [Tooltip("Al recibir un golpe (perder una vida).")]
@@ -247,6 +250,18 @@ public class PlayerRespawn : MonoBehaviour
 
         if (ScreenFader.Instance != null)
             yield return ScreenFader.Instance.FadeOut(fadeDuration);
+
+        // cada muerte completa gasta una de las vidas escondidas de la seccion; si era la ultima,
+        // GAME OVER y vuelve al primer nivel de esa seccion (como si llegara por primera vez)
+        string deNuevo = VidasDeSeccion.GastarUna(SceneManager.GetActiveScene().name);
+        if (deNuevo != null && Application.CanStreamedLevelBeLoaded(deNuevo))
+        {
+            var hud = FindAnyObjectByType<HUD>();   // de ahi sale la letra del juego
+            if (ScreenFader.Instance != null)
+                yield return ScreenFader.Instance.GameOver(hud != null && hud.livesText != null ? hud.livesText.font : null, gameOverTime);
+            SceneManager.LoadScene(deNuevo);
+            yield break;
+        }
 
         // abajo del agua no hay pozos: si ya toco un ancla, muere y vuelve a ella con las vidas llenas
         // (si no, el checkpoint no serviria para nada en esos niveles)
