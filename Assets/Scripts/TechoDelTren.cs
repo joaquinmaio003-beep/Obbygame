@@ -27,6 +27,15 @@ public partial class TechoDelTren : MonoBehaviour
     public Sprite[] navecitaTira;
     [Tooltip("Cayendo del cielo (en loop). Vacio = la de flotar.")]
     public Sprite[] navecitaCae;
+    [Tooltip("Tirandose en picada o a la carga, con la espada (en loop). Vacio = la de flotar.")]
+    public Sprite[] navecitaAtaca;
+    [Tooltip("El fuego de la cola, en loop: el de siempre, y el grande para cuando frena al llegar o ataca. Vacio = sin fuego.")]
+    public Sprite[] navecitaFuego;
+    public Sprite[] navecitaFuegoFuerte;
+    [Tooltip("La torreta, apuntando a la derecha: quieta, cargando, a punto, culatazo y volviendo. Vacio = tira por la boca del caballo.")]
+    public Sprite[] torreta;
+    [Tooltip("El fogonazo del tiro, una vez, para la derecha.")]
+    public Sprite[] fogonazo;
     public float navecitaFps = 8f;
     [Tooltip("Carteles parados en el techo: se saltan.")]
     public Sprite[] cartelesBajos;
@@ -233,14 +242,29 @@ public partial class TechoDelTren : MonoBehaviour
         yield return new WaitForSeconds(espera);
         if (!andando) yield break;
         // adelante de Obby, que viene corriendo: con lugar para verlo
-        float x = Mathf.Min(obby.position.x + Random.Range(7f, 10f), loAlcanza + 2f);
+        float x = ConTecho(Mathf.Min(obby.position.x + Random.Range(8f, 11f), loAlcanza + 2f));
         // arranca parado atras del vagon, que lo tapa entero: recien se lo ve cuando asoma por arriba del techo
         var s = Crear(desdeAbajo, new Vector3(x, Techo, 0f));
         if (s == null) yield break;
+        if (s.Treparse(Techo, -1)) yield break;   // se trepa por el borde de atras; sin ese dibujo, salta
         float pies = s.Cuerpo.bounds.min.y;
         s.transform.position += Vector3.up * (Techo - EscondidoAbajo - pies);
         Physics2D.SyncTransforms();
         if (s is WarriorEnemy g) g.EntrarDeAtras(Techo + 1.1f, -1);
+    }
+
+    // Un lugar con techo para agarrarse: si cae justo en la union de dos vagones, un poco mas adelante.
+    float ConTecho(float x)
+    {
+        for (float corre = 0f; corre < 3f; corre += 0.6f)
+            if (HayTecho(x + corre - 0.6f) && HayTecho(x + corre + 0.6f)) return x + corre;
+        return x;
+    }
+
+    bool HayTecho(float x)
+    {
+        var h = Physics2D.Raycast(new Vector2(x, Techo + 0.5f), Vector2.down, 0.8f, LayerMask.GetMask("Grounded"));
+        return h.collider != null && Mathf.Abs(h.point.y - Techo) < 0.25f;
     }
 
     EnemigoBase Crear(GameObject[] lista, Vector3 donde)
@@ -280,7 +304,7 @@ public partial class TechoDelTren : MonoBehaviour
     }
 
     // Vivo, suelto (no arriba de una navecita ni ya volando) y parado en el techo.
-    bool Alcanzable(EnemigoBase s) => s != null && !s.Muerto && s.enabled && s.gameObject.activeSelf
+    bool Alcanzable(EnemigoBase s) => s != null && !s.Muerto && s.enabled && s.gameObject.activeSelf && !s.Escondido
                                       && Mathf.Abs(s.Cuerpo.bounds.min.y - Techo) < 0.6f;
 
     void Tirar(EnemigoBase s, bool muere)

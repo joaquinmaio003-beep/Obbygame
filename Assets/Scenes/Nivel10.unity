@@ -910,8 +910,15 @@ MonoBehaviour:
     fps: 8
   push:
     frames:
-    - {fileID: 21300000, guid: b4042dbc1598370409af8fc2e7420f66, type: 3}
-    fps: 8
+    - {fileID: 21300000, guid: f5ccdc2411805a61b431d5752b584a4f, type: 3}
+    - {fileID: 21300000, guid: ac2d331eee4c8b3f3dcbe1689ab3e219, type: 3}
+    - {fileID: 21300000, guid: c43211a22c0d2c85a4017c3c0bd5cda4, type: 3}
+    - {fileID: 21300000, guid: fb5dd02dd7821fa10d9cc76d1feba70f, type: 3}
+    - {fileID: 21300000, guid: b495d754c5020af247c2c7dc0104bc09, type: 3}
+    - {fileID: 21300000, guid: 2681217a5b38bc2c9d749eb3266c26ca, type: 3}
+    - {fileID: 21300000, guid: 98ddf0b0d92ea8b752565bfa04e1fb1d, type: 3}
+    - {fileID: 21300000, guid: 9ae9cf34d53f50a78dd19cd785e7159c, type: 3}
+    fps: 14
   attack:
     frames:
     - {fileID: 21300000, guid: 4d693373013334df9bf451803f999a12, type: 3}

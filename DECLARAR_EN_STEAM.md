@@ -43,6 +43,14 @@ En ingles:
   - Caballero: miedo, descansa, escudo
   - LEBOSS: jefe_camina, jefe_espada, jefe_puno, jefe_levanta, jefe_tira, jefe_agacha, jefe_salta, jefe_aterriza, jefe_secansa y jefe_cansado (armadas con las piezas de los dibujos del autor)
   - Soldado de la baliza (final del nivel 4, y el tren: 8 y 9): todas sus poses, diseno y dibujo hechos con IA a partir de la raza de los soldados del autor
+  - Navecita del techo del tren, steampunk (`Assets/Art/Enemy/Nave`): el soldado, las torretas, el fogonazo y el fuego, armados a partir de la navecita y los soldados del autor (navecita_00, enemy_shoot_00 y warrior_idle_00)
+  - Entradas al techo del tren (armadas con las piezas de los dibujos del autor): caballero_trepa, caballero_agacha, caballero_cae, caballero_aterriza, soldado_agacha, soldado_cae, soldado_aterriza
+  - Aturdidos por la piedrita y por la valija (armados con las piezas de los dibujos del autor; las estrellitas de la valija son las suyas): piedrazo, mareado y despierta (caballero_, soldado_, minero_ y minero_tnt_); valijazo, tirado y sesienta (caballero_ y soldado_)
+  - Ataques (armados con las piezas de los dibujos del autor): caballero_espadazo, soldado_tiro, minero_picazo, minero_tnt_revoleo
+  - Emboscada del nivel 3 (armados con las piezas de los dibujos del autor): caballero_carga y caballero_amenaza. Las piedras del escondite (roca_escondite) son la roca_movida del autor recortada
+  - Taladro que baja (el cuerpo es el del autor; la mecha girando, las luces, el humo y el fuego son nuevos): taladro_quieto, taladro_aviso, taladro_baja, taladro_vuelve
+  - Roca grande rodando (roca_rueda_00 a 23): es la roca_movida 1 del autor girada cuadro por cuadro, con la luz retocada
+  - Obby empujando la roca (obby_empuja_00 a 07), armado con las piezas de obby_push_00 del autor
 - [ ] **Obby enredado en la red** (`Assets/Resources/Dibujos`): obby_enredado y obby_se_suelta, armadas con las piezas del dibujo del autor (idle_00)
 - [ ] **Olas del agua** (`Assets/Art/Agua`): agua_ola_00 a 07, rehechas a partir del agua del autor (agua_0). Se usan en los niveles 2 y 9
 - [ ] **Interior de la entrada de la cueva** (`Assets/Art/Cueva`): entrada_interior y entrada_sombra para el final del nivel 4, y entrada_luz para el comienzo del 5 (entrada_roca_frente es un recorte del dibujo del autor)

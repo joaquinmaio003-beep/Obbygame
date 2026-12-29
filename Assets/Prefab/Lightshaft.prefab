@@ -103,12 +103,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   shaftColor: {r: 1, g: 0.95, b: 0.75, a: 1}
-  minIntensity: 0.015
-  maxIntensity: 0.015
-  pulseSpeed: 0.35
+  minIntensity: 0.032
+  maxIntensity: 0.042
+  pulseSpeed: 0.1
   swayAngle: 0
   swaySpeed: 0
-  fadeBottom: 0.4
+  fadeBottom: 0.2
   fadeSides: 0.6
   floorLight: {fileID: 7624724454136939321}
 --- !u!1 &6111180160015757741
@@ -169,7 +169,7 @@ MonoBehaviour:
   swayAmount: 0.12
   swaySpeed: 0.4
   sortingLayerName: 
-  sortingOrderOffset: 1
+  sortingOrderOffset: 16
 --- !u!1 &7023272130112669546
 GameObject:
   m_ObjectHideFlags: 0
@@ -219,7 +219,7 @@ MonoBehaviour:
   m_BlendStyleIndex: 0
   m_FalloffIntensity: 0.6
   m_Color: {r: 1, g: 0.88, b: 0.65, a: 1}
-  m_Intensity: 0.2
+  m_Intensity: 0.28
   m_LightVolumeIntensity: 1
   m_LightVolumeEnabled: 0
   m_ApplyToSortingLayers: 00000000

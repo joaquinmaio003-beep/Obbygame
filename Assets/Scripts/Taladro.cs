@@ -12,7 +12,7 @@ using UnityEngine;
 /// - GameObject con SpriteRenderer (taladro_00) + un Collider2D (Box o Polygon, uno solo) + este script
 ///   (el Rigidbody2D se agrega solo).
 /// - El collider ajustado a la forma del taladro.
-/// - Idle Frame = taladro_00 (sin fuego). Fire Frames = taladro_01, 02, 03 y 04.
+/// - Idle Frame = taladro_00 (sin fuego). Fire Frames = taladro_baja_00 a 07 (los demas, en Cuadros).
 /// Solo se puede parar ENCIMA: de costado y de abajo se atraviesa (asi al bajar no aplasta a Obby).
 ///
 /// HORIZONTAL: girale la Rotation Z del Transform y avanza para donde apunta la punta.
@@ -31,10 +31,21 @@ public partial class Taladro : MonoBehaviour
     public Sprite[] fireFrames;
     [Tooltip("Cuadros por segundo del fuego.")]
     public float fireFps = 10f;
+    [Tooltip("Arriba, esperando (en loop): la mecha gira despacito. Vacio = el cuadro quieto.")]
+    public Sprite[] quieto;
+    public float quietoFps = 5f;
+    [Tooltip("Por bajar (en loop): tiembla, larga humo y titila el cartel. Vacio = no avisa.")]
+    public Sprite[] aviso;
+    public float avisoFps = 14f;
+    [Tooltip("Apagado abajo y volviendo a su lugar (en loop): la mecha gira al reves. Vacio = el cuadro quieto.")]
+    public Sprite[] vuelve;
+    public float vuelveFps = 9f;
 
     [Header("Ciclo")]
     [Tooltip("Segundos quieto arriba antes de bajar (ahi Obby se puede parar tranquilo).")]
     public float waitTime = 5f;
+    [Tooltip("De esos segundos, cuantos avisa antes de bajar (solo se ve: todavia no quema).")]
+    public float avisa = 0.9f;
     [Tooltip("Cuanto avanza (unidades): para abajo, o de costado si esta girado.")]
     public float dropDistance = 3f;
     [Tooltip("Velocidad al bajar.")]
@@ -199,7 +210,16 @@ public partial class Taladro : MonoBehaviour
         {
             // 1) quieto arriba: Obby se puede parar tranquilo
             PonerFuego(false);
-            if (!primera) yield return new WaitForSeconds(waitTime);
+            if (!primera)
+            {
+                float previo = Tiene(aviso) ? Mathf.Clamp(avisa, 0f, waitTime) : 0f;
+                yield return new WaitForSeconds(waitTime - previo);
+                if (previo > 0f)
+                {
+                    Animar(aviso, avisoFps);
+                    yield return new WaitForSeconds(previo);
+                }
+            }
             primera = false;
 
             // Obby muerto: no baja sobre el cuerpo (espera arriba hasta que reaparece)
@@ -215,6 +235,7 @@ public partial class Taladro : MonoBehaviour
 
             // 3) abajo se apaga un toque
             PonerFuego(false);
+            Animar(vuelve, vuelveFps);
             yield return new WaitForSeconds(bottomWait);
 
             // 4) vuelve a su lugar
@@ -234,22 +255,34 @@ public partial class Taladro : MonoBehaviour
     void PonerFuego(bool prendido)
     {
         fuego = prendido;
-        animT = 0f;
-        cuadro = -1;
-        if (!prendido && idleFrame != null) sr.sprite = idleFrame;
+        if (prendido) Animar(fireFrames, fireFps); else Animar(quieto, quietoFps);
     }
 
-    // animacion del fuego (en loop mientras esta prendido)
+    static bool Tiene(Sprite[] s) => s != null && s.Length > 0;
+
+    // Pone estos cuadros en loop (vacio = se queda en el cuadro quieto).
+    void Animar(Sprite[] lista, float fps)
+    {
+        cuadros = lista;
+        cuadrosFps = fps;
+        animT = 0f;
+        cuadro = -1;
+        if (!Tiene(lista) && idleFrame != null) sr.sprite = idleFrame;
+    }
+    Sprite[] cuadros;
+    float cuadrosFps;
+
+    // la animacion de ahora, en loop
     void Update()
     {
         ActualizarLuz();
-        if (!fuego || fireFrames == null || fireFrames.Length == 0) return;
+        if (!Tiene(cuadros)) return;
         animT += Time.deltaTime;
-        int n = (int)(animT * fireFps) % fireFrames.Length;
+        int n = (int)(animT * cuadrosFps) % cuadros.Length;
         if (n != cuadro)
         {
             cuadro = n;
-            if (fireFrames[n] != null) sr.sprite = fireFrames[n];
+            if (cuadros[n] != null) sr.sprite = cuadros[n];
         }
     }
 

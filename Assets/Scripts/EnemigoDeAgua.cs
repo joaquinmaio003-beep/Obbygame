@@ -97,7 +97,7 @@ public class EnemigoDeAgua : EnemigoBase
     {
         if (muerto || red != null || !gameObject.activeInHierarchy) return false;
         Stun(arma.segundosAtrapado);   // no se mueve ni ataca, y se hunde despacio
-        red = RedCerrada.Envolver(sr, arma.cerrada, Mathf.Clamp(sr.bounds.size.y * 1.08f, 1.5f, 3.2f), hitFX != null ? hitFX.NormalMaterial : null);
+        red = RedCerrada.Envolver(sr, col.bounds.center, arma.cerrada, Mathf.Clamp(sr.bounds.size.y * 1.08f, 1.5f, 3.2f), hitFX != null ? hitFX.NormalMaterial : null);
         redHasta = Time.time + arma.segundosAtrapado;
         redSeRompe = arma.seRompe;
         Sonidos.PlayEn(arma.atrapa, "red_atrapa", transform.position, Sonidos.EnPantalla);

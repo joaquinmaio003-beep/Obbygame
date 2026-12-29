@@ -27,7 +27,7 @@ public partial class PlayerAnimator : MonoBehaviour
     public SpriteAnim walk;      // obby_corre_00..07
     public SpriteAnim fall;      // fall_00  (pose en el aire / caida)
     public SpriteAnim wallslide; // wallslide_00  (deslizando por pared)
-    public SpriteAnim push;      // obby_push_00  (empujando una caja)
+    public SpriteAnim push;      // obby_empuja_00..07  (empujando la roca)
     public SpriteAnim attack;   // obby_tira_00..04  (un tiro)
     public SpriteAnim death;    // death_00..03   (un tiro)
     public SpriteAnim wave;     // wave_00..02    (un tiro, secreta)

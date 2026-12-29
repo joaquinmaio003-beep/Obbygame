@@ -245,7 +245,9 @@ public class Valija : MonoBehaviour, ICargable
             if (jefe != null) { jefe.RecibirRoca(p); return true; }
             var enemigo = s_toca[i].GetComponentInParent<IStunnable>();
             if (enemigo == null) continue;
-            if (mata) enemigo.Defeat(); else enemigo.HitByRock(p);
+            if (mata) enemigo.Defeat();
+            else if (enemigo is EnemigoBase soldado) soldado.HitByValija(p);   // lo tira al piso
+            else enemigo.HitByRock(p);
             return true;
         }
         return false;

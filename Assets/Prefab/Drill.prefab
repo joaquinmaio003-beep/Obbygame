@@ -131,11 +131,46 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   idleFrame: {fileID: 21300000, guid: e90bec7c73c24685b4a2ae2462f7bd59, type: 3}
   fireFrames:
-  - {fileID: 21300000, guid: 31e023493e424515911386623eab4a9d, type: 3}
-  - {fileID: 21300000, guid: d4effcdbbfc04b09801384ffd183e73a, type: 3}
-  - {fileID: 21300000, guid: 081f8f569ded4229b8d0c3461118c5c8, type: 3}
-  - {fileID: 21300000, guid: d6eee21ab5f2a93256e8dd4dc37d9757, type: 3}
-  fireFps: 5
+  - {fileID: 21300000, guid: 3950be95bfa44f35b1df09fbcdea1466, type: 3}
+  - {fileID: 21300000, guid: 92b8834d2efcaf6c21ed573e9705bea9, type: 3}
+  - {fileID: 21300000, guid: 85a54de4344dbb52471ce2bbc1c20821, type: 3}
+  - {fileID: 21300000, guid: 988077153e2fcfcde2a7f33b4a83fafe, type: 3}
+  - {fileID: 21300000, guid: 3940c95b5d7810667f932072aaf53e97, type: 3}
+  - {fileID: 21300000, guid: 9dc52531a699f200fd107a04f939902b, type: 3}
+  - {fileID: 21300000, guid: 1eeb82769ceca379cbfcd90b2ce927be, type: 3}
+  - {fileID: 21300000, guid: 78bdcc38b9a0892d728adbb81c14bb5e, type: 3}
+  fireFps: 14
+  quieto:
+  - {fileID: 21300000, guid: c363a8ed448252923c9d7e1962d1975e, type: 3}
+  - {fileID: 21300000, guid: 8a7c2b23811393b8b1b2878b67f9978a, type: 3}
+  - {fileID: 21300000, guid: 1271ed06e1bd3aeb65e41292f318610d, type: 3}
+  - {fileID: 21300000, guid: 2dfb95c02fc410223437a9f6ae370221, type: 3}
+  - {fileID: 21300000, guid: 5ced68f78f41eb0b6e3d9d5d5ff2d973, type: 3}
+  - {fileID: 21300000, guid: 90954ec63b73d56ce9147e7beabd54e2, type: 3}
+  - {fileID: 21300000, guid: d97668f1fe7f3b14df260d9f2d7e738d, type: 3}
+  - {fileID: 21300000, guid: 9b451969dcad8145748122994d4fc1fe, type: 3}
+  quietoFps: 5
+  aviso:
+  - {fileID: 21300000, guid: c7bc5892de7965752a17690b8ace1238, type: 3}
+  - {fileID: 21300000, guid: 38aaa204ce1b545a61d1eacac8a40576, type: 3}
+  - {fileID: 21300000, guid: 1ce008d3c6030306cdc603e7bd6f79d2, type: 3}
+  - {fileID: 21300000, guid: affeafe552483aee95fdba163a7570aa, type: 3}
+  - {fileID: 21300000, guid: 5d3de2e8fdcb0a1afcc7d39d38af05b8, type: 3}
+  - {fileID: 21300000, guid: 5341257f8198c6d8b9df29a8695f3cec, type: 3}
+  - {fileID: 21300000, guid: 552620e92748a4ed38e84ff83a60104f, type: 3}
+  - {fileID: 21300000, guid: af92fbb1552dac75abfe11677fc320b6, type: 3}
+  avisoFps: 14
+  vuelve:
+  - {fileID: 21300000, guid: e8a190288e2fdcaaf3d5708c2b8c5f42, type: 3}
+  - {fileID: 21300000, guid: ea11552af4feb84b19da0cfd1e7e3c73, type: 3}
+  - {fileID: 21300000, guid: 94a5ae42f0fcad5ba14ea5639c91a7ef, type: 3}
+  - {fileID: 21300000, guid: 8ddb1d1a3b9926d72a6b300478375159, type: 3}
+  - {fileID: 21300000, guid: 534cc25ef6d2d6fc2ff51add34691c67, type: 3}
+  - {fileID: 21300000, guid: fed9a11d1762597a366f850ebe27bc10, type: 3}
+  - {fileID: 21300000, guid: 073c546f82480080e5bb13cdcbe31e60, type: 3}
+  - {fileID: 21300000, guid: 5c0efa1d63dc2b66daab137661e7dd5d, type: 3}
+  vuelveFps: 9
+  avisa: 0.9
   waitTime: 5
   dropDistance: 6
   dropSpeed: 4

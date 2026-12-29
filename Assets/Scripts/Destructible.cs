@@ -76,9 +76,16 @@ public class Destructible : MonoBehaviour
         Sonidos.PlayEn(breakSound, transform.position, Sonidos.EnPantalla);
 
         // ANTES de apagarlo, para tener los bounds validos
-        bool pixelado = pixelBreak && EnemigoFX.Pixelar(GetComponent<SpriteRenderer>(), null, 0.8f);
+        bool pixelado = pixelBreak && EnemigoFX.Pixelar(ElQueSeVe(), null, 0.8f);
         if (!pixelado && spawnPieces) SpawnPieces();
         gameObject.SetActive(false);   // se apaga (no se destruye) para poder volver en el checkpoint
+    }
+
+    // El dibujo que se ve ahora (la roca grande rueda con un hijo y tiene apagado el suyo).
+    SpriteRenderer ElQueSeVe()
+    {
+        foreach (var s in GetComponentsInChildren<SpriteRenderer>()) if (s.enabled) return s;
+        return GetComponent<SpriteRenderer>();
     }
 
     // Pedazos que se abren hacia afuera y caen, y se destruyen solos.
@@ -86,7 +93,7 @@ public class Destructible : MonoBehaviour
     {
         var col = GetComponent<Collider2D>();
         if (col == null) return;
-        EnemigoFX.Pedazos(col.bounds, GetComponent<SpriteRenderer>(), pieceSprites, pieceCount, pieceScale,
+        EnemigoFX.Pedazos(col.bounds, ElQueSeVe(), pieceSprites, pieceCount, pieceScale,
                           pieceGravity, pieceSideSpread, pieceForce, pieceSpin, pieceLifetime);
     }
 }

@@ -126,6 +126,7 @@ public partial class PushableBox : MonoBehaviour
         rotInicial = rb.rotation;
         masaNormal = rb.mass;
         quietaDesde = Time.time;
+        CrearDibujo();
     }
 
     void FixedUpdate()
@@ -277,6 +278,7 @@ public partial class PushableBox : MonoBehaviour
 
         // 3) se asento: polvo, y avisa (sonido, temblor...)
         LargarPolvo(new Vector2(centroX, techoY));
+        GolpeContraElPiso(6f);
         alAsentarse?.Invoke();
     }
 
@@ -310,6 +312,7 @@ public partial class PushableBox : MonoBehaviour
         empujadaHasta = 0f;
         velPrevia = Vector2.zero;
         enElPiso = false;
+        DibujoDerecho();
     }
 
     void OnDestroy() { todas.Remove(this); }

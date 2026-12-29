@@ -48,7 +48,7 @@ public partial class Emboscada
 
     // Cuando el que llego toca el piso (venia en el aire y se apoyo): golpe seco, polvo y, si es
     // un guerrero, el saltito hacia Obby.
-    IEnumerator AvisarCaida(GameObject go, WarriorEnemy guerrero)
+    IEnumerator AvisarCaida(GameObject go, WarriorEnemy guerrero, bool saltito = true)
     {
         float y = go.transform.position.y;
         bool cayo = false;
@@ -69,7 +69,7 @@ public partial class Emboscada
             var cuerpo = go.GetComponent<Collider2D>();
             if (cuerpo != null) EnemigoFX.Polvo(cuerpo.bounds, go.GetComponent<SpriteRenderer>(), 4);
         }
-        if (guerrero != null && hopHeight > 0f && obby != null)
+        if (saltito && guerrero != null && hopHeight > 0f && obby != null)
         {
             // los que llegan cerca de Obby no saltan; a los demas el saltito no los mete en esa zona
             float lejos = Mathf.Abs(obby.transform.position.x - go.transform.position.x);

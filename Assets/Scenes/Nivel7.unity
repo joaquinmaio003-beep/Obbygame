@@ -5992,8 +5992,15 @@ MonoBehaviour:
     fps: 8
   push:
     frames:
-    - {fileID: 21300000, guid: b4042dbc1598370409af8fc2e7420f66, type: 3}
-    fps: 8
+    - {fileID: 21300000, guid: f5ccdc2411805a61b431d5752b584a4f, type: 3}
+    - {fileID: 21300000, guid: ac2d331eee4c8b3f3dcbe1689ab3e219, type: 3}
+    - {fileID: 21300000, guid: c43211a22c0d2c85a4017c3c0bd5cda4, type: 3}
+    - {fileID: 21300000, guid: fb5dd02dd7821fa10d9cc76d1feba70f, type: 3}
+    - {fileID: 21300000, guid: b495d754c5020af247c2c7dc0104bc09, type: 3}
+    - {fileID: 21300000, guid: 2681217a5b38bc2c9d749eb3266c26ca, type: 3}
+    - {fileID: 21300000, guid: 98ddf0b0d92ea8b752565bfa04e1fb1d, type: 3}
+    - {fileID: 21300000, guid: 9ae9cf34d53f50a78dd19cd785e7159c, type: 3}
+    fps: 14
   attack:
     frames:
     - {fileID: 21300000, guid: 4d693373013334df9bf451803f999a12, type: 3}
@@ -61599,6 +61606,34 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 5862081001326156051, guid: f5babccd39834464ea6d86d87153602e, type: 3}
+      propertyPath: sortingOrderOffset
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8350890064163350826, guid: f5babccd39834464ea6d86d87153602e, type: 3}
+      propertyPath: maxIntensity
+      value: 0.03
+      objectReference: {fileID: 0}
+    - target: {fileID: 8350890064163350826, guid: f5babccd39834464ea6d86d87153602e, type: 3}
+      propertyPath: minIntensity
+      value: 0.022
+      objectReference: {fileID: 0}
+    - target: {fileID: 7645233248947580735, guid: f5babccd39834464ea6d86d87153602e, type: 3}
+      propertyPath: m_SortingOrder
+      value: -15
+      objectReference: {fileID: 0}
+    - target: {fileID: 7624724454136939321, guid: f5babccd39834464ea6d86d87153602e, type: 3}
+      propertyPath: m_Intensity
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8350890064163350826, guid: f5babccd39834464ea6d86d87153602e, type: 3}
+      propertyPath: fadeBottom
+      value: 0.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 8350890064163350826, guid: f5babccd39834464ea6d86d87153602e, type: 3}
+      propertyPath: hastaArriba
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4282715914782771302, guid: f5babccd39834464ea6d86d87153602e, type: 3}
       propertyPath: m_Name
       value: Lightshaft

@@ -17,7 +17,11 @@ public partial class PushableBox
         bool estabaEnElPiso = enElPiso;
         enElPiso = ApoyadaEnPiso();
         // venia cayendo y toco el piso: golpe seco (solo se escucha cerca de la camara)
-        if (enElPiso && !estabaEnElPiso && velPrevia.y < -4f) Sonidos.PlayEn(impactSound, "roca_golpe", rb.position);
+        if (enElPiso && !estabaEnElPiso && velPrevia.y < -4f)
+        {
+            Sonidos.PlayEn(impactSound, "roca_golpe", rb.position);
+            GolpeContraElPiso(-velPrevia.y);   // PushableBox.Dibujo.cs
+        }
 
         // Apoyada pesa MUCHO: el choque de un salto de abajo o de un dash la empujaba ANTES de
         // que el script llegara a frenarla, y despues seguia de largo como si viniera rodando.

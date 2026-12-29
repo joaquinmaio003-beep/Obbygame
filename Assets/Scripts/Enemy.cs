@@ -68,12 +68,13 @@ public class Enemy : EnemigoBase
     {
         if (hitFX != null) hitFX.Flash();
         Sonidos.PlayEn(stunSound, transform.position, Sonidos.EnPantalla);
-        Stun();
+        StunDeGolpe(fromPos);
     }
 
     void Update()
     {
         if (muerto || DormidoUpdate()) return;
+        if (EntrandoUpdate()) return;   // trepandose al techo del tren o cayendo de la navecita
         if (shootCdTimer > 0f) shootCdTimer -= Time.deltaTime;
         if (SustoUpdate()) return;
 
@@ -93,7 +94,7 @@ public class Enemy : EnemigoBase
             StartCoroutine(ShootRoutine());
 
         // animacion segun el estado
-        if (isStunned) SetAnimIfChanged(stun);
+        if (isStunned) SetAnimIfChanged(AnimStun);
         else if (isRecovering) SetAnimIfChanged(stunRecover);
         else if (isShooting) SetAnimIfChanged(shoot);
         else if (isAlerted && Time.time < recargaHasta) SetAnimIfChanged(recarga);
@@ -107,6 +108,7 @@ public class Enemy : EnemigoBase
     {
         if (muerto) return;
         if (Dormido()) { rb.linearVelocity = Vector2.zero; return; }
+        if (EntrandoFijo()) return;
 
         SnapToGround(); // siempre pegado al piso (no flotando)
         if (giroCd > 0f) giroCd -= Time.fixedDeltaTime;
@@ -160,6 +162,9 @@ public class Enemy : EnemigoBase
         }
 
         shootCdTimer = shootCooldown;
+        // termina el movimiento: el culatazo y el humo, o la mano que ya solto la dinamita
+        float resto = AnimDuration(shoot) - shootWindup - 0.02f;
+        if (resto > 0f) yield return new WaitForSeconds(resto);
         isShooting = false;
         if (Tiene(recarga)) recargaHasta = Time.time + AnimDuration(recarga) - 0.02f;   // una vuelta justa
     }

@@ -13,6 +13,7 @@ public abstract partial class EnemigoBase
         if (muerto || !gameObject.activeInHierarchy) return;
         StopAllCoroutines();
         CortarAtaque();
+        CortarEntrada();
         isStunned = false;
         isRecovering = false;
         rb.linearVelocity = Vector2.zero;

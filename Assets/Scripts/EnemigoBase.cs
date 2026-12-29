@@ -244,39 +244,6 @@ public abstract partial class EnemigoBase : MonoBehaviour, IStunnable
         sustoHasta = Time.time + 0.3f;
     }
 
-    // ---- stun ----
-
-    public void Stun() { Stun(defaultStunTime); }
-
-    public void Stun(float duration)
-    {
-        if (muerto || !PuedeAturdirse) return;
-        StopAllCoroutines();
-        CortarAtaque();
-        StartCoroutine(StunRoutine(duration));
-    }
-
-    IEnumerator StunRoutine(float duration)
-    {
-        // 1) aturdido: loop mientras dura
-        isStunned = true;
-        isRecovering = false;
-        rb.linearVelocity = Vector2.zero;
-        SetAnim(stun);
-        yield return new WaitForSeconds(duration);
-
-        // 2) se levanta (una vez)
-        isStunned = false;
-        isRecovering = true;
-        SetAnim(stunRecover);
-        yield return new WaitForSeconds(AnimDuration(stunRecover));
-
-        isRecovering = false;
-    }
-
-    [ContextMenu("Test Stun")]
-    void TestStun() { Stun(); }
-
     // ---- muerte ----
 
     /// <summary>Eliminado (roca, pincho): flash, polvo y se deshace en pixeles.</summary>
@@ -321,6 +288,7 @@ public abstract partial class EnemigoBase : MonoBehaviour, IStunnable
         muerto = true;
         StopAllCoroutines();
         CortarAtaque();
+        CortarEntrada();
         isStunned = false;
         isRecovering = false;
         rb.linearVelocity = Vector2.zero;
@@ -356,6 +324,7 @@ public abstract partial class EnemigoBase : MonoBehaviour, IStunnable
         StopAllCoroutines();
         muerto = false;
         CortarAtaque();
+        CortarEntrada();
         isStunned = false;
         isRecovering = false;
         enElAire = false;

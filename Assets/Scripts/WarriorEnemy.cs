@@ -80,6 +80,8 @@ public partial class WarriorEnemy : EnemigoBase
         quietoHasta = 0f;
         amenaza = false;
         retirada = false;
+        escondido = vigila = false;
+        sr.enabled = true;
         attackCdTimer = 0f;
         atento = false;
         ElegirOcupacion();
@@ -91,26 +93,30 @@ public partial class WarriorEnemy : EnemigoBase
         if (inmunePiedras) return;   // ni lo aturde ni parpadea: la piedra le rebota sin hacerle nada
         if (hitFX != null) hitFX.Flash();
         Sonidos.PlayEn(stunSound, transform.position, Sonidos.EnPantalla);
-        Stun();
+        StunDeGolpe(fromPos);
     }
 
     void Update()
     {
         if (muerto || DormidoUpdate()) return;
+        if (EntrandoUpdate()) return;   // trepandose al techo del tren o cayendo de la navecita
+        if (escondido) return;          // atras de la piedra (ver WarriorEnemy.Horda.cs)
         if (attackCdTimer > 0f) attackCdTimer -= Time.deltaTime;
         if (SustoUpdate()) return;
 
         // alerta: "!" cuando te ve (con linea de vision) y te puede alcanzar (yendose no: ya no viene por vos)
-        Alerta(!isStunned && !isRecovering && atento && !retirada);
+        Alerta(!isStunned && !isRecovering && atento && !retirada && !vigila);
 
         if (!isStunned && !isRecovering && !isAttacking && !enElAire && attackCdTimer <= 0f   // cayendo no pega
             && Time.time >= quietoHasta && !retirada
             && InRange(attackRange) && Reachable() && CanSeePlayer())
             StartCoroutine(AttackRoutine());
 
-        Anim target = isStunned ? stun
+        Anim horda = AnimHorda();
+        Anim target = isStunned ? AnimStun
                      : isRecovering ? stunRecover
                      : isAttacking ? attack
+                     : horda != null ? horda
                      // amenaza: mientras te ve revolea la espada (camine, salte o espere), pero pegado a
                      // Obby no: ahi cada espadazo que se ve es uno de verdad (si no, parecia que le
                      // pegaban y no le hacian nada)
@@ -120,7 +126,7 @@ public partial class WarriorEnemy : EnemigoBase
                      : atento || enElAire ? idle
                      : ocupado != null ? ocupado   // siesta o farol
                      : AnimQuieto;
-        SetAnimIfChanged(target);
+        PonerAnim(target);
         Advance();
     }
 
@@ -128,6 +134,8 @@ public partial class WarriorEnemy : EnemigoBase
     {
         if (muerto) return;
         if (Dormido()) { rb.linearVelocity = Vector2.zero; return; }
+        if (EntrandoFijo()) return;
+        if (escondido) { rb.linearVelocity = Vector2.zero; return; }
         bool veniaCaminando = caminando;   // para saber si recien arranca a caminar (ver los saltitos)
         caminando = false;
         golpeando = false;
@@ -205,7 +213,7 @@ public partial class WarriorEnemy : EnemigoBase
         float rango = ocupado != null ? Mathf.Min(rangoDespertar, detectRange) : detectRange;
         if (InRange(rango) && Reachable() && CanSeePlayer()) recuerdo = memoryTime;
         else if (recuerdo > 0f) recuerdo -= Time.fixedDeltaTime;
-        atento = recuerdo > 0f;
+        atento = recuerdo > 0f || vigila;
     }
 
     // Obby esta a una altura que el guerrero puede alcanzar (no colgado arriba de una pared)

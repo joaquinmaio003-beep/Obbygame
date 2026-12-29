@@ -16,6 +16,8 @@ using UnityEngine.Events;
 /// - Los guerreros avanzan a los saltitos (uno al tocar el piso y despues cada tanto), todos
 ///   revoleando la espada, y en fila: ninguno se le encima al que tiene adelante.
 /// - Cuando termina, los que quedan se RETIRAN: se van corriendo y desaparecen al salir de pantalla.
+///   Con Amenazan Desde La Cornisa corren hasta el borde y se quedan ahi moviendo las espadas.
+/// - Con Escondites, en vez de llegar de a uno salen todos juntos de atras de unas piedras (Emboscada.Piedras.cs).
 /// - Si Obby se cae a un pozo y vuelve al checkpoint, se rearma todo: los enemigos de la emboscada
 ///   desaparecen y la zona vuelve a dispararse cuando entre.
 ///
@@ -29,7 +31,7 @@ using UnityEngine.Events;
 [RequireComponent(typeof(Collider2D))]
 public partial class Emboscada : MonoBehaviour
 {
-    public enum Final { SeRetiran, SeDeshacen, SeQuedan }
+    public enum Final { SeRetiran, SeDeshacen, SeQuedan, AmenazanDesdeLaCornisa }
 
     [Header("Quienes atacan")]
     [Tooltip("Prefabs de los enemigos que llegan (elige uno al azar cada vez). De fabrica: el guerrero.")]
@@ -86,7 +88,8 @@ public partial class Emboscada : MonoBehaviour
     [Tooltip("Opcional: tambien termina cuando Obby pasa este punto.")]
     public Transform endPoint;
     [Tooltip("Que hacen al terminar los que quedan vivos. Se Retiran: se dan vuelta, se van corriendo y desaparecen " +
-             "al salir de pantalla. Se Deshacen: mueren todos en pixeles. Se Quedan: siguen como enemigos comunes.")]
+             "al salir de pantalla. Se Deshacen: mueren todos en pixeles. Se Quedan: siguen como enemigos comunes. " +
+             "Amenazan Desde La Cornisa: corren hasta el borde y se quedan ahi amenazando a Obby con las espadas.")]
     public Final whenDone = Final.SeRetiran;
     [Tooltip("Con Se Retiran: a que velocidad se van (el guerrero comun persigue a 2.8; Obby corre a 9).")]
     public float retreatSpeed = 4.5f;
@@ -174,6 +177,7 @@ public partial class Emboscada : MonoBehaviour
         if (cameraShake && cam != null) cam.Shake(0.3f, 0.18f);
         obby.Susto();   // Obby pega un saltito de susto
         onStart?.Invoke();
+        if (HayEscondites) { yield return SalirDeLasPiedras(); yield break; }
 
         // CINEMATICA: llegan los primeros, uno atras del otro; la camara los muestra y vuelve a Obby.
         // Los que llegan mientras tanto esperan parados: Obby esta quieto y no puede defenderse.
@@ -258,6 +262,11 @@ public partial class Emboscada : MonoBehaviour
                 var guerrero = e.GetComponent<WarriorEnemy>();
                 if (guerrero != null) guerrero.Retirarse(retreatSpeed);
             }
+            else if (whenDone == Final.AmenazanDesdeLaCornisa)
+            {
+                var guerrero = e.GetComponent<WarriorEnemy>();
+                if (guerrero != null) guerrero.QuedarseAmenazando(retreatSpeed, enLaCornisa);
+            }
         }
         onEnd?.Invoke();
     }
@@ -291,16 +300,8 @@ public partial class Emboscada : MonoBehaviour
         // de la emboscada (mas lentos que uno comun, para dar tiempo a empujar la roca)
         if (guerrero != null)
         {
-            guerrero.detectRange = Mathf.Max(guerrero.detectRange, aggroRange);
-            guerrero.sleepDistance = 0f;
-            guerrero.chaseSpeed *= enemySpeed;
-            guerrero.patrolSpeed *= enemySpeed;
+            PrepararGuerrero(guerrero, separation);
             if (Time.time < esperarHasta) guerrero.Esperar(esperarHasta - Time.time);
-            guerrero.Amenaza = swingSwords;
-            guerrero.InmuneAPiedras = !rocksStun;
-            // cada uno con su distancia, para que la fila no quede pareja como una regla
-            if (separation > 0f) guerrero.MantenerDistancia(separation * Random.Range(0.85f, 1.15f));
-            if (hopHeight > 0f) guerrero.Saltarin(hopHeight, hopEvery, hopMinDistance);
         }
         var tirador = go.GetComponent<Enemy>();
         if (tirador != null)
@@ -318,6 +319,19 @@ public partial class Emboscada : MonoBehaviour
             sierra.patrolSpeed *= enemySpeed;
         }
         return go;
+    }
+
+    void PrepararGuerrero(WarriorEnemy guerrero, float distancia)
+    {
+        guerrero.detectRange = Mathf.Max(guerrero.detectRange, aggroRange);
+        guerrero.sleepDistance = 0f;
+        guerrero.chaseSpeed *= enemySpeed;
+        guerrero.patrolSpeed *= enemySpeed;
+        guerrero.Amenaza = swingSwords;
+        guerrero.InmuneAPiedras = !rocksStun;
+        // cada uno con su distancia, para que la fila no quede pareja como una regla
+        if (distancia > 0f) guerrero.MantenerDistancia(distancia * Random.Range(0.85f, 1.15f));
+        if (hopHeight > 0f) guerrero.Saltarin(hopHeight, hopEvery, hopMinDistance);
     }
 
     // Deja quieto a Obby durante la cinematica, o le devuelve el control.

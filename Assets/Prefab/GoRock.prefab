@@ -152,6 +152,58 @@ MonoBehaviour:
     m_Bits: 0
   alignSpeed: 10
   maxSlopeAngle: 100
+  rueda:
+  - {fileID: 21300000, guid: 7aa912a279b557d254aaae5ccd60fc20, type: 3}
+  - {fileID: 21300000, guid: d174da98723394b61ba35fb8f9e15807, type: 3}
+  - {fileID: 21300000, guid: b2cef5f216528a05d3f28be0513c368d, type: 3}
+  - {fileID: 21300000, guid: c100ad97243e79ca95173a6eebe41037, type: 3}
+  - {fileID: 21300000, guid: 0ff7ada92b28cc54af6fb8cf09f6c9d5, type: 3}
+  - {fileID: 21300000, guid: 46d7ae05b4250430ce8b4e5b1a83f288, type: 3}
+  - {fileID: 21300000, guid: 22a64604e2b005d2846e603fed7551e1, type: 3}
+  - {fileID: 21300000, guid: 441ac3cb3020cf491bd0e96267163d0f, type: 3}
+  - {fileID: 21300000, guid: 57a895fe9062dd9d573a9e983bde74eb, type: 3}
+  - {fileID: 21300000, guid: e2ecdee2aeb924b4cc54ec5041b3cdd6, type: 3}
+  - {fileID: 21300000, guid: 1aceb8f53e98563f164fe69b863cf8d6, type: 3}
+  - {fileID: 21300000, guid: 1462cd5d643f6df164697f1a71b1865c, type: 3}
+  - {fileID: 21300000, guid: 43661573d135743f6dd77b7f3c97a132, type: 3}
+  - {fileID: 21300000, guid: 6c3baf9cf5d1f947419bd46b8a65b9a6, type: 3}
+  - {fileID: 21300000, guid: 11bf77ddbdcf7ac924d9e1bb4938bccb, type: 3}
+  - {fileID: 21300000, guid: 16713ac286fee3a7d80b001c62707d34, type: 3}
+  - {fileID: 21300000, guid: a6060399fc3a9731a9e99f6be1d7beed, type: 3}
+  - {fileID: 21300000, guid: 47d11014ba9c8d6ea310c75ace3d09a8, type: 3}
+  - {fileID: 21300000, guid: 571867981711f1a479ace246f70e4505, type: 3}
+  - {fileID: 21300000, guid: 1e51225a6f0bf4db514f8d639c41c2da, type: 3}
+  - {fileID: 21300000, guid: 1efcff9816bc4bfccdcb975db7da009f, type: 3}
+  - {fileID: 21300000, guid: c919f8bf7eae17901325a10ea3924d99, type: 3}
+  - {fileID: 21300000, guid: 8a1273dee49c12b5f185b97d47b94720, type: 3}
+  - {fileID: 21300000, guid: b9c4b8a19854c05454f57ef562bb6f92, type: 3}
+  apoyo:
+  - 16
+  - 18
+  - 19
+  - 19
+  - 19
+  - 18
+  - 16
+  - 18
+  - 18
+  - 17
+  - 18
+  - 18
+  - 16
+  - 17
+  - 17
+  - 16
+  - 16
+  - 17
+  - 18
+  - 18
+  - 19
+  - 18
+  - 18
+  - 18
+  centro: {x: 0.78, y: 0.125}
+  polvo: 1
 --- !u!60 &4237164345588530460
 PolygonCollider2D:
   m_ObjectHideFlags: 0

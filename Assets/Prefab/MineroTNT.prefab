@@ -314,6 +314,34 @@ MonoBehaviour:
     - {fileID: 21300000, guid: e8ce6b01cc74483e8f78c51364ca7548, type: 3}
     - {fileID: 21300000, guid: cb5afe96b6204a02adbe4a02bdd51f46, type: 3}
     fps: 6.7
+  conPiedra:
+    golpe:
+      frames:
+      - {fileID: 21300000, guid: 01542fa6f5d3a9d5f3cb2516d3de13ba, type: 3}
+      - {fileID: 21300000, guid: bf072ac072d1826748dee04f52a3bf89, type: 3}
+      - {fileID: 21300000, guid: f394413763277d8760e995919d732806, type: 3}
+      fps: 11
+    mareado:
+      frames:
+      - {fileID: 21300000, guid: 5936f0155b8138b306dbbd60f0558658, type: 3}
+      - {fileID: 21300000, guid: cc5245493a81b41d043cc13f05e33bc9, type: 3}
+      - {fileID: 21300000, guid: 97e7aa443ced6de3a1e245fa60b4afcb, type: 3}
+      - {fileID: 21300000, guid: bcf1e7913bcd5803bdbbf2f6bd3a9b8b, type: 3}
+      - {fileID: 21300000, guid: 9682213c0463180916ec0f76907a9cf4, type: 3}
+      - {fileID: 21300000, guid: d3e29381afa0da8699bbe4419f69076c, type: 3}
+      - {fileID: 21300000, guid: 6b74928757b8b0d50f1fe6baaec21cca, type: 3}
+      - {fileID: 21300000, guid: 837a00fd3a1adec082f81dba7e7f81f6, type: 3}
+      fps: 9
+    despierta:
+      frames:
+      - {fileID: 21300000, guid: f12bb746d84a660593d12913bf9f839b, type: 3}
+      - {fileID: 21300000, guid: 2d1b6920e2f5a03eb65d81630412a502, type: 3}
+      - {fileID: 21300000, guid: db0bc442241a2dfefb6a2f93cd02b228, type: 3}
+      - {fileID: 21300000, guid: c60165c33e9cda25c80470c1bcac2d97, type: 3}
+      - {fileID: 21300000, guid: 57c42fdf51fab216b959c919166cc9df, type: 3}
+      - {fileID: 21300000, guid: 9b11434b1fc6d6a2fd96aabada498a47, type: 3}
+      - {fileID: 21300000, guid: 663d732b657b7608e79ee541e37ea866, type: 3}
+      fps: 10
   idle:
     frames:
     - {fileID: 21300000, guid: 37d351af1cf9b336a2a3658e711ceb63, type: 3}
@@ -356,9 +384,14 @@ MonoBehaviour:
   shoot:
     frames:
     - {fileID: 21300000, guid: 37d351af1cf9b336a2a3658e711ceb63, type: 3}
-    - {fileID: 21300000, guid: 408c9783e102773338a5e2e0185a0611, type: 3}
-    - {fileID: 21300000, guid: a4492d07c5c41f8f6df0e17d158cd190, type: 3}
-    fps: 8
+    - {fileID: 21300000, guid: c5c02efdd65ab52e114c180b3b0f4fbd, type: 3}
+    - {fileID: 21300000, guid: 8ba07000d7851c6ec80f0f2d0011acf7, type: 3}
+    - {fileID: 21300000, guid: fe8b43be4b3289018ef1bf9e5fdf6e11, type: 3}
+    - {fileID: 21300000, guid: 58d37a0653ced0e65c35d0e2501995a0, type: 3}
+    - {fileID: 21300000, guid: be1c8ebc48e157ef4487d0770fcb9910, type: 3}
+    - {fileID: 21300000, guid: aa969f1bd8eb103f165a62642d48ee02, type: 3}
+    - {fileID: 21300000, guid: 18423e38c8f76be3b2f6549b4fcd26bc, type: 3}
+    fps: 10.8
   moveSpeed: 0
   canShoot: 1
   projectilePrefab: {fileID: 217138276951267385, guid: 6abfffe5d5bdadde7f36f2557db8ebf7, type: 3}

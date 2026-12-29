@@ -2,16 +2,16 @@ using UnityEngine;
 
 /// <summary>
 /// NAVECITA del techo del tren (Nivel 9): cae del cielo, se queda flotando de un lado al otro y le dispara a
-/// Obby por la boca del caballo. Puede traer un soldado parado atras, que se tira al techo apenas llega. Se
+/// Obby con sus dos torretas (NavecitaDelTecho.Partes.cs). Puede traer un soldado parado atras, que se tira al techo apenas llega. Se
 /// queda hasta que el cartel la empuja afuera, o hasta que se tira en picada contra Obby.
 /// Sus ataques especiales (la picada y la carga) estan en NavecitaDelTecho.Ataques.cs La crea y la prepara TechoDelTren: no hay que ponerla.
 /// </summary>
 public partial class NavecitaDelTecho : MonoBehaviour
 {
-    const float TardaEnCaer = 0.9f, AvisoTiro = 0.35f;
+    const float TardaEnCaer = 0.9f, AvisoTiro = 0.35f, SeTira = 0.7f, SeAgacha = 0.22f;
     const int CuadroDelTiro = 2;
     // lugares del dibujo, desde su eje (el medio del barco) y mirando a la derecha
-    static readonly Vector2 Boca = new Vector2(1.7f, 0.35f), Cubierta = new Vector2(-0.6f, 0.05f);
+    static readonly Vector2 Boca = new Vector2(1.7f, 0.35f), Cubierta = new Vector2(-0.85f, 0.05f);
 
     SpriteRenderer sr;
     Sprite[] flota, tirando, cayendo;
@@ -63,6 +63,7 @@ public partial class NavecitaDelTecho : MonoBehaviour
         colorBase = sr.color;
         transform.position = new Vector3(donde.x, desdeAltura, 0f);
         MirarAObby(0f);
+        ArmarPartes();
     }
 
     static bool Hay(Sprite[] s) => s != null && s.Length > 0;
@@ -109,7 +110,8 @@ public partial class NavecitaDelTecho : MonoBehaviour
         if (pasajero != null)
         {
             AcomodarPasajero();
-            if (reloj > TardaEnCaer + 0.7f) SoltarPasajero();
+            if (reloj > TardaEnCaer + SeTira - SeAgacha) pasajero.Agacharse((reloj - TardaEnCaer - SeTira + SeAgacha) / SeAgacha);
+            if (reloj > TardaEnCaer + SeTira) SoltarPasajero();
         }
         Tirar();
         Dibujar();
@@ -127,6 +129,11 @@ public partial class NavecitaDelTecho : MonoBehaviour
     void Dibujar()
     {
         if (!Hay(flota)) return;
+        if (Atacando && Hay(pelea.navecitaAtaca))
+        {
+            sr.sprite = pelea.navecitaAtaca[(int)(reloj * FpsAtaque) % pelea.navecitaAtaca.Length];
+            return;
+        }
         if (reloj < TardaEnCaer && Hay(cayendo)) { sr.sprite = cayendo[(int)(reloj * 12f) % cayendo.Length]; return; }
         // la de tirar arranca un poco antes, para que la bala salga justo en su cuadro
         if (Hay(tirando))
@@ -146,7 +153,9 @@ public partial class NavecitaDelTecho : MonoBehaviour
 
     void AcomodarPasajero()
     {
-        pasajero.transform.position = Lugar(Cubierta) + Vector3.up * piesPasajero;
+        // parado en la popa: lo que va ahi es el cuerpo, no el medio del dibujo (que lleva el arma adelante)
+        float corrido = pasajero.Cuerpo.offset.x * pasajero.transform.lossyScale.x;
+        pasajero.transform.position = Lugar(Cubierta) + new Vector3(-corrido, piesPasajero, 0f);
     }
 
     void SoltarPasajero()
@@ -155,7 +164,7 @@ public partial class NavecitaDelTecho : MonoBehaviour
         pasajero = null;
         if (s.Muerto) return;
         s.enabled = true;
-        if (s is WarriorEnemy g) g.EntrarCayendo(float.PositiveInfinity);
+        if (!s.TirarseAlTecho() && s is WarriorEnemy g) g.EntrarCayendo(float.PositiveInfinity);
     }
 
     void Tirar()
@@ -168,7 +177,7 @@ public partial class NavecitaDelTecho : MonoBehaviour
 
         ultimoTiro = reloj;
         proximo = reloj + cada * Random.Range(0.8f, 1.25f);
-        Vector3 boca = Lugar(Boca);
+        Vector3 boca = SalidaDelTiro();
         var p = Instantiate(bala, boca, Quaternion.identity).GetComponent<EnemyProjectile>();
         if (p != null) p.Launch((Vector2)(obby.position - boca));
         Sonidos.PlayAtaque(tiro, boca);
@@ -185,6 +194,7 @@ public partial class NavecitaDelTecho : MonoBehaviour
         if (s != null && !s.Muerto) { s.enabled = true; s.LlevarPuesto(); } else s = null;
         sr.color = colorBase;
         sr.sortingOrder = 5;   // si algo se le mete adentro, lo tapa el cartel
+        ApagarPartes();
         enabled = false;
         return s;
     }
@@ -197,6 +207,7 @@ public partial class NavecitaDelTecho : MonoBehaviour
             sr.color = colorBase;
             Sonidos.PlayEn(null, "plataforma_rompe", transform.position, Sonidos.EnPantalla);
             if (!Hay(flota) || !EnemigoFX.Pixelar(sr, null)) Pixeles();
+            RomperPartes();
         }
         Destroy(gameObject);
     }

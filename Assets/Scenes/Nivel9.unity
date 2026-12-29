@@ -1669,8 +1669,15 @@ MonoBehaviour:
     fps: 8
   push:
     frames:
-    - {fileID: 21300000, guid: b4042dbc1598370409af8fc2e7420f66, type: 3}
-    fps: 8
+    - {fileID: 21300000, guid: f5ccdc2411805a61b431d5752b584a4f, type: 3}
+    - {fileID: 21300000, guid: ac2d331eee4c8b3f3dcbe1689ab3e219, type: 3}
+    - {fileID: 21300000, guid: c43211a22c0d2c85a4017c3c0bd5cda4, type: 3}
+    - {fileID: 21300000, guid: fb5dd02dd7821fa10d9cc76d1feba70f, type: 3}
+    - {fileID: 21300000, guid: b495d754c5020af247c2c7dc0104bc09, type: 3}
+    - {fileID: 21300000, guid: 2681217a5b38bc2c9d749eb3266c26ca, type: 3}
+    - {fileID: 21300000, guid: 98ddf0b0d92ea8b752565bfa04e1fb1d, type: 3}
+    - {fileID: 21300000, guid: 9ae9cf34d53f50a78dd19cd785e7159c, type: 3}
+    fps: 14
   attack:
     frames:
     - {fileID: 21300000, guid: 4d693373013334df9bf451803f999a12, type: 3}
@@ -2724,9 +2731,60 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   navecita:
-  - {fileID: 21300000, guid: 75a280e7afa0629387f5d9ac36d52e4c, type: 3}
-  navecitaTira: []
-  navecitaCae: []
+  - {fileID: 21300000, guid: ef7a9f5589d41fa3380dfa09d911277b, type: 3}
+  - {fileID: 21300000, guid: 7539946c540520380078bccd206af305, type: 3}
+  - {fileID: 21300000, guid: 14f5e5b7ba8cc9c82dc6cdccb262ec06, type: 3}
+  - {fileID: 21300000, guid: c8cea8cc89afda1732e38fba971f6813, type: 3}
+  - {fileID: 21300000, guid: ac6f3849f1e07d972b9ea3fb585f7186, type: 3}
+  - {fileID: 21300000, guid: 0bba9be44efba5db433bf24b68899291, type: 3}
+  - {fileID: 21300000, guid: f50547e3ac43eb81a11b09d42a30fac8, type: 3}
+  - {fileID: 21300000, guid: d57fc1befca72f566eedf1a27059906c, type: 3}
+  navecitaTira:
+  - {fileID: 21300000, guid: d8c47be0f2cfe46219524f3ed40999c0, type: 3}
+  - {fileID: 21300000, guid: 1d1293900fe60211fc3ed0524465e56b, type: 3}
+  - {fileID: 21300000, guid: 9b9ef08fa34061054760c2dac396b094, type: 3}
+  - {fileID: 21300000, guid: 1e7b707fed85b1b8b6d49e7716296e1b, type: 3}
+  - {fileID: 21300000, guid: 2cd644ea22918da8f75f329b9a747693, type: 3}
+  navecitaCae:
+  - {fileID: 21300000, guid: 7c82bd75f294ca69fef9ea24e35a7b5a, type: 3}
+  - {fileID: 21300000, guid: 9639af100faf00734cd89d8dc541c857, type: 3}
+  - {fileID: 21300000, guid: a6e346efee719558e467fd6087296dc2, type: 3}
+  - {fileID: 21300000, guid: 12c205db8dbdb603d1d5f92947a8ff25, type: 3}
+  navecitaAtaca:
+  - {fileID: 21300000, guid: c5601434be1a5270a5a0dc79ca9ced42, type: 3}
+  - {fileID: 21300000, guid: 3e65837f8bd378fc7a69c66347efda87, type: 3}
+  - {fileID: 21300000, guid: 8eafc43445a836d530ae0d39d4812d7f, type: 3}
+  - {fileID: 21300000, guid: c4f0bbdcf8cc7ce8d402d59a11f2c6c5, type: 3}
+  navecitaFuego:
+  - {fileID: 21300000, guid: fee39e9e2a57d85a969b51c7d4be0d0a, type: 3}
+  - {fileID: 21300000, guid: 91d94ea101362a6a9f88b66c508f680e, type: 3}
+  - {fileID: 21300000, guid: 04edf7be49dc50652808ecd298baabd2, type: 3}
+  - {fileID: 21300000, guid: 76ffde10fad3a4fbef9cdd901ae0f72c, type: 3}
+  - {fileID: 21300000, guid: c1792e8461d84193bb6ad8fc13867008, type: 3}
+  - {fileID: 21300000, guid: 1d23a3fd02dc55274dcfc771bcadc843, type: 3}
+  - {fileID: 21300000, guid: 7c51c91f2409c5198a7c3a48ae62fe9f, type: 3}
+  - {fileID: 21300000, guid: acb3391403ab37ac0e951d166ef60bb4, type: 3}
+  navecitaFuegoFuerte:
+  - {fileID: 21300000, guid: 2b78e4cb220397109c2498b3027eff0b, type: 3}
+  - {fileID: 21300000, guid: 79563685e9023d942e5e68774c2433d9, type: 3}
+  - {fileID: 21300000, guid: 9f4da2257cac0acd563e75f2ec7dc62c, type: 3}
+  - {fileID: 21300000, guid: b742bc83ce945fff30a3422d8b7d7d60, type: 3}
+  - {fileID: 21300000, guid: 20dd81f6b866ef7c5f3610af970cab6f, type: 3}
+  - {fileID: 21300000, guid: 3f53d27704ae1d07712d5d20afec7fdb, type: 3}
+  torreta:
+  - {fileID: 21300000, guid: 27d5502653db6339c59bfe6e68633b83, type: 3}
+  - {fileID: 21300000, guid: 5f6be514ce83ea7060b5b5f967993ab9, type: 3}
+  - {fileID: 21300000, guid: 838bb401ea812fd6b5e5f60470438fae, type: 3}
+  - {fileID: 21300000, guid: 5f487834a20a9317017e5d23640995de, type: 3}
+  - {fileID: 21300000, guid: b89f752312633ec81ec5deb64ee4a1b2, type: 3}
+  fogonazo:
+  - {fileID: 21300000, guid: 61071436156c52ca24de015d1999b9d0, type: 3}
+  - {fileID: 21300000, guid: e6cff10ba40534e0a4f3efb93ffccb69, type: 3}
+  - {fileID: 21300000, guid: d1347af951db7fe8daa93819f4ba9fc6, type: 3}
+  - {fileID: 21300000, guid: d04e55ada22992b7d432455c34d3db48, type: 3}
+  - {fileID: 21300000, guid: 8f643849c3e4960a0d765845dc4a4bb9, type: 3}
+  - {fileID: 21300000, guid: 7f1dfaa399318caee2059c2d4030ba28, type: 3}
+  - {fileID: 21300000, guid: 01c530116a6f0ee670f0a1505752ccc5, type: 3}
   navecitaFps: 8
   cartelesBajos:
   - {fileID: 21300000, guid: f7c7f65f7c2cc0935ad9b1cc3b84fb2f, type: 3}
