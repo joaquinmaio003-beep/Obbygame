@@ -5,15 +5,13 @@ Antes de publicar (o de subir una demo), completar en Steamworks la parte de
 
 ## Texto para pegar
 
-> Algunas animaciones, los enemigos del agua, los carteles del tren y parte de los efectos de sonido se hicieron con
-> ayuda de IA. Las animaciones y esos enemigos parten de dibujos originales del autor. La musica, los demas personajes y el
-> resto del arte son originales y se hicieron sin IA.
+> Muchas animaciones, un soldado, los carteles del tren, algunos detalles de los escenarios y sonidos se hicieron con ayuda de IA.
+> Casi todas las animaciones parten de dibujos del autor. La musica y el resto de los dibujos se hicieron sin IA.
 
 En ingles:
 
-> Some animations, the underwater enemies, the train signs and part of the sound effects were made with the help of
-> AI. The animations and those enemies are based on the author's original drawings. The music, the other characters and the rest of
-> the art are original and were made without AI.
+> Many animations, one soldier, the train signs, some details of the scenery and sounds were made with the help of AI.
+> Almost all the animations are based on the author's drawings. The music and the rest of the drawings were made without AI.
 
 ## Nota del desarrollador (va abajo del texto)
 
@@ -49,25 +47,33 @@ En ingles:
   - Ataques (armados con las piezas de los dibujos del autor): caballero_espadazo, soldado_tiro, minero_picazo, minero_tnt_revoleo
   - Emboscada del nivel 3 (armados con las piezas de los dibujos del autor): caballero_carga y caballero_amenaza. Las piedras del escondite (roca_escondite) son la roca_movida del autor recortada
   - Taladro que baja (el cuerpo es el del autor; la mecha girando, las luces, el humo y el fuego son nuevos): taladro_quieto, taladro_aviso, taladro_baja, taladro_vuelve
+  - Taladro de la persecucion (nivel 7), armado con las piezas del dibujo del autor (taladro_horizontal_00): taladro_horizontal_anda y taladro_horizontal_quieto. El humo es nuevo
   - Roca grande rodando (roca_rueda_00 a 23): es la roca_movida 1 del autor girada cuadro por cuadro, con la luz retocada
   - Obby empujando la roca (obby_empuja_00 a 07), armado con las piezas de obby_push_00 del autor
 - [ ] **Obby enredado en la red** (`Assets/Resources/Dibujos`): obby_enredado y obby_se_suelta, armadas con las piezas del dibujo del autor (idle_00)
+- [ ] **Obby nadando** (`Assets/Resources/Dibujos`): obby_nada, obby_flota, obby_tira_red, obby_lleva_red, obby_sostiene_red, obby_lanza_red y obby_en_algas, armadas con las piezas del dibujo del autor (swim_01) y su red
 - [ ] **Olas del agua** (`Assets/Art/Agua`): agua_ola_00 a 07, rehechas a partir del agua del autor (agua_0). Se usan en los niveles 2 y 9
-- [ ] **Interior de la entrada de la cueva** (`Assets/Art/Cueva`): entrada_interior y entrada_sombra para el final del nivel 4, y entrada_luz para el comienzo del 5 (entrada_roca_frente es un recorte del dibujo del autor)
-- [ ] **Pasillo entre vagones** (`Assets/Art/Tren`): union_adentro (nivel 8). union_techo es un recorte del tren del autor
+- [ ] **Fondo de corales del nivel 10** (`Assets/Art/Agua/FondoCorales`): los cuatro corales, las columnas y los moais son dibujo del autor; el armado, el movimiento, el agua y los rayos se hicieron con IA
+- [ ] **Algas que cierran el paso** (`Assets/Art/Agua/Algas`): el dibujo es del autor; se animo con IA (se mece)
+- [ ] **Enemigos del agua aturdidos** (`Assets/Art/Enemy/Agua`): los cuadros golpe, mareado y despierta del soldado y los dos camarones, hechos con IA a partir de los dibujos del autor
+- [ ] **Cangrejo y peces del fondo** (`Assets/Art/Agua/Cangrejo` y `Assets/Art/Agua/Peces`): los dibujos son del autor (cangrejo, pez, pececito y pezgrande); las animaciones se hicieron con IA a partir de sus piezas
+- [ ] **Corales animados** (`Assets/Art/Agua/Corales`): los dibujos son del autor (coral_rojo, coral_verde, coral_abanico, coral_tubos); el movimiento y las burbujitas se hicieron con IA
+- [ ] **Interior de la entrada de la cueva** (`Assets/Art/Cueva`): entrada_interior, salida_interior y salida_piso (nivel 8) son la roca del autor (entrada_cueva) oscurecida hacia adentro. La salida del nivel 8 es la misma entrada dada vuelta. entrada_roca_frente es un recorte de ella. Las sombras y la luz (entrada_sombra y entrada_luz, final del nivel 4 y comienzo del 5) son hechas con IA
 - [ ] **Bote salvavidas** (`Assets/Art/Agua`): bote_con_red y bote_salvavidas (final del nivel 9). La red de pesca es dibujo del autor (RED.gif)
 - [ ] **Enemigos del agua** (`Assets/Art/Enemy/Agua`): los dibujos originales son del autor, las animaciones y el traje a vapor se hicieron con IA
   - Soldado del agua: quieto, nada, ataca, patrulla, busca, burbuja, siesta
   - Camaron boxeador: quieto, nada, ataca
-  - Camaron pistolero: quieto, nada, ataca, y su bala
+  - Camaron pistolero: quieto, nada, ataca (la bala es la de los soldados del autor)
 - [ ] **Carteles del tren** (`Assets/Art/Tren/cartel_*.png`): los 12
 - [ ] **Efectos de sonido nuevos** (`Assets/Resources/refe_claud`): los que no se hayan reemplazado
 
-## Que NO hay que declarar (hecho sin IA)
+## Que NO hay que declarar
 
 - La musica (`Assets/Audio/Music`): la hizo un musico contratado. Todavia no esta puesta en los niveles.
   - Nombre del musico para los creditos:
 - Los efectos de sonido viejos (`Assets/Audio`).
+- El codigo: Steam pide declarar lo que el jugador ve o escucha, no las herramientas para programar (revisado el 30/12/2026 en partner.steamgames.com/doc/gettingstarted/contentsurvey).
+- El pasillo entre los vagones (`Assets/Art/Tren`: union_adentro y union_techo): son recortes del tren del autor.
 - Los demas personajes, los niveles y el resto de los dibujos.
 
 Si algo de esta lista se rehace de cero o se saca, borrarlo de aca y del texto.

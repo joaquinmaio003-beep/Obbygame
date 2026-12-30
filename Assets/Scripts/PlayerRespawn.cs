@@ -301,7 +301,7 @@ public class PlayerRespawn : MonoBehaviour
         rb.linearVelocity = Vector2.zero;
         transform.position = checkpoint;
 
-        var s = transform.localScale; s.x = Mathf.Abs(s.x); transform.localScale = s; // no mirar al reves
+        if (controller != null) controller.MirarHacia(1);   // mira para adelante. Lo da vuelta el control: si se cambia solo el dibujo, despues no gira
         if (cam != null) cam.SnapToTarget();
 
         BreakablePlatform.ResetAll();  // plataformas rotas vuelven a estar
@@ -311,6 +311,7 @@ public class PlayerRespawn : MonoBehaviour
         Emboscada.ResetAll();          // los enemigos de las emboscadas desaparecen y las zonas se rearman
         FallingSpike.ResetAll();       // los pinchos que cayeron vuelven a colgar
         EnemigoBase.ResetAll();        // soldados (tirador, guerrero, sierra): los muertos reaparecen y todos vuelven a su lugar
+        Algas.ResetAll();              // las algas que rompio vuelven a crecer
         foreach (var bala in FindObjectsByType<EnemyProjectile>(FindObjectsSortMode.None))
             Destroy(bala.gameObject);  // las balas que venian en el aire
         Dinamita.ResetAll();           // las dinamitas tiradas (en el aire o con la mecha prendida)

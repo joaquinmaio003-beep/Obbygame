@@ -210,11 +210,45 @@ MonoBehaviour:
     - {fileID: 21300000, guid: 676407484d0cdf08eefcf90587433944, type: 3}
     fps: 10
   stun:
-    frames: []
+    frames:
+    - {fileID: 21300000, guid: 175cc21144feb9679874024c87eb67af, type: 3}
+    - {fileID: 21300000, guid: 4126382e6d4c70fcb6a3cad227692394, type: 3}
+    - {fileID: 21300000, guid: ae07255e570b2a43395753f4b8ba3c49, type: 3}
+    - {fileID: 21300000, guid: a288b5a9e723cbe9a045d09432a974a6, type: 3}
+    - {fileID: 21300000, guid: 0912e6369986340cee43aa4fa72caa3b, type: 3}
+    - {fileID: 21300000, guid: 358ec1a9d435093c676c86d4f63906d5, type: 3}
+    - {fileID: 21300000, guid: cc2023dadce8de06a448339d35332b4e, type: 3}
+    - {fileID: 21300000, guid: 9d79f8fd8d2c0679f8c36a4b8b619687, type: 3}
     fps: 8
   stunRecover:
     frames: []
     fps: 8
+  conPiedra:
+    golpe:
+      frames:
+      - {fileID: 21300000, guid: 07ae61e1aad27f07a6533ed0af7e552c, type: 3}
+      - {fileID: 21300000, guid: 83a8a55176651a8166c07986210ee8cd, type: 3}
+      - {fileID: 21300000, guid: ec0dcba9b3afdec792eda5cdfacccc21, type: 3}
+      - {fileID: 21300000, guid: fb609bb545da71e8b8e06eb21874af03, type: 3}
+      fps: 12
+    mareado:
+      frames:
+      - {fileID: 21300000, guid: 175cc21144feb9679874024c87eb67af, type: 3}
+      - {fileID: 21300000, guid: 4126382e6d4c70fcb6a3cad227692394, type: 3}
+      - {fileID: 21300000, guid: ae07255e570b2a43395753f4b8ba3c49, type: 3}
+      - {fileID: 21300000, guid: a288b5a9e723cbe9a045d09432a974a6, type: 3}
+      - {fileID: 21300000, guid: 0912e6369986340cee43aa4fa72caa3b, type: 3}
+      - {fileID: 21300000, guid: 358ec1a9d435093c676c86d4f63906d5, type: 3}
+      - {fileID: 21300000, guid: cc2023dadce8de06a448339d35332b4e, type: 3}
+      - {fileID: 21300000, guid: 9d79f8fd8d2c0679f8c36a4b8b619687, type: 3}
+      fps: 8
+    despierta:
+      frames:
+      - {fileID: 21300000, guid: 8465b0a6452ea360fc3b4d8780c2a0df, type: 3}
+      - {fileID: 21300000, guid: 77d864c9e074a4d9633c69dc5088b15a, type: 3}
+      - {fileID: 21300000, guid: 063cb7d9ed537f9691a5efab7e655a7c, type: 3}
+      - {fileID: 21300000, guid: b349326e60bfe664578a052f0e5b4fa5, type: 3}
+      fps: 9
   spriteFacesRight: 1
   groundLayer:
     serializedVersion: 2
@@ -265,7 +299,8 @@ MonoBehaviour:
   patrolSpeed: 1
   chaseSpeed: 2.6
   patrullaDistancia: 3
-  projectilePrefab: {fileID: 8900100000000000101, guid: 2ec8f30ddb75586c4ffb11afb78cdfd6, type: 3}
+  projectilePrefab: {fileID: 217138276951267385, guid: 10523b0f11e362c4984e31b40823eb35, type: 3}
+  velocidadBala: 7
   bocaDelArma: {x: 0.5, y: 0.42}
   distanciaComoda: {x: 4.5, y: 6.5}
   attackSound: {fileID: 8300000, guid: b0f63e532fafbfe4189e4bdb2d037373, type: 3}

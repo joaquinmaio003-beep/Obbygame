@@ -7,6 +7,7 @@ using UnityEngine;
 /// Setup: SpriteRenderer con Draw Mode = Tiled y un Size ancho (para que se repita),
 /// Order in Layer negativo (detras de todo). Este script.
 /// </summary>
+[DefaultExecutionOrder(100)]   // despues de la camara: si no, el fondo va un cuadro atrasado y tiembla cuando se mueve rapido (el dash)
 [RequireComponent(typeof(SpriteRenderer))]
 public class ParallaxBackground : MonoBehaviour
 {
@@ -16,6 +17,9 @@ public class ParallaxBackground : MonoBehaviour
 
     [Tooltip("Segui a la camara en Y tambien (para niveles con mucha altura).")]
     public bool followY = false;
+
+    [Tooltip("Unidades por segundo que se corre sola (negativo = a la izquierda). Para los peces del fondo. 0 = quieta.")]
+    public float deriva = 0f;
 
     [Header("Viento")]
     [Tooltip("Con Wind en 0, las hojas y los arbustos del bosque se mecen solos con su viento de fabrica. Destildalo para dejar esta capa quieta.")]
@@ -130,6 +134,7 @@ public class ParallaxBackground : MonoBehaviour
     {
         if (cam == null) return;
 
+        startX += deriva * Time.deltaTime;
         float temp = cam.position.x * (1f - parallaxEffect); // cuanto "viajo" el fondo en el mundo
         float dist = cam.position.x * parallaxEffect;         // cuanto se mueve con la camara
 

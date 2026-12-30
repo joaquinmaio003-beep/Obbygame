@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -7,10 +8,12 @@ using UnityEngine.InputSystem;
 /// Sale para donde esta nadando (o para donde mira). Tira una sola y tarda en tener lista otra: en el lugar de las
 /// piedras del HUD se ve RED cuando esta lista, o los segundos que faltan.
 ///
+/// Al que esta en la red lo puede agarrar con la E y tirarlo contra otros (ver RedDePesca.Agarre.cs).
+///
 /// Va en el Player, solo en los niveles de agua. BajoElAgua se la da cuando Obby termina de desenredarse.
 /// </summary>
 [RequireComponent(typeof(PlayerController2D))]
-public class RedDePesca : MonoBehaviour
+public partial class RedDePesca : MonoBehaviour
 {
     [Header("Dibujos")]
     [Tooltip("Volando (abierta, mirando a la derecha).")]
@@ -33,6 +36,12 @@ public class RedDePesca : MonoBehaviour
     public AudioClip tirar;
     public AudioClip atrapa;
     public AudioClip seRompe;
+    [Tooltip("Al agarrar con la E al que esta en la red.")]
+    public AudioClip agarra;
+    [Tooltip("Al tirarlo.")]
+    public AudioClip lanza;
+    [Tooltip("Cuando el que tiro le pega a otro enemigo.")]
+    public AudioClip golpe;
 
     PlayerController2D controller;
     PlayerAnimator animator;
@@ -60,14 +69,23 @@ public class RedDePesca : MonoBehaviour
     {
         if (falta > 0f) falta -= Time.deltaTime;
         Mostrar();
+        if (AgarreUpdate()) return;   // tiene las manos ocupadas
         if (!LaTiene || falta > 0f || atacar == null || !atacar.WasPressedThisFrame()) return;
         if (!controller.enabled || controller.ControlBloqueado) return;   // muerto o en una cinematica
 
         falta = recarga;
         Vector2 hacia = controller.DireccionNado;
         hacia = hacia.sqrMagnitude > 0.05f ? hacia.normalized : new Vector2(controller.Facing, 0f);
-        RedVoladora.Tirar(this, (Vector2)transform.position + hacia * 0.5f, hacia, animator.Dibujo);
-        animator.PlayAttack();
+        animator.PlayTirarRed();
+        StartCoroutine(Soltar(hacia));
+    }
+
+    // toma envion y la suelta cuando estira el brazo
+    IEnumerator Soltar(Vector2 hacia)
+    {
+        yield return new WaitForSeconds(PlayerAnimator.DemoraRed);
+        if (!controller.enabled) { falta = 0f; yield break; }   // justo se murio: no la gasta
+        RedVoladora.Tirar(this, (Vector2)transform.position + hacia * 0.8f, hacia, animator.Dibujo);
         Sonidos.Play(tirar, "red_tira");
     }
 

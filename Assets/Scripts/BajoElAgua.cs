@@ -29,6 +29,8 @@ public class BajoElAgua : MonoBehaviour
         obby.Nadando = true;
         if (anim != null) anim.InWater = true;
         pesca = obby.GetComponent<RedDePesca>();
+        // nadar para abajo no es caerse: la camara no se aleja (con el dash se acercaba y alejaba todo el tiempo)
+        if (CameraFollow2D.Principal != null) CameraFollow2D.Principal.fallZoom = 1f;
     }
 
     IEnumerator Start()

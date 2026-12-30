@@ -145,6 +145,7 @@ public partial class CinematicaTren : MonoBehaviour
     {
         StopAllCoroutines();
         PrenderPiso();
+        PonerPlantas();
         rbObby.simulated = true;
         if (cam != null) cam.SoltarFoco();
         if (anim != null) anim.Giro = 0f;
@@ -386,6 +387,7 @@ public partial class CinematicaTren : MonoBehaviour
         int atras = piso.WorldToCell(new Vector3(b.center.x - lado * rompeAtras, b.min.y, 0f)).x;
         int borde = pies.x;
         while (piso.HasTile(new Vector3Int(borde + lado, pies.y, 0))) borde += lado;
+        var plantas = PlantasCerca(piso.GetCellCenterWorld(pies).y + piso.cellSize.y * 0.5f);
         for (int x = borde; (x - atras) * lado >= 0; x -= lado)
         {
             for (int k = 0; k < profundidad; k++)
@@ -395,6 +397,7 @@ public partial class CinematicaTren : MonoBehaviour
                 Vector2 c = piso.GetCellCenterWorld(celda);
                 Taladro.RomperArea(c - Vector2.one * 0.1f, c + Vector2.one * 0.1f);
             }
+            RomperPlantas(plantas, piso, pies.y);
             yield return null;
         }
     }

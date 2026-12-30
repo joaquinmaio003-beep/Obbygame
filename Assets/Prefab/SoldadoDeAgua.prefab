@@ -234,11 +234,45 @@ MonoBehaviour:
     - {fileID: 21300000, guid: b5db11e7901aa7f978dda546522a46ea, type: 3}
     fps: 10
   stun:
-    frames: []
+    frames:
+    - {fileID: 21300000, guid: fda9d7e37a0ab5be5ca4e22d6d24a862, type: 3}
+    - {fileID: 21300000, guid: a07477d9e575e1a8d1cfafcf130b07f0, type: 3}
+    - {fileID: 21300000, guid: 92d4c140669ffe5b9cfd4a76abea875a, type: 3}
+    - {fileID: 21300000, guid: f8082d5abba048cb7acb6ff069194136, type: 3}
+    - {fileID: 21300000, guid: 8e94751b46c1b4b947306fefe0c7d25b, type: 3}
+    - {fileID: 21300000, guid: 438409c159fbff6f0a6385faa6913428, type: 3}
+    - {fileID: 21300000, guid: 52ce4011094507da802c0fceda5bfe4a, type: 3}
+    - {fileID: 21300000, guid: 6cc82cda39bca073a2c5c6a0e2a70f2e, type: 3}
     fps: 8
   stunRecover:
     frames: []
     fps: 8
+  conPiedra:
+    golpe:
+      frames:
+      - {fileID: 21300000, guid: fd63df36bd446f528a42197036cb581c, type: 3}
+      - {fileID: 21300000, guid: 3d6d024e5eac6d44348b27291f49c6a4, type: 3}
+      - {fileID: 21300000, guid: f53922982d45c4438ecba361fde1e3e0, type: 3}
+      - {fileID: 21300000, guid: 8e7edccd21741700c0556aa4a699a43a, type: 3}
+      fps: 12
+    mareado:
+      frames:
+      - {fileID: 21300000, guid: fda9d7e37a0ab5be5ca4e22d6d24a862, type: 3}
+      - {fileID: 21300000, guid: a07477d9e575e1a8d1cfafcf130b07f0, type: 3}
+      - {fileID: 21300000, guid: 92d4c140669ffe5b9cfd4a76abea875a, type: 3}
+      - {fileID: 21300000, guid: f8082d5abba048cb7acb6ff069194136, type: 3}
+      - {fileID: 21300000, guid: 8e94751b46c1b4b947306fefe0c7d25b, type: 3}
+      - {fileID: 21300000, guid: 438409c159fbff6f0a6385faa6913428, type: 3}
+      - {fileID: 21300000, guid: 52ce4011094507da802c0fceda5bfe4a, type: 3}
+      - {fileID: 21300000, guid: 6cc82cda39bca073a2c5c6a0e2a70f2e, type: 3}
+      fps: 8
+    despierta:
+      frames:
+      - {fileID: 21300000, guid: bb1bcc8b36a092be6ae0c6da73a1a688, type: 3}
+      - {fileID: 21300000, guid: bbb2ba18abf308a603296500e66478f2, type: 3}
+      - {fileID: 21300000, guid: 278ce3b0d739ca323788c525bc3da580, type: 3}
+      - {fileID: 21300000, guid: 1e07958f6673b4a50669b6f763212c91, type: 3}
+      fps: 9
   spriteFacesRight: 1
   groundLayer:
     serializedVersion: 2

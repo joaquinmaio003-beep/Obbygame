@@ -124,7 +124,7 @@ public partial class PlayerAnimator : MonoBehaviour
     int proximaCopia;
     float timerEstela;
 
-    enum State { Idle, Walk, Air, WallSlide, Push, Attack, Death, Wave, Swim, Ship, Lift, Carry, CarryStill }
+    enum State { Idle, Walk, Air, WallSlide, Push, Attack, Death, Wave, Swim, Float, Ship, Lift, Carry, CarryStill, NetSwim, NetStill }
     State state = State.Idle;
     SpriteAnim current;
     int frame;
@@ -303,8 +303,7 @@ public partial class PlayerAnimator : MonoBehaviour
         // en el agua: nadar
         if (InWater)
         {
-            SwitchLoop(swim, State.Swim);
-            idleTimer = 0f;
+            AnimarNado();   // ver PlayerAnimator.Nado
             return;
         }
 

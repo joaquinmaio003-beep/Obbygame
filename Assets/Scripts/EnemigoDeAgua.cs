@@ -12,7 +12,7 @@ using UnityEngine;
 ///
 /// Uso: arrastra su prefab al nivel, a la altura que quieras. No atraviesa lo que este en la capa Grounded.
 /// </summary>
-public class EnemigoDeAgua : EnemigoBase
+public partial class EnemigoDeAgua : EnemigoBase
 {
     public enum Forma { Estocada, UnoDos, Disparo }
 
@@ -47,6 +47,8 @@ public class EnemigoDeAgua : EnemigoBase
 
     [Header("Solo el que dispara")]
     public GameObject projectilePrefab;
+    [Tooltip("Velocidad de la bala solo para este enemigo. 0 = la que trae la bala (la de los soldados).")]
+    public float velocidadBala = 0f;
     [Tooltip("De donde sale el tiro, desde el centro del dibujo (la X se da vuelta sola).")]
     public Vector2 bocaDelArma = new Vector2(0.5f, 0.4f);
     [Tooltip("Mas cerca que lo primero se aleja; mas lejos que lo segundo se acerca.")]
@@ -56,16 +58,13 @@ public class EnemigoDeAgua : EnemigoBase
     public AudioClip attackSound;
 
     const float TiempoBuscando = 3.5f;
-    const float GiroAturdido = 155f;   // aturdido queda panza arriba
+    const float GiroAturdido = 155f;   // aturdido queda panza arriba (el que no tiene dibujo de mareado)
 
     Vector2 vel;            // hacia donde viene nadando
     Vector2 empuje;         // atacando: lo mueve el golpe
     bool atacando, atento, volviendo;
     float cd, buscarHasta, giro;
     float fase;             // para que no suban y bajen todos juntos
-    RedCerrada red;         // != null: atrapado en la red de Obby
-    float redHasta;
-    AudioClip redSeRompe;
 
     protected override bool Atacando => atacando;
     protected override void CortarAtaque() { atacando = false; empuje = Vector2.zero; sr.color = colorBase; }
@@ -89,34 +88,8 @@ public class EnemigoDeAgua : EnemigoBase
     {
         if (hitFX != null) hitFX.Flash();
         Sonidos.PlayEn(stunSound, transform.position, Sonidos.EnPantalla);
-        Stun();
+        StunDeGolpe(fromPos);
     }
-
-    /// <summary>Lo encierra la red de Obby por unos segundos. Devuelve false si ya estaba en una (o muerto).</summary>
-    public bool Atrapar(RedDePesca arma)
-    {
-        if (muerto || red != null || !gameObject.activeInHierarchy) return false;
-        Stun(arma.segundosAtrapado);   // no se mueve ni ataca, y se hunde despacio
-        red = RedCerrada.Envolver(sr, col.bounds.center, arma.cerrada, Mathf.Clamp(sr.bounds.size.y * 1.08f, 1.5f, 3.2f), hitFX != null ? hitFX.NormalMaterial : null);
-        redHasta = Time.time + arma.segundosAtrapado;
-        redSeRompe = arma.seRompe;
-        Sonidos.PlayEn(arma.atrapa, "red_atrapa", transform.position, Sonidos.EnPantalla);
-        return true;
-    }
-
-    // Forcejea cada vez mas fuerte hasta que la rompe. Un ratito despues ya puede pegar de nuevo.
-    void EnLaRed()
-    {
-        if (red == null) return;
-        red.Forcejeo = Mathf.Clamp01(1f - (redHasta - Time.time) / 2f);
-        if (isStunned) return;
-        red.Romper(redSeRompe);
-        red = null;
-        cd = Mathf.Max(cd, 0.6f);
-    }
-
-    void SacarRed() { if (red != null) red.Quitar(); red = null; }
-    protected override void AlMorir() { SacarRed(); }
 
     void Update()
     {
@@ -138,7 +111,7 @@ public class EnemigoDeAgua : EnemigoBase
         if (atento && !atacando && cd <= 0f && ATiro()) StartCoroutine(AtaqueRoutine());
         if (atacando) return;   // el ataque maneja sus cuadros
 
-        Anim quiere = !libre ? idle
+        Anim quiere = !libre ? (isStunned && Tiene(AnimStun) ? AnimStun : idle)
                     : atento ? (vel.sqrMagnitude > 0.35f ? walk : idle)
                     : Time.time < buscarHasta ? busca
                     : vel.sqrMagnitude < 0.05f ? AnimQuieto
@@ -147,11 +120,18 @@ public class EnemigoDeAgua : EnemigoBase
         Advance();
     }
 
-    // Aturdido se da vuelta despacio y queda panza arriba, meciendose; al volver se endereza.
+    // Aturdido se mece (si no tiene dibujo de mareado, queda panza arriba); al volver se endereza.
     void Girar()
     {
+        if (tirado)   // dando vueltas por el agua
+        {
+            giro += 520f * Time.deltaTime;
+            transform.rotation = Quaternion.Euler(0f, 0f, giro * sentido);
+            return;
+        }
         float quiere = red != null ? Mathf.Sin(Time.time * 22f) * 9f * red.Forcejeo   // en la red queda derecho y se sacude
-                     : isStunned ? GiroAturdido + Mathf.Sin(Time.time * 3f) * 8f : 0f;
+                     : isStunned ? (Tiene(AnimStun) ? Mathf.Sin(Time.time * 2.2f) * 5f   // mareado: se mece
+                                             : GiroAturdido + Mathf.Sin(Time.time * 3f) * 8f) : 0f;
         if (Mathf.Approximately(giro, quiere)) return;
         giro = Mathf.Lerp(giro, quiere, 1f - Mathf.Exp(-(isStunned ? 5f : 12f) * Time.deltaTime));
         if (quiere == 0f && Mathf.Abs(giro) < 0.5f) giro = 0f;
@@ -161,6 +141,7 @@ public class EnemigoDeAgua : EnemigoBase
     void FixedUpdate()
     {
         if (muerto) return;
+        if (LlevadoOTirado()) return;   // lo tiene Obby, o va por el agua
         if (Dormido()) { rb.linearVelocity = Vector2.zero; return; }
         if (giroCd > 0f) giroCd -= Time.fixedDeltaTime;
         if (flipCd > 0f) flipCd -= Time.fixedDeltaTime;
@@ -310,6 +291,7 @@ public class EnemigoDeAgua : EnemigoBase
         var go = Instantiate(projectilePrefab, boca, Quaternion.identity);
         var bala = go.GetComponent<EnemyProjectile>();
         if (bala == null) return;
+        if (velocidadBala > 0f) bala.speed = velocidadBala;   // solo esta bala: la de los soldados no cambia
         // para el lado que mira aunque Obby se le haya pasado para atras mientras apuntaba
         Vector2 a = player != null ? (Vector2)(player.position - boca) : new Vector2(dir, 0f);
         a.x = Mathf.Max(a.x * dir, 1f) * dir;

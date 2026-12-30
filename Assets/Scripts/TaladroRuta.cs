@@ -28,10 +28,10 @@ using UnityEngine;
 public partial class TaladroRuta : MonoBehaviour
 {
     [Header("Cuadros")]
-    [Tooltip("Andando: las ruedas y el taladro girando (taladro_horizontal_00, 02, 03, 04).")]
+    [Tooltip("Andando: las ruedas y el taladro girando (taladro_horizontal_anda_00 a 23).")]
     public Sprite[] cuadros;
     public float fps = 10f;
-    [Tooltip("Quieto: sube y baja (taladro_horizontal_00 y 01).")]
+    [Tooltip("Quieto: sube y baja (taladro_horizontal_quieto_00 a 11).")]
     public Sprite[] quieto;
     public float fpsQuieto = 4f;
     float animQuieto;

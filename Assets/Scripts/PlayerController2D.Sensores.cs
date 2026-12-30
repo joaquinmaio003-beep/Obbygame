@@ -121,9 +121,10 @@ public partial class PlayerController2D
     // Da vuelta el sprite hacia 'dir' (1 der, -1 izq).
     void SetFacing(int dir)
     {
-        if (dir == 0 || dir == facing) return;
-        facing = dir;
+        if (dir == 0) return;
         Vector3 s = transform.localScale;
+        if (dir == facing && s.x * dir > 0f) return;   // ya mira para ese lado (el y el dibujo)
+        facing = dir;
         s.x = Mathf.Abs(s.x) * facing;
         transform.localScale = s;
     }
