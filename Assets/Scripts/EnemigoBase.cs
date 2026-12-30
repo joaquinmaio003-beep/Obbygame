@@ -134,7 +134,7 @@ public abstract partial class EnemigoBase : MonoBehaviour, IStunnable
         colliders = GetComponentsInChildren<Collider2D>(true);
         foreach (var c in colliders) c.isTrigger = true;   // trigger (incluye hijos): no empuja nada (ej: cajas)
 
-        var p = FindFirstObjectByType<PlayerController2D>();
+        var p = PlayerController2D.Actual;
         if (p != null) { player = p.transform; playerHealth = p.GetComponent<PlayerRespawn>(); }
 
         if (alertIcon != null) alertIcon.SetActive(false);

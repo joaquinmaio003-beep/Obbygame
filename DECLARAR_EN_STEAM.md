@@ -40,7 +40,7 @@ En ingles:
   - Soldado: recarga, busca, lustra
   - Caballero: miedo, descansa, escudo
   - LEBOSS: jefe_camina, jefe_espada, jefe_puno, jefe_levanta, jefe_tira, jefe_agacha, jefe_salta, jefe_aterriza, jefe_secansa y jefe_cansado (armadas con las piezas de los dibujos del autor)
-  - Soldado de la baliza (final del nivel 4, y el tren: 8 y 9): todas sus poses, diseno y dibujo hechos con IA a partir de la raza de los soldados del autor
+  - Soldado de la baliza (comienzo del nivel 1, final del nivel 4, y el tren: 8 y 9): todas sus poses, diseno y dibujo hechos con IA a partir de la raza de los soldados del autor
   - Navecita del techo del tren, steampunk (`Assets/Art/Enemy/Nave`): el soldado, las torretas, el fogonazo y el fuego, armados a partir de la navecita y los soldados del autor (navecita_00, enemy_shoot_00 y warrior_idle_00)
   - Entradas al techo del tren (armadas con las piezas de los dibujos del autor): caballero_trepa, caballero_agacha, caballero_cae, caballero_aterriza, soldado_agacha, soldado_cae, soldado_aterriza
   - Aturdidos por la piedrita y por la valija (armados con las piezas de los dibujos del autor; las estrellitas de la valija son las suyas): piedrazo, mareado y despierta (caballero_, soldado_, minero_ y minero_tnt_); valijazo, tirado y sesienta (caballero_ y soldado_)
@@ -52,6 +52,8 @@ En ingles:
   - Obby empujando la roca (obby_empuja_00 a 07), armado con las piezas de obby_push_00 del autor
 - [ ] **Obby enredado en la red** (`Assets/Resources/Dibujos`): obby_enredado y obby_se_suelta, armadas con las piezas del dibujo del autor (idle_00)
 - [ ] **Obby nadando** (`Assets/Resources/Dibujos`): obby_nada, obby_flota, obby_tira_red, obby_lleva_red, obby_sostiene_red, obby_lanza_red y obby_en_algas, armadas con las piezas del dibujo del autor (swim_01) y su red
+- [ ] **Obby en paracaidas** (`Assets/Art/Player`): obby_paracaidas, armada con las piezas del dibujo del autor (fall_00). El paracaidas (paracaidas y paracaidas_cae): diseno y dibujo hechos con IA
+- [ ] **Fuego de la nave estrellada, nivel 1** (`Assets/Art/FX`): fuego_00 a 07 hechos con IA. El humo usa la nubecita del autor (dustpuff) pintada de gris
 - [ ] **Olas del agua** (`Assets/Art/Agua`): agua_ola_00 a 07, rehechas a partir del agua del autor (agua_0). Se usan en los niveles 2 y 9
 - [ ] **Fondo de corales del nivel 10** (`Assets/Art/Agua/FondoCorales`): los cuatro corales, las columnas y los moais son dibujo del autor; el armado, el movimiento, el agua y los rayos se hicieron con IA
 - [ ] **Algas que cierran el paso** (`Assets/Art/Agua/Algas`): el dibujo es del autor; se animo con IA (se mece)

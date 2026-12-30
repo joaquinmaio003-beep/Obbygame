@@ -60,7 +60,7 @@ public class SorpresasDelTren : MonoBehaviour
 
     void Start()
     {
-        obby = FindFirstObjectByType<PlayerController2D>();
+        obby = PlayerController2D.Actual;
         if (obby == null || vagones == null || vagones.Length == 0) { enabled = false; return; }
         vidas = obby.GetComponent<PlayerRespawn>();
         cuerpo = obby.GetComponent<Collider2D>();
@@ -165,7 +165,7 @@ public class SorpresasDelTren : MonoBehaviour
         farol.intensity = intensidadFarol * k * (0.9f + 0.1f * Mathf.PerlinNoise(Time.time * 5f, 0f));
         ventanas.color = new Color(0f, 0f, 0f, k);
         ventanas.enabled = true;
-        var cam = Camera.main;
+        var cam = Pantalla.Camara;
         if (cam == null) return;
         ventanas.transform.position = new Vector3(cam.transform.position.x, vagones[0].bounds.center.y, 0f);
         ventanas.transform.localScale = new Vector3(cam.orthographicSize * cam.aspect * 2f + 4f, vagones[0].bounds.size.y, 1f);

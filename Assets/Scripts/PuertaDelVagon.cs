@@ -55,7 +55,7 @@ public class PuertaDelVagon : MonoBehaviour
     void Start()
     {
         sr = GetComponent<SpriteRenderer>();
-        obby = FindFirstObjectByType<PlayerController2D>();
+        obby = PlayerController2D.Actual;
         if (obby != null)
         {
             manos = obby.GetComponent<RockThrower>();

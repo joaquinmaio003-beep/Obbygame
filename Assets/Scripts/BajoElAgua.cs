@@ -22,7 +22,7 @@ public class BajoElAgua : MonoBehaviour
 
     void Awake()
     {
-        obby = FindFirstObjectByType<PlayerController2D>();
+        obby = PlayerController2D.Actual;
         if (obby == null) { enabled = false; return; }
         anim = obby.GetComponent<PlayerAnimator>();
         vidas = obby.GetComponent<PlayerRespawn>();

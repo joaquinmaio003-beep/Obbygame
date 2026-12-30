@@ -231,7 +231,7 @@ public class Dinamita : MonoBehaviour
         PolvoDelTecho.Sacudir(centro, 2.5f, 6, rb);   // se sacude la cueva: cae polvo del techo
 
         // el que esta cerca pierde una vida (se mide hasta el borde del cuerpo de Obby)
-        var obby = FindFirstObjectByType<PlayerRespawn>();
+        var obby = PlayerRespawn.Actual;
         if (obby != null)
         {
             var cuerpo = obby.GetComponent<Collider2D>();

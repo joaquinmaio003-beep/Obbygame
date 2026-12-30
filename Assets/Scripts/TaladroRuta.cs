@@ -168,8 +168,8 @@ public partial class TaladroRuta : MonoBehaviour
 
     void Start()
     {
-        obby = FindFirstObjectByType<PlayerRespawn>();
-        obbyPc = FindFirstObjectByType<PlayerController2D>();
+        obby = PlayerRespawn.Actual;
+        obbyPc = PlayerController2D.Actual;
         if (alinearAlPiso) ApoyarEnElPiso();   // en Start: los colliders del nivel ya estan todos
         ArmarActivacion();
         if (obbyPc != null) alturaInicial = obbyPc.transform.position.y;

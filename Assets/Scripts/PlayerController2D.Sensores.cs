@@ -4,6 +4,18 @@ using UnityEngine.InputSystem;
 // Parte de PlayerController2D: piso, pendientes, paredes, cajas, sonido de salto y dash. Las variables y el Update estan en PlayerController2D.cs
 public partial class PlayerController2D
 {
+    static PlayerController2D s_actual;
+    /// <summary>El Obby del nivel. Se busca una sola vez y queda guardado: lo usan los enemigos, los pinchos, las rocas...
+    /// (antes cada uno lo buscaba en toda la escena al cargar el nivel).</summary>
+    public static PlayerController2D Actual
+    {
+        get
+        {
+            if (s_actual == null) s_actual = FindFirstObjectByType<PlayerController2D>();
+            return s_actual;
+        }
+    }
+
     // El piso de abajo esta inclinado (no plano, pero tampoco una pared).
     bool EnPendiente()
     {

@@ -260,7 +260,7 @@ public partial class JefeCaballero : MonoBehaviour, IStunnable
 
     void Start()
     {
-        obby = FindFirstObjectByType<PlayerController2D>();
+        obby = PlayerController2D.Actual;
         if (obby != null)
         {
             player = obby.transform;

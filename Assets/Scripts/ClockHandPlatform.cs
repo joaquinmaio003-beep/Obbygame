@@ -55,7 +55,7 @@ public class ClockHandPlatform : MonoBehaviour
     // Obby se busca de entrada: hace falta saber que venia haciendo ANTES de tocarla
     void Start()
     {
-        obby = FindFirstObjectByType<PlayerController2D>();
+        obby = PlayerController2D.Actual;
         if (obby != null) playerRb = obby.GetComponent<Rigidbody2D>();
     }
 

@@ -58,7 +58,7 @@ public class Algas : MonoBehaviour
         for (int i = 0; i < dibujos.Length; i++) lugares[i] = dibujos[i].transform.localPosition;
         todas.Add(this);
 
-        obby = FindFirstObjectByType<PlayerController2D>();
+        obby = PlayerController2D.Actual;
         if (obby == null) return;
         anim = obby.GetComponent<PlayerAnimator>();
         vidas = obby.GetComponent<PlayerRespawn>();

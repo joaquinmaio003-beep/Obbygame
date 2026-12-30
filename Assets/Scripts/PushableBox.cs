@@ -163,7 +163,7 @@ public partial class PushableBox : MonoBehaviour
         {
             if (Time.time < s_proximaBusqueda) return false;
             s_proximaBusqueda = Time.time + 1f;
-            var p = FindFirstObjectByType<PlayerController2D>();
+            var p = PlayerController2D.Actual;
             if (p == null) return false;
             s_obby = p.transform;
         }

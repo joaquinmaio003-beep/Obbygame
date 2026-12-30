@@ -27,7 +27,7 @@ public class LlegaCaminando : MonoBehaviour
     IEnumerator Start()
     {
         if (intensidad > 0f) Luces.Punto(transform, transform.position, colorLuz, intensidad, radio, "Luz de afuera");
-        obby = FindFirstObjectByType<PlayerController2D>();
+        obby = PlayerController2D.Actual;
         if (obby == null) yield break;
         var vidas = obby.GetComponent<PlayerRespawn>();
         var camara = CameraFollow2D.Principal;

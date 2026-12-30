@@ -88,7 +88,7 @@ public partial class CinematicaTren : MonoBehaviour
 
     void Start()
     {
-        obby = FindFirstObjectByType<PlayerController2D>();
+        obby = PlayerController2D.Actual;
         if (obby == null || dondeSePara == null)
         {
             Debug.LogWarning("CinematicaTren: falta Obby o el punto 'Donde se para'.", this);

@@ -131,6 +131,18 @@ public class ActorSoldado : MonoBehaviour
         yield return UnaVez(agarra, 0, agarra.Length, cuadrosPorSegundo);
     }
 
+    /// <summary>La toco: la baliza parada se bambolea un poquito.</summary>
+    public void BambolearBaliza() { StartCoroutine(Bambolear()); }
+
+    IEnumerator Bambolear()
+    {
+        for (int i = 1; parada != null && i <= baliza.Length; i++)
+        {
+            parada.sprite = baliza[i % baliza.Length];   // termina derecha
+            yield return new WaitForSeconds(0.08f);
+        }
+    }
+
     // ---- moverse ----
 
     /// <summary>Corre con la baliza en la cabeza hasta esa X, siguiendo el piso. soloBaja: no se sube a lo que haya mas alto
@@ -205,11 +217,12 @@ public class ActorSoldado : MonoBehaviour
     /// <summary>Se queda agachado, temblando.</summary>
     public void Agacharse() { Repetir(agachado, 9f); }
 
-    GameObject Signo()
+    /// <summary>El "!" arriba de la cabeza. masArriba: para que no lo tape la baliza.</summary>
+    public GameObject Signo(float masArriba = 0f)
     {
         if (alerta == null) return null;
         var go = new GameObject("Alerta");
-        go.transform.position = transform.position + Vector3.up * (0.7f * transform.localScale.y);
+        go.transform.position = transform.position + Vector3.up * (0.7f * transform.localScale.y + masArriba);
         var r = go.AddComponent<SpriteRenderer>();
         r.sprite = alerta;
         r.sharedMaterial = dibujo.sharedMaterial;

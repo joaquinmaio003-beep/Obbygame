@@ -63,6 +63,12 @@ public class PlayerRespawn : MonoBehaviour
 
     public int Lives => lives;
 
+    /// <summary>Las vidas del Obby del nivel (null si no hay).</summary>
+    public static PlayerRespawn Actual
+    {
+        get { var obby = PlayerController2D.Actual; return obby != null ? obby.GetComponent<PlayerRespawn>() : null; }
+    }
+
     static bool s_reinicio;
     /// <summary>El nivel se cargo de nuevo porque Obby perdio todas las vidas (no porque llego del anterior).</summary>
     public bool VieneDeMorir { get; private set; }

@@ -74,7 +74,7 @@ public class FallingSpike : MonoBehaviour
         startLayer = gameObject.layer;
         todos.Add(this);
 
-        var p = FindFirstObjectByType<PlayerController2D>();
+        var p = PlayerController2D.Actual;
         if (p != null) player = p.transform;
     }
 

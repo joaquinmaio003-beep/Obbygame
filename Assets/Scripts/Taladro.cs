@@ -182,7 +182,7 @@ public partial class Taladro : MonoBehaviour
 
     void Start()
     {
-        obby = FindFirstObjectByType<PlayerRespawn>();
+        obby = PlayerRespawn.Actual;
         // de que lado del punto de activacion arranca Obby: se activa cuando lo cruza
         if (activarEn != null && obby != null)
             ladoInicial = obby.transform.position.x < activarEn.position.x ? -1 : 1;

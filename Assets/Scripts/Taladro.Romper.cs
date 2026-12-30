@@ -70,7 +70,7 @@ public partial class Taladro
     // Ese punto esta dentro de lo que muestra la camara (con un poquito de margen)?
     internal static bool EnPantalla(Vector2 punto)
     {
-        var c = Camera.main;
+        var c = Pantalla.Camara;
         if (c == null) return false;
         Vector3 v = c.WorldToViewportPoint(punto);
         return v.z > 0f && v.x > -0.1f && v.x < 1.1f && v.y > -0.1f && v.y < 1.1f;

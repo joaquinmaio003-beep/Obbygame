@@ -22,7 +22,7 @@ public class SubidaAlTecho : MonoBehaviour
 
     IEnumerator Start()
     {
-        obby = FindFirstObjectByType<PlayerController2D>();
+        obby = PlayerController2D.Actual;
         if (obby == null || balcon == null || techo == null || pelea == null)
         {
             Debug.LogWarning("SubidaAlTecho: falta Obby o alguno de los puntos.", this);
