@@ -51,12 +51,19 @@ En ingles:
   - Roca grande rodando (roca_rueda_00 a 23): es la roca_movida 1 del autor girada cuadro por cuadro, con la luz retocada
   - Obby empujando la roca (obby_empuja_00 a 07), armado con las piezas de obby_push_00 del autor
 - [ ] **Obby enredado en la red** (`Assets/Resources/Dibujos`): obby_enredado y obby_se_suelta, armadas con las piezas del dibujo del autor (idle_00)
-- [ ] **Obby nadando** (`Assets/Resources/Dibujos`): obby_nada, obby_flota, obby_tira_red, obby_lleva_red, obby_sostiene_red, obby_lanza_red y obby_en_algas, armadas con las piezas del dibujo del autor (swim_01) y su red
+- [ ] **Obby nadando** (`Assets/Resources/Dibujos`): obby_nada, obby_flota, obby_tira_red, obby_lleva_red, obby_sostiene_red, obby_lanza_red, armadas con las piezas del dibujo del autor (swim_01) y su red
 - [ ] **Obby en paracaidas** (`Assets/Art/Player`): obby_paracaidas, armada con las piezas del dibujo del autor (fall_00). El paracaidas (paracaidas y paracaidas_cae): diseno y dibujo hechos con IA
 - [ ] **Fuego de la nave estrellada, nivel 1** (`Assets/Art/FX`): fuego_00 a 07 hechos con IA. El humo usa la nubecita del autor (dustpuff) pintada de gris
 - [ ] **Olas del agua** (`Assets/Art/Agua`): agua_ola_00 a 07, rehechas a partir del agua del autor (agua_0). Se usan en los niveles 2 y 9
 - [ ] **Fondo de corales del nivel 10** (`Assets/Art/Agua/FondoCorales`): los cuatro corales, las columnas y los moais son dibujo del autor; el armado, el movimiento, el agua y los rayos se hicieron con IA
-- [ ] **Algas que cierran el paso** (`Assets/Art/Agua/Algas`): el dibujo es del autor; se animo con IA (se mece)
+- [ ] **Algas que cierran el paso** (`Assets/Art/Agua/Algas`): el dibujo es del autor; se animo con IA (se mece). Hechos con IA: Obby enganchado de frente (`Resources/Dibujos/obby_en_algas`, 24 cuadros) y las ramitas que lo enganchan (`algas_agarran`, 24)
+- [ ] **Muertes de Obby** (`Resources/Dibujos/muerte_*`: sierra, chato, globo, pincho, dinamita, taladro, cartel y algas): hechas con IA a partir del dibujo del autor. Los sonidos `globo_pop`, `roca_arrastra_agua` y `roca_golpe_agua` tambien
+- [ ] **Obby empujando abajo del agua** (`Resources/Dibujos/obby_empuja_agua`, 8 cuadros): hecho con IA. El moai es dibujo del autor
+- [ ] **Dash de Obby** (`Resources/Dibujos/obby_dash` y `obby_dash_agua`, 16 cuadros): hecho con IA con las piezas del dibujo del autor
+- [ ] **Rocas que se hunden** (`Art/Agua/Rocas`: las rocas del autor repintadas con IA), Obby abajo de la roca (`obby_bajo_roca`, 10 cuadros) y los tres enemigos del agua llevados (`*_llevado`, 24 cuadros): hechos con IA a partir de los dibujos del autor
+- [ ] **Peces de colores** (`pez_rojo/verde/azul` y `pececito_rojo/verde/azul`, 48 cuadros): los peces del autor, repintados con IA
+- [ ] **Tiburoncito del fondo** (`tiburoncito_nada` y `tiburoncito_muerde`, 18 cuadros): el pez naranja del autor, convertido en tiburon con IA
+- [ ] **Golpes de LEBOSS en rojo** (`jefe_molinete`, `jefe_clavada`, `jefe_tajo`, `jefe_lanza`, `jefe_vuela` y `jefe_onda`, 44 cuadros): hechos con IA con las piezas de los dibujos del autor
 - [ ] **Enemigos del agua aturdidos** (`Assets/Art/Enemy/Agua`): los cuadros golpe, mareado y despierta del soldado y los dos camarones, hechos con IA a partir de los dibujos del autor
 - [ ] **Cangrejo y peces del fondo** (`Assets/Art/Agua/Cangrejo` y `Assets/Art/Agua/Peces`): los dibujos son del autor (cangrejo, pez, pececito y pezgrande); las animaciones se hicieron con IA a partir de sus piezas
 - [ ] **Corales animados** (`Assets/Art/Agua/Corales`): los dibujos son del autor (coral_rojo, coral_verde, coral_abanico, coral_tubos); el movimiento y las burbujitas se hicieron con IA

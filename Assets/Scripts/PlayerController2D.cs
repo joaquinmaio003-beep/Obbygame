@@ -148,7 +148,17 @@ public partial class PlayerController2D : MonoBehaviour
     public void BloquearControl(object quien, bool bloquear)
     {
         if (bloquear) bloqueos.Add(quien); else bloqueos.Remove(quien);
+        Cinematica = null;
+        foreach (var b in bloqueos) if (EsCinematica(b)) Cinematica = b.GetType().Name;
     }
+
+    /// <summary>Lo frena una cinematica (no unas algas, una roca o la meta): mientras dura, la musica se calla.</summary>
+    public bool EnCinematica => Cinematica != null;
+    /// <summary>Cual es (el nombre de su script), o null.</summary>
+    public string Cinematica { get; private set; }
+    static bool EsCinematica(object quien) =>
+        quien is LlegaEnParacaidas || quien is Emboscada || (quien is PersecucionSierra p && !p.Atrapando) || quien is JefeCaballero ||
+        quien is CinematicaTren || quien is CinematicaFinalTren || quien is SubidaAlTecho || quien is BajoElAgua;
 
     /// <summary>
     /// SALTO DE SUSTO: un saltito bajo en el lugar (aparece la sierra, arranca la emboscada).

@@ -332,7 +332,7 @@ public partial class Taladro : MonoBehaviour
             if (!obbyGolpeado)
             {
                 var resp = c.GetComponentInParent<PlayerRespawn>();
-                if (resp != null) { resp.Hurt(centro); obbyGolpeado = true; continue; }
+                if (resp != null) { resp.Hurt(centro, Muerte.Taladro); obbyGolpeado = true; continue; }
             }
             var enemigo = c.GetComponentInParent<IStunnable>();
             if (enemigo != null) enemigo.Defeat();

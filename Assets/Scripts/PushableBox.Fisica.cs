@@ -19,7 +19,7 @@ public partial class PushableBox
         // venia cayendo y toco el piso: golpe seco (solo se escucha cerca de la camara)
         if (enElPiso && !estabaEnElPiso && velPrevia.y < -4f)
         {
-            Sonidos.PlayEn(impactSound, "roca_golpe", rb.position);
+            Sonidos.PlayEn(impactSound, DeFabrica("roca_golpe"), rb.position);
             GolpeContraElPiso(-velPrevia.y);   // PushableBox.Dibujo.cs
         }
 
@@ -82,7 +82,7 @@ public partial class PushableBox
             if (Time.time >= proximoRaspe && Mathf.Abs(velPrevia.x) > 0.5f)
             {
                 proximoRaspe = Time.time + 0.34f;
-                Sonidos.PlayEn(pushSound, "roca_arrastra", rb.position);
+                Sonidos.PlayEn(pushSound, DeFabrica("roca_arrastra"), rb.position);
             }
         }
     }

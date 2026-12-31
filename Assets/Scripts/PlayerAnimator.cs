@@ -124,7 +124,7 @@ public partial class PlayerAnimator : MonoBehaviour
     int proximaCopia;
     float timerEstela;
 
-    enum State { Idle, Walk, Air, WallSlide, Push, Attack, Death, Wave, Swim, Float, Ship, Lift, Carry, CarryStill, NetSwim, NetStill }
+    enum State { Idle, Walk, Air, WallSlide, Push, Attack, Death, Wave, Swim, Float, Ship, Lift, Carry, CarryStill, NetSwim, NetStill, Dash }
     State state = State.Idle;
     SpriteAnim current;
     int frame;
@@ -181,6 +181,7 @@ public partial class PlayerAnimator : MonoBehaviour
     {
         ActualizarEstiramiento();
         ActualizarEstela();
+        ActualizarDash();   // ver PlayerAnimator.Dash
         ActualizarLinterna();
 
         // muerto: reproduce la muerte una vez y se queda CONGELADO en el ultimo frame
@@ -214,21 +215,25 @@ public partial class PlayerAnimator : MonoBehaviour
         Advance();
     }
 
+    float bajaMuerto;
+
     // reproduce la muerte una vez y se queda en el ultimo frame (no vuelve a idle)
     void HoldDeath()
     {
-        if (death == null || death.frames == null || death.frames.Length == 0) return;
-        int last = death.frames.Length - 1;
-        if (frame >= last) { sr.sprite = death.frames[last]; return; } // congelado
-
+        SpriteAnim muerte = current;   // la explosion, o la que corresponda a lo que lo mato
+        if (muerte == null || muerte.frames == null || muerte.frames.Length == 0) return;
+        int last = muerte.frames.Length - 1;
         frameTimer += Time.deltaTime;
-        float step = 1f / Mathf.Max(1f, death.fps);
-        while (frameTimer >= step && frame < last)
+        while (frame < last)
         {
+            float step = muerte.tiempos != null ? muerte.tiempos[frame] : 1f / Mathf.Max(1f, muerte.fps);
+            if (frameTimer < step) break;
             frameTimer -= step;
             frame++;
         }
-        sr.sprite = death.frames[frame];
+        sr.sprite = muerte.frames[frame];   // en el ultimo queda congelado
+        // en la explosion los pies estan un pixel mas arriba que parado, y la ceniza cuatro: que no quede flotando
+        bajaMuerto = muerte != death ? 0f : frame == last ? 0.125f : 0.031f;
     }
 
     // true si el jugador hizo algo que debe cortar el saludo
@@ -300,6 +305,9 @@ public partial class PlayerAnimator : MonoBehaviour
             return;
         }
 
+        // el dash y su frenada, con su propio dibujo (en tierra y en el agua)
+        if (AnimarDash()) return;
+
         // en el agua: nadar
         if (InWater)
         {
@@ -307,7 +315,7 @@ public partial class PlayerAnimator : MonoBehaviour
             return;
         }
 
-        // dasheando: siempre la animacion de caminar/correr para adelante (aunque este en el aire)
+        // dasheando sin ese dibujo: la animacion de correr para adelante (aunque este en el aire)
         if (player.IsDashing)
         {
             SwitchLoop(walk, State.Walk);
@@ -444,9 +452,20 @@ public partial class PlayerAnimator : MonoBehaviour
         Play(death, State.Death, false);
     }
 
+    /// <summary>Muere con otra animacion ('tiempos' = segundos de cada cuadro). Ver MuertesDeObby.</summary>
+    public void PlayDeath(Sprite[] cuadros, float[] tiempos)
+    {
+        PlayDeath();
+        Play(new SpriteAnim { frames = cuadros, tiempos = tiempos }, State.Death, false);
+        SetVisible(true);
+    }
+
     /// <summary>Vuelve a la vida (lo llama el respawn).</summary>
     public void Revive()
     {
+        SetVisible(true);
+        Giro = 0f;
+        if (TryGetComponent(out SpriteRenderer original) && original != sr) sr.sortingOrder = original.sortingOrder;
         isDead = false;
         isWaving = false;
         oneShotPlaying = false;

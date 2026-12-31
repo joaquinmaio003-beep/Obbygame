@@ -124,6 +124,18 @@ public abstract partial class EnemigoBase
         return hit.collider != null; // no hay piso dentro del alcance -> precipicio -> girar
     }
 
+    // Patrulla: si adelante hay pared, precipicio o escalon alto, frena y se da vuelta (pero SI baja colinas).
+    protected void Patrullar(float velocidad, float esperaAlGirar)
+    {
+        if (flipCd > 0f) flipCd -= Time.fixedDeltaTime;
+        if (!CanAdvance())
+        {
+            rb.linearVelocity = Vector2.zero;   // no avanza hacia el borde o la pared
+            if (flipCd <= 0f) { Flip(); flipCd = esperaAlGirar; }
+        }
+        else rb.linearVelocity = new Vector2(dir * velocidad, 0f);
+    }
+
     // Apoyarse en el piso o CAERSE con gravedad (ej: la roca lo empujo fuera de un borde).
     // Antes no tenia caida: sin piso quedaba flotando en el aire y dandose vuelta.
     protected virtual void SnapToGround()

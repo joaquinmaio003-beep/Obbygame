@@ -236,7 +236,7 @@ public class Dinamita : MonoBehaviour
         {
             var cuerpo = obby.GetComponent<Collider2D>();
             Vector2 cerca = cuerpo != null ? cuerpo.ClosestPoint(centro) : (Vector2)obby.transform.position;
-            if ((cerca - centro).sqrMagnitude <= radio * radio) obby.Hurt(centro);
+            if ((cerca - centro).sqrMagnitude <= radio * radio) obby.Hurt(centro, Muerte.Dinamita);
         }
 
         // fogonazo: la luz se prende fuerte y se va apagando con la explosion

@@ -15,12 +15,13 @@ public partial class JefeCaballero
         {
             yield return CinematicaSalteable();
             despierto = true;
+            if (bossMusic != null) AudioManager.Instance.PlayMusic(bossMusic, bossMusicVolume, default, 1.5f);   // sin parar mientras dura la pelea
             if (showHealthBar && barra == null) barra = BarraJefe.Crear(bossName, uiFont, Mathf.Max(1, lives));
         }
 
         while (!muerto)
         {
-            int ataques = Mathf.Max(2, attacksBeforeTired + Random.Range(-1, 2));
+            int ataques = TieneRojo ? Mathf.Max(1, redAttacks) : Mathf.Max(2, attacksBeforeTired + Random.Range(-1, 2));
             for (int i = 0; i < ataques && !muerto; i++)
             {
                 yield return EsperarApoyado();
@@ -31,13 +32,14 @@ public partial class JefeCaballero
                 float cerca = col.bounds.extents.x + punchRange;
                 float r = Random.value;
                 bool lejos = dx > cerca + 4f;   // lejos: ahi si se larga con el dash
-                if (aMiAltura && dx <= cerca) yield return GolpeDeCerca();
+                if (TieneRojo) yield return AtaqueRojo();   // ultima vida: otros golpes
+                else if (aMiAltura && dx <= cerca) yield return GolpeDeCerca();
                 else if (aMiAltura && lejos && r < 0.7f) yield return UltimaVida ? DashIdaYVuelta() : EspadazoDash();
                 else if (dx > cerca + 1f && dx <= stompDistance && r < 0.5f) yield return UltimaVida ? PisotonYRoca() : Pisoton();
                 else yield return Seguir(2.2f);   // va hasta vos y te pega (camina un rato corto y vuelve a elegir)
 
                 Poner(idle, true);
-                yield return new WaitForSeconds(restTime / Furia);
+                yield return new WaitForSeconds(restTime / Furia / Apuro);
             }
             // antes de cansarse tira sus rocas: una queda clavada para que Obby la saque y se la tire
             if (!muerto) yield return LluviaDeRocas();
@@ -73,7 +75,7 @@ public partial class JefeCaballero
             if (dy > 1.3f && obbyQuieto && Mathf.Abs(dx) < 12f) { yield return SaltarHacia(ObbyPiesPunto()); yield break; }
             if (Mathf.Abs(dx) <= (col.bounds.extents.x + punchRange) * 0.9f && Mathf.Abs(dy) < 1.3f) break;
             // caminando, si quedo a media distancia, muchas veces se larga con el espadazo dash
-            if (t >= proximoDash)
+            if (t >= proximoDash && !TieneRojo)
             {
                 proximoDash = t + 0.6f;
                 float lejos = Mathf.Abs(dx), cerca = col.bounds.extents.x + punchRange;
@@ -81,7 +83,7 @@ public partial class JefeCaballero
                 { yield return EspadazoDash(); yield break; }
             }
             if (anim != walk) Poner(walk, true);
-            if (!Mover(dir * walkSpeed * Furia * Time.deltaTime))
+            if (!Mover(dir * walkSpeed * Furia * Apuro * Time.deltaTime))
             {
                 // una pared o un escalon en el medio: lo salta
                 yield return SaltarHacia(ObbyPiesPunto());
@@ -91,7 +93,7 @@ public partial class JefeCaballero
         }
         if (!muerto && !enElAire && Mathf.Abs(player.position.x - transform.position.x) <= col.bounds.extents.x + punchRange
             && Mathf.Abs(ObbyPies() - PiesY) < 1.3f)
-            yield return GolpeDeCerca();
+            yield return TieneRojo ? TajoParaArriba() : GolpeDeCerca();
     }
 
     // Titila avisando que va a atacar (con el crujido de la armadura).
@@ -188,7 +190,7 @@ public partial class JefeCaballero
         if (((deCostado && deAlto) || b.Intersects(o)) && !aplastoEsteSalto)
         {
             aplastoEsteSalto = true;
-            obbyVidas.Hurt(transform.position);
+            obbyVidas.Hurt(transform.position, Muerte.Chato);
             HitStop.Congelar(hitStopOnObby);
         }
     }
@@ -197,7 +199,7 @@ public partial class JefeCaballero
     void AplastarSiToca()
     {
         if (obbyVidas == null || obbyCol == null || aplastoEsteSalto) return;
-        if (col.bounds.Intersects(obbyCol.bounds)) { aplastoEsteSalto = true; obbyVidas.Hurt(transform.position); HitStop.Congelar(hitStopOnObby); }
+        if (col.bounds.Intersects(obbyCol.bounds)) { aplastoEsteSalto = true; obbyVidas.Hurt(transform.position, Muerte.Chato); HitStop.Congelar(hitStopOnObby); }
     }
     bool aplastoEsteSalto;   // un solo aplastamiento (y un solo freno) por pisoton
 

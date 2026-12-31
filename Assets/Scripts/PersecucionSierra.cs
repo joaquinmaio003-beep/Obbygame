@@ -185,6 +185,9 @@ public class PersecucionSierra : MonoBehaviour
         corriendo = true;
     }
 
+    /// <summary>Obby se cayo y la sierra se le viene encima (no es una cinematica: ya perdio).</summary>
+    public bool Atrapando => atrapando;
+
     void Update()
     {
         if (!corriendo) return;
@@ -270,7 +273,7 @@ public class PersecucionSierra : MonoBehaviour
         if (obby == null) return;
         BloquearControl(false);
         var vida = obby.GetComponent<PlayerRespawn>();
-        if (vida != null) vida.Morir();
+        if (vida != null) vida.Morir(Muerte.Sierra);
 
         // mientras se funde a negro: se corta todo y la sierra se queda quieta al lado
         StopAllCoroutines();

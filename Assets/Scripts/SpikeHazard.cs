@@ -19,7 +19,7 @@ public class SpikeHazard : MonoBehaviour
     /// </summary>
     public static bool HayAdelante(Bounds cuerpo, int dir, float subida, float bajada)
     {
-        if (s_cuantos == 0) return false;   // en este nivel no hay pinchos: no se busca nada
+        if (todos.Count == 0) return false;   // en este nivel no hay pinchos: no se busca nada
         float ancho = 0.4f;
         float x = cuerpo.center.x + dir * (cuerpo.extents.x + ancho * 0.5f);
         float arriba = cuerpo.min.y + subida + 0.2f;
@@ -32,11 +32,26 @@ public class SpikeHazard : MonoBehaviour
         return false;
     }
 
-    static int s_cuantos;
-    void Awake() { s_cuantos++; }
-    void OnDestroy() { s_cuantos--; }
+    static readonly System.Collections.Generic.List<SpikeHazard> todos = new();
+    void Awake() { todos.Add(this); }
+    void OnDestroy() { todos.Remove(this); }
     /// <summary>Hay pinchos fijos en el nivel?</summary>
-    public static bool Hay => s_cuantos > 0;
+    public static bool Hay => todos.Count > 0;
+
+    /// <summary>De los pinchos que estan juntos, el que tiene el medio mas cerca de ese lugar ('este' = el que lo toco).</summary>
+    public static Transform ElMasCerca(Vector2 lugar, Transform este)
+    {
+        float menor = float.MaxValue;
+        Transform cual = este;
+        foreach (var p in todos)
+        {
+            if (p == null || !p.isActiveAndEnabled || !p.TryGetComponent(out Collider2D c)) continue;
+            if (((Vector2)(p.transform.position - este.position)).sqrMagnitude > 2.25f) continue;   // solo los de al lado del que lo toco
+            float d = ((Vector2)c.bounds.center - lugar).sqrMagnitude;
+            if (d < menor) { menor = d; cual = p.transform; }
+        }
+        return cual;
+    }
 
     void Reset()
     {
@@ -49,7 +64,7 @@ public class SpikeHazard : MonoBehaviour
         if (respawn != null)
         {
             // si le saco una vida, lo hace saltar para arriba (asi no se queda clavado en las puas)
-            if (respawn.HurtPincho(transform.position) && bounceHeight > 0f)
+            if (respawn.HurtPincho(transform.position, Muerte.Pincho, transform) && bounceHeight > 0f)
             {
                 var obby = respawn.GetComponent<PlayerController2D>();
                 if (obby != null) obby.Rebotar(bounceHeight);

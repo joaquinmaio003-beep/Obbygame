@@ -151,7 +151,7 @@ public partial class PushableBox
     // Cayo al piso: se aplasta, salta la tierra para los dos lados y tiembla la pantalla. 'fuerza' = velocidad con la que venia.
     void GolpeContraElPiso(float fuerza)
     {
-        if (dibujo == null) return;
+        if (dibujo == null) { if (polvo && quieta != null) PolvoAlCaer(fuerza); return; }   // no rueda (el moai)
         golpe = Time.time;
         if (!polvo) return;
         Vector2 arriba = Piso(out _), derecha = new Vector2(arriba.y, -arriba.x), abajo = PuntoDeApoyo(arriba);
@@ -165,6 +165,22 @@ public partial class PushableBox
         }
         for (int i = 0; i < cascotes; i++) Cascote(abajo + derecha * Random.Range(-1f, 1f) * Radio * 0.7f, derecha * Random.Range(-4f, 4f) + arriba * Random.Range(3f, 7f));
         if (cam != null && Taladro.EnPantalla(rb.position)) cam.Shake(Mathf.Lerp(0.12f, 0.25f, k), Mathf.Lerp(0.08f, 0.2f, k));
+    }
+
+    // La que no rueda: levanta polvo de los dos lados de la base.
+    void PolvoAlCaer(float fuerza)
+    {
+        Bounds b = col.bounds;
+        float k = Mathf.InverseLerp(3f, 9f, fuerza);
+        int nubes = Mathf.RoundToInt(Mathf.Lerp(8f, 14f, k));
+        for (int i = 0; i < nubes; i++)
+        {
+            float lado = i % 2 == 0 ? 1f : -1f, lejos = Random.Range(0.3f, 1.05f);
+            NubePolvo.Lanzar(wallDustSprite, new Vector2(b.center.x + lado * lejos * b.extents.x, b.min.y + 0.1f),
+                             new Vector2(lado * Random.Range(0.6f, 1.6f), Random.Range(0.2f, 0.8f)),
+                             0.35f, Random.Range(0.8f, 1.3f), 0.8f, 0.8f, quieta.sortingLayerID, 3);
+        }
+        if (cam != null && Pantalla.Ve(rb.position, b.extents, 1f)) cam.Shake(Mathf.Lerp(0.15f, 0.3f, k), Mathf.Lerp(0.1f, 0.22f, k));
     }
 
     void Cascote(Vector2 donde, Vector2 vel)

@@ -150,6 +150,7 @@ public class ScreenFader : MonoBehaviour
                               float fundido, float tiempoMinimo)
     {
         cambiandoNivel = true;
+        AudioManager.Instance.StopMusic(fundido);   // la musica se va junto con la pantalla
         yield return Fade(1f, fundido);   // se pone todo negro
 
         // pantalla de carga

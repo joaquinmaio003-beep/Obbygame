@@ -90,6 +90,21 @@ public partial class PushableBox : MonoBehaviour
 
     /// <summary>Hay alguna caja empujable en el nivel? (en la mayoria no: ahi nadie tiene que buscarlas).</summary>
     public static bool Hay => todas.Count > 0;
+
+    /// <summary>Hay una roca o un moai MOVIENDOSE a menos de 'margen' de su borde? (los peces le escapan; quieto no asusta)</summary>
+    public static bool MoviendoseCerca(Vector2 p, float margen, out Vector2 donde)
+    {
+        donde = p;
+        foreach (var b in todas)
+        {
+            if (b == null || b.rb == null || b.rb.linearVelocity.sqrMagnitude < 0.09f) continue;
+            Bounds caja = b.col.bounds;
+            if (((Vector2)caja.ClosestPoint(p) - p).sqrMagnitude >= margen * margen) continue;
+            donde = caja.center;
+            return true;
+        }
+        return false;
+    }
     /// <summary>Este collider es de una caja empujable? Sin cajas en el nivel contesta sin buscar nada.</summary>
     public static bool Es(Collider2D c) => todas.Count > 0 && c != null && c.GetComponentInParent<PushableBox>() != null;
 
@@ -103,6 +118,13 @@ public partial class PushableBox : MonoBehaviour
 
     /// <summary>Quedo fija en un hueco, hecha plataforma.</summary>
     public bool Encajada => encajada;
+
+    // Abajo del agua suena apagado y grave: los de fabrica tienen su version terminada en "_agua".
+    static string DeFabrica(string sonido)
+    {
+        var obby = PlayerController2D.Actual;
+        return obby != null && obby.Nadando ? sonido + "_agua" : sonido;
+    }
 
     void Awake()
     {
@@ -187,7 +209,7 @@ public partial class PushableBox : MonoBehaviour
             if (Mathf.Abs(cp.normal.x) < 0.7f) continue;                            // piso o techo, no pared
             nextWallDust = Time.time + 0.3f;   // un choque = una sola nube
             LargarPolvo(cp.point);
-            Sonidos.PlayEn(impactSound, "roca_golpe", cp.point);
+            Sonidos.PlayEn(impactSound, DeFabrica("roca_golpe"), cp.point);
             return;
         }
     }
@@ -220,7 +242,7 @@ public partial class PushableBox : MonoBehaviour
         bool cayendo = !enElPiso && velPrevia.y <= -crushFallSpeed && -velPrevia.y >= Mathf.Abs(velPrevia.x);
         if (!cayendo) return;
         if (c.collider.bounds.center.y >= col.bounds.center.y) return;   // Obby tiene que estar DEBAJO
-        resp.Hurt(transform.position);
+        resp.Hurt(transform.position, Muerte.Chato);
     }
 
     // ---------------- encajar en un hueco (HuecoParaRoca) ----------------

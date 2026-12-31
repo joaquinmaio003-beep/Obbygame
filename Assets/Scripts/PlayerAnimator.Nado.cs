@@ -5,7 +5,7 @@ using UnityEngine;
 // ponerlos en ningun nivel. Si faltan, usa los de siempre (swim y attack).
 public partial class PlayerAnimator
 {
-    static SpriteAnim s_nada, s_flota, s_tiraRed;
+    static SpriteAnim s_nada, s_flota, s_tiraRed, s_empuja;
 
     static SpriteAnim DelAgua(ref SpriteAnim a, string cual, int cuantos, float fps, float[] tiempos = null)
     {
@@ -21,11 +21,23 @@ public partial class PlayerAnimator
     /// <summary>Segundos desde que aprieta hasta que la red sale de la mano.</summary>
     public const float DemoraRed = 0.19f;
 
+    /// <summary>La Pose que tiene puesta es de frente a la camara (abajo del agua no se corre).</summary>
+    public bool DeFrente { get; set; }
+
+    /// <summary>Los dibujos de nado tienen el cuerpo 9 pixeles atras del medio: se corren para que quede en su lugar, y asi
+    /// al girar no salta de un lado al otro (ni se mete en las piedras). Los que estan de frente o empujando no.</summary>
+    float CorridoNadando => InWater && !isDead && !DeFrente && !Algas.LoTienen && state != State.Push ? 9f / 32f : 0f;
+
     void AnimarNado()
     {
         idleTimer = 0f;
         bool avanza = player.IsDashing || player.DireccionNado.sqrMagnitude > 0.05f;
         if (LlevaRed && AnimarConRed(avanza)) return;   // con un enemigo en la bolsa (ver PlayerAnimator.Red)
+        if (player.IsPushing && !player.IsDashing)   // empujando un moai
+        {
+            var e = DelAgua(ref s_empuja, "empuja_agua", 8, 12f);
+            if (e.frames[0] != null) { SwitchLoop(e, State.Push); return; }
+        }
         var a = avanza ? DelAgua(ref s_nada, "nada", 10, 13f) : DelAgua(ref s_flota, "flota", 8, 6.5f);
         if (a.frames[0] == null) SwitchLoop(swim, State.Swim);
         else SwitchLoop(a, avanza ? State.Swim : State.Float);

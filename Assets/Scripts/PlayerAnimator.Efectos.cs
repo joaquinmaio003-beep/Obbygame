@@ -37,7 +37,7 @@ public partial class PlayerAnimator
     {
         if (copias == null) return;
 
-        if (player != null && player.IsDashing && !isDead)
+        if (player != null && player.IsDashing && !isDead && !DashConDibujo)   // con el dibujo nuevo la estela sale del farol
         {
             timerEstela -= Time.deltaTime;
             if (timerEstela <= 0f) { timerEstela = trailInterval; SoltarCopia(); }
@@ -77,7 +77,7 @@ public partial class PlayerAnimator
     void UpdateDashFlash()
     {
         if (flashMat == null || player == null || damageFlashing) return;
-        bool wantFlash = player.IsDashing;
+        bool wantFlash = player.IsDashing && (!DashConDibujo || Time.time - dashDesde < EnBlanco);   // con dibujo propio, solo el primer instante
         if (wantFlash == flashing) return;
         flashing = wantFlash;
         sr.sharedMaterial = wantFlash ? flashMat : normalMat;
@@ -157,13 +157,14 @@ public partial class PlayerAnimator
         // y si todavia no la toca se arrima (mira siempre hacia ella: positivo = para el lado de la pared)
         float hastaLaPared = state == State.WallSlide && player != null ? player.DistanciaALaPared - separacionPared : 0f;
         arrimado = Mathf.MoveTowards(arrimado, hastaLaPared, 6f * Time.deltaTime);
-        visual.localPosition = new Vector3(arrimado, pie * (1f - escalaVisual.y), 0f);
+        float nado = CorridoNadando;
+        visual.localPosition = new Vector3(arrimado + nado, pie * (1f - escalaVisual.y) - (isDead ? bajaMuerto : 0f), 0f);
 
         // rodando (cinematica del tren): gira sobre el centro del cuerpo, que esta un poco mas abajo del dibujo
         if (Giro == 0f && Inclinado == 0f && visual.localRotation == Quaternion.identity) return;
         // Giro: para el mismo lado de la pantalla mire donde mire (por eso el signo). Inclinado: se espeja con el.
         visual.localRotation = Quaternion.Euler(0f, 0f, Giro * Mathf.Sign(transform.lossyScale.x) + Inclinado);
-        var centro = new Vector3(0f, -0.13f, 0f);
+        var centro = new Vector3(-nado, -0.13f, 0f);
         visual.localPosition += centro - visual.localRotation * centro;
     }
 

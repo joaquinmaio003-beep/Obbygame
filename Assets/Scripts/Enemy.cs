@@ -60,15 +60,7 @@ public class Enemy : EnemigoBase
     protected override bool CanSeePlayer()
     {
         if (!veATravesDeParedes) return base.CanSeePlayer();
-        return player != null && !PlayerRespawn.ObbyMuerto(player);
-    }
-
-    // la piedra de Obby: flash + stun (sin moverlo, para no buguearlo contra paredes/bordes)
-    public override void HitByRock(Vector2 fromPos)
-    {
-        if (hitFX != null) hitFX.Flash();
-        Sonidos.PlayEn(stunSound, transform.position, Sonidos.EnPantalla);
-        StunDeGolpe(fromPos);
+        return player != null && !PlayerRespawn.ObbyMuerto(player) && !Algas.LoTienen;
     }
 
     void Update()
@@ -78,12 +70,9 @@ public class Enemy : EnemigoBase
         if (shootCdTimer > 0f) shootCdTimer -= Time.deltaTime;
         if (SustoUpdate()) return;
 
-        // alerta = te ve ahora o te vio hace un momento (memoryTime). Sin esa memoria, donde te ve y
-        // te pierde a cada rato alternaba entre apuntarte y patrullar: giraba sin parar.
         bool ve = InRange(shootRange) && CanSeePlayer();
-        if (ve) recuerdo = memoryTime;
-        else if (recuerdo > 0f) recuerdo -= Time.deltaTime;
-        isAlerted = !isStunned && !isRecovering && recuerdo > 0f;
+        bool seAcuerda = SeAcuerda(ve, Time.deltaTime);
+        isAlerted = !isStunned && !isRecovering && seAcuerda;
         Alerta(isAlerted);
         if (isAlerted || isStunned || isRecovering) { CortarDescanso(); buscarHasta = 0f; }
         else if (estabaAlerta && Tiene(busca)) buscarHasta = Time.time + tiempoBuscando;   // lo acaba de perder
@@ -123,14 +112,7 @@ public class Enemy : EnemigoBase
         if (moveSpeed <= 0f) DescansoFijo();
         if (isShooting || moveSpeed <= 0f || Time.time < buscarHasta || Descansar()) { rb.linearVelocity = Vector2.zero; return; }
 
-        // patrulla: si adelante hay pared/precipicio/escalon alto -> FRENA y gira (pero SI baja colinas)
-        if (flipCd > 0f) flipCd -= Time.fixedDeltaTime;
-        if (!CanAdvance())
-        {
-            rb.linearVelocity = Vector2.zero;              // no avanza hacia el borde/pared
-            if (flipCd <= 0f) { Flip(); flipCd = 0.25f; }
-        }
-        else rb.linearVelocity = new Vector2(dir * moveSpeed, 0f);
+        Patrullar(moveSpeed, 0.25f);
     }
 
     IEnumerator ShootRoutine()

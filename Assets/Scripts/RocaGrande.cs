@@ -224,7 +224,7 @@ public class RocaGrande : MonoBehaviour, ICargable
                 if (obby != null && !yaPegoAObby)
                 {
                     yaPegoAObby = true;   // una sola vez por roca (el trigger avisa en cada cuadro)
-                    obby.Hurt(transform.position);
+                    obby.Hurt(transform.position, Muerte.Chato);
                 }
             }
             else

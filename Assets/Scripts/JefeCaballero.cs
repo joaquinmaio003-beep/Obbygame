@@ -140,7 +140,7 @@ public partial class JefeCaballero : MonoBehaviour, IStunnable
     public float hitStopOnObby = 0.06f;
 
     [Header("Ultima vida")]
-    [Tooltip("Con una sola vida se pone mas bravo: dash ida y vuelta, y pisoton + roca. Tambien se tine de este color.")]
+    [Tooltip("Con una sola vida se pone mas bravo y usa otros golpes (ver Golpes en rojo). Tambien se tine de este color.")]
     public Color lastLifeTint = new Color(1f, 0.72f, 0.72f, 1f);
     [Tooltip("Cuantos ataques hace antes de cansarse (mas o menos uno).")]
     public int attacksBeforeTired = 5;
@@ -193,6 +193,9 @@ public partial class JefeCaballero : MonoBehaviour, IStunnable
 
     [Header("Sonidos (vacio = el de fabrica)")]
     public AudioClip laughSound;
+    [Tooltip("La musica de la pelea: arranca cuando termina la cinematica y se va cuando le ganas.")]
+    public AudioClip bossMusic;
+    [Range(0f, 1f)] public float bossMusicVolume = 0.52f;
     public AudioClip punchSound;
     public AudioClip throwSound;
     public AudioClip swordSound;

@@ -111,9 +111,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7e30b27e25eb9f435918fde1176f7098, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  loAgarran: 1.1
-  lastimaA: 0.6
-  loDevuelven: 7
+  loAgarran: 1.7
+  lastimaA: 1.25
   atrapa: {fileID: 0}
   seRompen: {fileID: 0}
 --- !u!1 &822756580220005

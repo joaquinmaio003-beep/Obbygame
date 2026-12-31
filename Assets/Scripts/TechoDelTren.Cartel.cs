@@ -47,8 +47,11 @@ public partial class TechoDelTren
                 Vector3 q = p.transform.position;
                 q.x = x;
                 p.transform.position = q;
-                if (!pego && Toca(p.bounds)) pego = vidas != null && vidas.Hurt(q);
+                if (!pego && Toca(p.bounds)) pego = vidas != null && vidas.Hurt(q, Muerte.Cartel);
+                if (pego && estampado == null && vidas.EstaMuerto) Estampar(p);
             }
+            if (estampado != null) vel = Mathf.MoveTowards(vel, 5f, 60f * Time.deltaTime);   // pasa despacio, para que se vea
+            LlevarAObby();
             if (pata != null && pata.enabled) pata.transform.position = new Vector3(x, pata.transform.position.y, 0f);
             Llevarse(x);
             yield return null;
@@ -56,9 +59,40 @@ public partial class TechoDelTren
         SacarCartel();
     }
 
+    // ---- Obby estampado (la ultima vida) ----
+    SpriteRenderer estampado;   // el pedazo de cartel donde quedo pegado
+    Vector2 lugarEstampado;
+
+    // Queda pegado y se va con el cartel; la camara se queda mirando donde estaba.
+    void Estampar(SpriteRenderer parte)
+    {
+        estampado = parte;
+        lugarEstampado = vidas.transform.position - parte.transform.position;
+        var cuerpoObby = vidas.GetComponent<Rigidbody2D>();
+        if (cuerpoObby != null) cuerpoObby.simulated = false;
+        var camara = CameraFollow2D.Principal;
+        if (camara == null) return;
+        var quieta = new GameObject("Donde quedo la camara").transform;
+        quieta.SetParent(transform, false);
+        quieta.position = vidas.transform.position;
+        camara.Enfocar(quieta);
+    }
+
+    void LlevarAObby()
+    {
+        if (estampado == null || vidas == null) return;
+        Bounds b = estampado.bounds;
+        lugarEstampado.x = Mathf.MoveTowards(lugarEstampado.x, 0f, 14f * Time.deltaTime);   // del borde al medio del cartel
+        Vector3 p = estampado.transform.position + (Vector3)lugarEstampado;
+        p.y = b.size.y > 1.2f ? Mathf.Clamp(p.y, b.min.y + 0.5f, b.max.y - 0.5f) : b.center.y;
+        p.z = vidas.transform.position.z;
+        vidas.transform.position = p;
+    }
+
     // Saca el cartel y a los que se llevo.
     void SacarCartel()
     {
+        estampado = null;
         foreach (var e in empujados) if (e.quien != null) Destroy(e.quien);
         empujados.Clear();
         foreach (var p in partes) p.enabled = false;

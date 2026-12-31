@@ -1,0 +1,107 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &7300000000000000001
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7300000000000000002}
+  - component: {fileID: 7300000000000000003}
+  m_Layer: 0
+  m_Name: Peces_De_Un_Lugar
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7300000000000000002
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7300000000000000001}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7300000000000000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7300000000000000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f58d4c3f1b82eb2d822659cda439261, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  color: 3
+  tamano: 2
+  cantidad: 7
+  area: {x: 8, y: 3}
+  velocidad: {x: 0.5, y: 1.2}
+  fps: 9
+  orden: -32
+  chiquitoRojo:
+  - {fileID: 21300000, guid: 69ff9b863591367af25a5bc5e22cde90, type: 3}
+  - {fileID: 21300000, guid: f5edfed301766567d9c4178db83dc4ce, type: 3}
+  - {fileID: 21300000, guid: 0080c6243142ecb6f6a639c1998ae8ef, type: 3}
+  - {fileID: 21300000, guid: 06b3f87878056fafb22d0f721e55a662, type: 3}
+  - {fileID: 21300000, guid: cc840de664d02274e5368df0b8347cf4, type: 3}
+  - {fileID: 21300000, guid: 6c1cf660c87d1cb535e42b36e9464ffb, type: 3}
+  - {fileID: 21300000, guid: e6241a69bf7db9bb339d156edd82ffc5, type: 3}
+  - {fileID: 21300000, guid: db07334131615d2ae167cbb7e0454aff, type: 3}
+  chiquitoVerde:
+  - {fileID: 21300000, guid: 638efb3880f36bb96e76775e988cc039, type: 3}
+  - {fileID: 21300000, guid: a3d9ba820b8610c308d35574840ec558, type: 3}
+  - {fileID: 21300000, guid: 806826efc8bebab5655cab8236a78fb1, type: 3}
+  - {fileID: 21300000, guid: 3cb115b2f3b529303011b864cc17abf4, type: 3}
+  - {fileID: 21300000, guid: 678c89ec35f89ff1c148e4d520f9af61, type: 3}
+  - {fileID: 21300000, guid: c20bf180298023dfde9283e11416f2c1, type: 3}
+  - {fileID: 21300000, guid: 65a11ea20b8a5fb68f72e0a52464d8d6, type: 3}
+  - {fileID: 21300000, guid: ba403779d75b93bc283578045f3b7868, type: 3}
+  chiquitoAzul:
+  - {fileID: 21300000, guid: bb6bbf1546e031a3d0c9cd5fc54a2302, type: 3}
+  - {fileID: 21300000, guid: 31cc2554d99b497989595869013697c6, type: 3}
+  - {fileID: 21300000, guid: 71b75d79b9832fd680ebb220fd1395be, type: 3}
+  - {fileID: 21300000, guid: 7dd388001317dedbb4cb000076d27d6e, type: 3}
+  - {fileID: 21300000, guid: 83dbe92359bb51716592388c9d10603b, type: 3}
+  - {fileID: 21300000, guid: 460746b81cc8917c0eb740edf35c2762, type: 3}
+  - {fileID: 21300000, guid: 317f7b34bce4386ef92ea23ecffdccd1, type: 3}
+  - {fileID: 21300000, guid: de28d35f9269b7cfad5adcc064da774e, type: 3}
+  medianoRojo:
+  - {fileID: 21300000, guid: 1948dff24d799a15515fd4286721c085, type: 3}
+  - {fileID: 21300000, guid: bfb5efec5e8cc21357bee62fd36c499f, type: 3}
+  - {fileID: 21300000, guid: e2a1eeaeab5ce8cefd3e49ce8bdac53b, type: 3}
+  - {fileID: 21300000, guid: 6392bfe7e4ed97f9043062a9768c5351, type: 3}
+  - {fileID: 21300000, guid: 1909658147d8eb5839fb8ad4a7ab4b79, type: 3}
+  - {fileID: 21300000, guid: d46989f1ac64c6e7de52d258620d3691, type: 3}
+  - {fileID: 21300000, guid: fff9b635a3aaa2c22feaa7735209f1ad, type: 3}
+  - {fileID: 21300000, guid: 875354a2deaa3259613f8e68a55074f5, type: 3}
+  medianoVerde:
+  - {fileID: 21300000, guid: f61ba3c5c282b1e2b384b4bb7f8a4528, type: 3}
+  - {fileID: 21300000, guid: 502f5a0cc1f659702a8df087ec785c31, type: 3}
+  - {fileID: 21300000, guid: 22bb91abbba7182a95ddaccd6e06fa23, type: 3}
+  - {fileID: 21300000, guid: d19ea6e3e5901a4c6a1018e80121fd08, type: 3}
+  - {fileID: 21300000, guid: 3c95fe0fe33d811053a6bb720c053cd9, type: 3}
+  - {fileID: 21300000, guid: 6cd780b7303b19948aa0cdc58ef9d4cd, type: 3}
+  - {fileID: 21300000, guid: 016d6b949f13fe04ac095bc12dd2cd6f, type: 3}
+  - {fileID: 21300000, guid: e955e7ff779ac7d74b698f9d2cabc747, type: 3}
+  medianoAzul:
+  - {fileID: 21300000, guid: 93c4c083f5c6003474b2a440df14bba9, type: 3}
+  - {fileID: 21300000, guid: d97738a34d2268cb4113bb65bd2fbccf, type: 3}
+  - {fileID: 21300000, guid: 32641e1ad6ca9770dded4100f2fa9dfb, type: 3}
+  - {fileID: 21300000, guid: c5b88f964e12a53a20221eeff0324fb9, type: 3}
+  - {fileID: 21300000, guid: a24ac1a28082a032b411e82ec978cf3f, type: 3}
+  - {fileID: 21300000, guid: 4e4bc11d7d7ac036e4d032ee62a8281e, type: 3}
+  - {fileID: 21300000, guid: 31c3b50e12f574803ed4bdd5e3345f26, type: 3}
+  - {fileID: 21300000, guid: 5646e432d761f3aed28750cce89175e0, type: 3}

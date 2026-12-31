@@ -26,8 +26,8 @@ public class FuegoYHumo : MonoBehaviour
         [Tooltip("Tamano al nacer y al deshacerse.")]
         public Vector2 tamano = new Vector2(1.7f, 4.2f);
         [Range(0f, 1f)] public float opacidad = 0.78f;
-        [Tooltip("-3 = atras de Obby. 3 = adelante de los bloques.")]
-        public int orden = -3;
+        [Tooltip("-3 = atras de Obby. 1 = adelante de Obby. Los bloques estan en 2: con 3 o mas el humo les pasa por encima.")]
+        public int capa = -3;
 
         [System.NonSerialized] public SpriteRenderer[] nubes;
         [System.NonSerialized] public float[] edad, corrida, vaiven, tono;   // edad de 0 a 1; de donde sale; con que ritmo ondula; 0 = negra, 1 = blanca
@@ -57,7 +57,7 @@ public class FuegoYHumo : MonoBehaviour
     public Humo bajito = new Humo
     {
         cuantas = 45, ancho = new Vector2(-9f, 3.6f), altura = -0.1f, vida = 4f, sube = 0.22f, viento = -0.8f,
-        tamano = new Vector2(1.1f, 2.4f), opacidad = 0.38f, orden = 3
+        tamano = new Vector2(1.1f, 2.4f), opacidad = 0.38f, capa = 1
     };
 
     [Header("Luz del fuego (0 = sin luz)")]
@@ -74,7 +74,11 @@ public class FuegoYHumo : MonoBehaviour
     {
         Armar();
 #if UNITY_EDITOR
-        if (!Application.isPlaying) UnityEditor.EditorApplication.update += EnElEditor;
+        if (!Application.isPlaying)
+        {
+            UnityEditor.EditorApplication.update += EnElEditor;
+            UnityEditor.AssemblyReloadEvents.beforeAssemblyReload += AntesDeRecompilar;
+        }
 #endif
     }
 
@@ -82,6 +86,7 @@ public class FuegoYHumo : MonoBehaviour
     {
 #if UNITY_EDITOR
         UnityEditor.EditorApplication.update -= EnElEditor;
+        UnityEditor.AssemblyReloadEvents.beforeAssemblyReload -= AntesDeRecompilar;
 #endif
         Desarmar();
     }
@@ -141,7 +146,7 @@ public class FuegoYHumo : MonoBehaviour
             var r = go.AddComponent<SpriteRenderer>();
             r.sprite = nube;
             if (NubePolvo.MaterialPolvo != null) r.sharedMaterial = NubePolvo.MaterialPolvo;
-            r.sortingOrder = h.orden;
+            r.sortingOrder = h.capa;
             h.nubes[i] = r;
             h.edad[i] = (i * 37 % n + 0.5f) / n;   // repartidas: al empezar el nivel la columna ya esta formada
             Sortear(h, i, reloj - h.edad[i] * h.vida);
@@ -202,6 +207,14 @@ public class FuegoYHumo : MonoBehaviour
 #if UNITY_EDITOR
     bool cambio;
     double ultimo;
+
+    // Al recompilar, Unity apaga la luz por su cuenta y despues la borraba el humo: apagada dos veces, "Assertion failed".
+    // Se saca antes; el humo se arma solo de nuevo cuando termina.
+    void AntesDeRecompilar()
+    {
+        UnityEditor.EditorApplication.update -= EnElEditor;
+        Desarmar();
+    }
 
     void OnValidate() { cambio = true; }   // tocaron un numero en el Inspector: se arma de nuevo en el proximo paso
 

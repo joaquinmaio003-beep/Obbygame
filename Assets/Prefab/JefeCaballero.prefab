@@ -337,6 +337,66 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   laughSound: {fileID: 0}
+  bossMusic: {fileID: 8300000, guid: 3e8f276292adefdac45f2f23deca89ff, type: 3}
+  bossMusicVolume: 0.52
+  molinete:
+    frames:
+    - {fileID: 21300000, guid: 906738ba817fc336797b8602b4f741f5, type: 3}
+    - {fileID: 21300000, guid: 39b63c5982cca09d3af3de41eb7fcfbf, type: 3}
+    - {fileID: 21300000, guid: d636625e1ba7cc5d29a4a82429860d57, type: 3}
+    - {fileID: 21300000, guid: 1369125111123ec0911fb95d05ea174d, type: 3}
+    - {fileID: 21300000, guid: b9d40f753d7f1e91455bcb99104bcfaf, type: 3}
+    - {fileID: 21300000, guid: 0a0a47c3374a2a609ffda0731b583fba, type: 3}
+    - {fileID: 21300000, guid: 92e513821cd1dbd3f12c8b1f9568df62, type: 3}
+    - {fileID: 21300000, guid: c474f82f517dd719700d21dd4b7200bf, type: 3}
+    - {fileID: 21300000, guid: 2b34f864a8172e0661db410f645b3359, type: 3}
+    - {fileID: 21300000, guid: 8c0b6b09097412bc68891679b321f01f, type: 3}
+    fps: 12
+  clavada:
+    frames:
+    - {fileID: 21300000, guid: 411dc99a20cfa3d58486585ca3c4e495, type: 3}
+    - {fileID: 21300000, guid: 51950971faef2a7f7668439a8a470526, type: 3}
+    - {fileID: 21300000, guid: 9137977ed34227bbf0e3227a3147172a, type: 3}
+    - {fileID: 21300000, guid: e1835207cc9aaed0704ee489ecc31814, type: 3}
+    - {fileID: 21300000, guid: 81c5e07b3bea8b68a17d012136fa017e, type: 3}
+    - {fileID: 21300000, guid: 186f4febfd3e1043e5084da969192612, type: 3}
+    - {fileID: 21300000, guid: 5645cee1115dc494a83f183c43a14f13, type: 3}
+    - {fileID: 21300000, guid: b3667b364a2d245d81c22a25f0017bff, type: 3}
+    fps: 12
+  tajo:
+    frames:
+    - {fileID: 21300000, guid: 0dd6971cb3ad1825fffc82aaead1e0a3, type: 3}
+    - {fileID: 21300000, guid: cca321d9fa8413e277f812cba74bfccd, type: 3}
+    - {fileID: 21300000, guid: 25d87ea19f0971506c30804dcd697828, type: 3}
+    - {fileID: 21300000, guid: 0ee9eada4099369f0b173f947dc83378, type: 3}
+    - {fileID: 21300000, guid: 8a6468dbf9f4800700dfda911d12e5db, type: 3}
+    - {fileID: 21300000, guid: 9da32f428d1fe6b4bb731854e5fad27c, type: 3}
+    fps: 12
+  onda:
+  - {fileID: 21300000, guid: a06d009b69bc9549af27776b32249668, type: 3}
+  - {fileID: 21300000, guid: 6d26d8513ed9530d8f33af5d6987432f, type: 3}
+  - {fileID: 21300000, guid: 1204770f469edb4a3103099d886212c6, type: 3}
+  - {fileID: 21300000, guid: a146d4886f64a7951daba9fba8efe9d2, type: 3}
+  lanza:
+    frames:
+    - {fileID: 21300000, guid: c64c8b957dd89f438baa9239aee618d5, type: 3}
+    - {fileID: 21300000, guid: 66010e8bbb9a9479af6ae80e50bc6217, type: 3}
+    - {fileID: 21300000, guid: 5cd2fbe85bc4617d24b01dfb88e2e6a5, type: 3}
+    - {fileID: 21300000, guid: 3e297a5c3011dc7c89325899e3607da6, type: 3}
+    - {fileID: 21300000, guid: a22efa94f37121333b8e2601c6ee9ec9, type: 3}
+    - {fileID: 21300000, guid: c084806c96d34da46e1b88d3ff2944d0, type: 3}
+    - {fileID: 21300000, guid: 304f1c57b5e736c29f3f170075a7d015, type: 3}
+    - {fileID: 21300000, guid: bb030b7fdb6958b3bcdb6baae32f5912, type: 3}
+    fps: 12
+  espadaVuela:
+  - {fileID: 21300000, guid: 1749b663f940f5a1e5dae7118cd3b966, type: 3}
+  - {fileID: 21300000, guid: e9bfb26c92cbc5d4f24a41cc187bcf81, type: 3}
+  - {fileID: 21300000, guid: a15be05a5d0469db452dfaa12fae889d, type: 3}
+  - {fileID: 21300000, guid: 2b91e80fe2cc6e624a6d09efceb102d5, type: 3}
+  - {fileID: 21300000, guid: ec4792a54f59b7e61eb43637dc8381b1, type: 3}
+  - {fileID: 21300000, guid: 904a88eab5884775db7b0b1dddfd1dea, type: 3}
+  - {fileID: 21300000, guid: cbb2bbe9729f64cd9f4289cc35848f40, type: 3}
+  - {fileID: 21300000, guid: cace617869877b80a1414f095dd5278d, type: 3}
   punchSound: {fileID: 0}
   throwSound: {fileID: 0}
   swordSound: {fileID: 0}

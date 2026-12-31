@@ -30,7 +30,7 @@ public partial class TaladroRuta
         if (!matarSiQuedaAtras || !EsPersecucion || obby == null || obby.EstaMuerto) return;
         Bounds b = col.bounds;
         float atras = mira > 0 ? b.min.x : b.max.x;   // el borde de atras del cuerpo
-        if ((obby.transform.position.x - atras) * mira < -0.2f) obby.Morir();
+        if ((obby.transform.position.x - atras) * mira < -0.2f) obby.Morir(Muerte.Taladro);
     }
 
     // Parado arriba (la maquina lo lleva: es su hijo) cuenta el tiempo; al bajarse se reinicia.
@@ -56,7 +56,7 @@ public partial class TaladroRuta
         if (cuerpo != null) donde = cuerpo.bounds.center;
 
         obby.transform.SetParent(null, true);   // que no siga viajando arriba de la maquina
-        obby.Morir();
+        obby.Morir(Muerte.Dinamita);
 
         Sonidos.PlayEn(explosionSound, "dinamita_explota", donde, Sonidos.EnPantalla);
         var camara = CameraFollow2D.Principal;

@@ -8,33 +8,9 @@ using UnityEngine;
 /// Setup: SpriteRenderer + Collider2D (Trigger) + Rigidbody2D (Kinematic solo) +
 /// este script. La deteccion de piso/pared usa el tamano real (bounds).
 /// </summary>
-public partial class WarriorEnemy : EnemigoBase
+public partial class WarriorEnemy : EnemigoDeEspada
 {
-    [Header("Animacion del espadazo")]
-    public Anim attack;       // warrior_attack_00..02
-
-    [Header("Movimiento")]
-    public float patrolSpeed = 1.5f;
-    public float chaseSpeed = 2.8f;
-
-    [Header("Deteccion / ataque")]
-    [Tooltip("Distancia (radial) a la que detecta a Obby. Saltar no te saca del rango.")]
-    public float detectRange = 6f;
-    [Tooltip("Distancia a la que lanza el espadazo.")]
-    public float attackRange = 1.3f;
-    public float attackCooldown = 1.2f;
-    [Tooltip("Tiempo de la anim antes de que el golpe pegue.")]
-    public float attackWindup = 0.3f;
-    [Tooltip("Si Obby esta mas alto que esto (ej: colgado de una pared), no lo persigue ni gira debajo.")]
-    public float maxReachHeight = 2.5f;
-
-    [Header("Sonido y aviso")]
-    [Tooltip("Al lanzar el espadazo.")]
-    public AudioClip attackSound;
-    [Tooltip("Color con el que titila durante el amague del golpe (aviso para que el jugador esquive).")]
-    public Color attackWarnColor = new Color(1f, 0.45f, 0.45f, 1f);
-
-    // --- estado propio (lo comun esta en EnemigoBase) ---
+    // --- estado propio (lo comun esta en EnemigoBase, EnemigoDePelea y EnemigoDeEspada) ---
     float aireVelX;     // avance de costado mientras dura un saltito (fallVel negativa = subiendo)
     float atravesarHastaY = float.PositiveInfinity;   // saliendo de un techo: no busca piso hasta quedar por debajo
     float quietoHasta;  // espera parado (mirando a Obby) hasta este momento
@@ -57,8 +33,6 @@ public partial class WarriorEnemy : EnemigoBase
     float trabadoDesde = -1f;   // desde cuando no puede avanzar en la retirada (-1 = puede)
     int ordenNormal;    // su orden de dibujo de siempre
     bool porDelante;    // dibujado por delante de todo (entrando en escena a traves del techo o del piso)
-    bool isAttacking;
-    float attackCdTimer;
     bool atento;    // te ve o te vio hace un momento
 
     protected override void Awake()
@@ -68,8 +42,6 @@ public partial class WarriorEnemy : EnemigoBase
         ElegirOcupacion();
     }
 
-    protected override bool Atacando => isAttacking;
-    protected override void CortarAtaque() { isAttacking = false; sr.color = colorBase; }   // por si lo agarro en medio del amague
     protected override void AlMorir() { if (porDelante) PonerDelante(false); }
 
     protected override void ReiniciarEstado()
@@ -87,13 +59,10 @@ public partial class WarriorEnemy : EnemigoBase
         ElegirOcupacion();
     }
 
-    // la piedra de Obby: flash + stun (sin moverlo, para no buguearlo contra paredes/bordes)
     public override void HitByRock(Vector2 fromPos)
     {
         if (inmunePiedras) return;   // ni lo aturde ni parpadea: la piedra le rebota sin hacerle nada
-        if (hitFX != null) hitFX.Flash();
-        Sonidos.PlayEn(stunSound, transform.position, Sonidos.EnPantalla);
-        StunDeGolpe(fromPos);
+        base.HitByRock(fromPos);
     }
 
     void Update()
@@ -161,14 +130,7 @@ public partial class WarriorEnemy : EnemigoBase
         if (patrolSpeed <= 0f) DescansoFijo();
         if (ocupado != null || patrolSpeed <= 0f || (separacion <= 0f && Descansar())) { rb.linearVelocity = Vector2.zero; return; }
 
-        // patrulla: si adelante hay pared/precipicio/escalon alto -> FRENA y gira (pero SI baja colinas)
-        if (flipCd > 0f) flipCd -= Time.fixedDeltaTime;
-        if (!CanAdvance())
-        {
-            rb.linearVelocity = Vector2.zero;              // no avanza hacia el borde/pared
-            if (flipCd <= 0f) { Flip(); flipCd = 0.3f; }
-        }
-        else rb.linearVelocity = new Vector2(dir * patrolSpeed, 0f);
+        Patrullar(patrolSpeed, 0.3f);
     }
 
     void Perseguir(bool veniaCaminando)
@@ -205,22 +167,11 @@ public partial class WarriorEnemy : EnemigoBase
         rb.linearVelocity = enElAire ? Vector2.zero : new Vector2(dir * paso, 0f);   // en el aire lo mueve el salto
     }
 
-    // Atento = te ve ahora o te vio hace un momento (memoryTime). Sin esa memoria, donde te ve y
-    // te pierde a cada rato alternaba entre encararte y patrullar: giraba sin parar.
     void ActualizarAtencion()
     {
         if (giroCd > 0f) giroCd -= Time.fixedDeltaTime;
         float rango = ocupado != null ? Mathf.Min(rangoDespertar, detectRange) : detectRange;
-        if (InRange(rango) && Reachable() && CanSeePlayer()) recuerdo = memoryTime;
-        else if (recuerdo > 0f) recuerdo -= Time.fixedDeltaTime;
-        atento = recuerdo > 0f || vigila;
-    }
-
-    // Obby esta a una altura que el guerrero puede alcanzar (no colgado arriba de una pared)
-    bool Reachable()
-    {
-        if (player == null) return false;
-        return player.position.y - col.bounds.center.y <= maxReachHeight;
+        atento = SeAcuerda(InRange(rango) && Reachable() && CanSeePlayer(), Time.fixedDeltaTime) || vigila;
     }
 
     IEnumerator AttackRoutine()
@@ -265,12 +216,4 @@ public partial class WarriorEnemy : EnemigoBase
 
     // NO hay dano por contacto: el guerrero lastima UNICAMENTE en el instante del
     // espadazo (ver AttackRoutine). Chocarlo o rozarle la espada no hace nada.
-
-    void OnDrawGizmosSelected()
-    {
-        Gizmos.color = new Color(1f, 0.5f, 0f, 0.3f);
-        Gizmos.DrawWireSphere(transform.position, detectRange);
-        Gizmos.color = new Color(1f, 0f, 0f, 0.5f);
-        Gizmos.DrawWireSphere(transform.position, attackRange);
-    }
 }

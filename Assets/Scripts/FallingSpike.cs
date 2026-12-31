@@ -192,7 +192,8 @@ public class FallingSpike : MonoBehaviour
         var respawn = other.GetComponentInParent<PlayerRespawn>();
         if (respawn != null)
         {
-            respawn.HurtPincho(transform.position);
+            respawn.HurtPincho(transform.position, Muerte.Clavado, transform);   // si lo mata, queda en su cabeza
+            if (!respawn.EstaMuerto) Correr(respawn.GetComponent<PlayerController2D>());
             return;
         }
 
@@ -209,6 +210,59 @@ public class FallingSpike : MonoBehaviour
             Land();
     }
 
+    // ---- le pego y sigue vivo: lo corre para un costado ----
+    // Antes el pincho se clavaba en el piso con Obby adentro, se hacia solido y lo dejaba trabado unos segundos.
+
+    int ladoDelEmpujon;
+
+    // De que lado sacarlo: para donde ya esta corrido; si de ese lado hay una pared, para el otro.
+    int LadoLibre(Collider2D cuerpo)
+    {
+        Bounds o = cuerpo.bounds;
+        float dx = o.center.x - col.bounds.center.x;
+        int lado = Mathf.Abs(dx) > 0.03f ? (dx > 0f ? 1 : -1) : cuerpo.transform.lossyScale.x > 0f ? -1 : 1;   // justo al medio: para atras
+        float lejos = col.bounds.extents.x + o.size.x;
+        bool Tapado(int l) { return Physics2D.Raycast(o.center, new Vector2(l, 0f), lejos, groundLayer).collider != null; }
+        return Tapado(lado) && !Tapado(-lado) ? -lado : lado;
+    }
+
+    void Correr(PlayerController2D obby)
+    {
+        if (obby == null || !obby.TryGetComponent(out Collider2D cuerpo)) return;
+        ladoDelEmpujon = LadoLibre(cuerpo);
+        obby.Empujar(new Vector2(ladoDelEmpujon * 9f, 5f), 0.2f);
+    }
+
+    // Se hace solido recien cuando Obby no esta adentro; mientras tanto lo va sacando.
+    IEnumerator HacerseSolido()
+    {
+        var obby = PlayerController2D.Actual;
+        var cuerpo = obby != null ? obby.GetComponent<Collider2D>() : null;
+        var suRb = obby != null ? obby.GetComponent<Rigidbody2D>() : null;
+        while (clavado && cuerpo != null && cuerpo.enabled && suRb.simulated && col.Distance(cuerpo).isOverlapped)
+        {
+            if (ladoDelEmpujon == 0) ladoDelEmpujon = LadoLibre(cuerpo);
+            suRb.position += new Vector2(ladoDelEmpujon * 9f * Time.fixedDeltaTime, 0f);
+            yield return new WaitForFixedUpdate();
+        }
+        ladoDelEmpujon = 0;
+        if (!clavado) yield break;   // se quedo sin apoyo y volvio a caer
+        col.isTrigger = false;
+        int gl = FirstLayerIn(groundLayer);
+        if (gl >= 0) gameObject.layer = gl;   // cuenta como piso para Obby
+    }
+
+    /// <summary>Mato a Obby: queda clavado en su cabeza y lo mueve MuertesDeObby. Al soltarlo sigue cayendo.</summary>
+    public void Enganchar(bool si)
+    {
+        col.enabled = !si;
+        if (!si) { Soltar(); return; }
+        StopAllCoroutines();
+        falling = clavado = false;
+        rb.linearVelocity = Vector2.zero;
+        rb.bodyType = RigidbodyType2D.Kinematic;
+    }
+
     void Land()
     {
         falling = false; // ya clavado: deja de hacer dano
@@ -219,12 +273,7 @@ public class FallingSpike : MonoBehaviour
         proximoChequeo = Time.time + 0.3f;
 
         // queda como objeto solido usable (parado encima, obstaculo), sin dano
-        if (solidWhenLanded)
-        {
-            col.isTrigger = false;
-            int gl = FirstLayerIn(groundLayer);
-            if (gl >= 0) gameObject.layer = gl; // cuenta como piso para Obby
-        }
+        if (solidWhenLanded) StartCoroutine(HacerseSolido());
     }
 
     // primer layer marcado en una LayerMask (-1 si esta vacia)
@@ -238,9 +287,11 @@ public class FallingSpike : MonoBehaviour
     void ResetSpike()
     {
         StopAllCoroutines();
+        col.enabled = true;
         falling = false;
         triggered = false;
         clavado = false;
+        ladoDelEmpujon = 0;
         rb.bodyType = RigidbodyType2D.Kinematic;
         rb.gravityScale = 0f;
         rb.linearVelocity = Vector2.zero;

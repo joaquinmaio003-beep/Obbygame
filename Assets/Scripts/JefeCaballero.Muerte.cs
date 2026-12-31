@@ -68,6 +68,8 @@ public partial class JefeCaballero
     IEnumerator Morir()
     {
         muerto = true;
+        GuardarEspada();
+        if (bossMusic != null) AudioManager.Instance.StopMusic(3f);
         MirarLaHuida(true);   // mientras se escapa la camara esta con el: Obby no se puede mover
         // el cuerpo (antes de apagar el collider: apagado ya no tiene tamano)
         Vector3 centroLocal = col.bounds.center - transform.position;

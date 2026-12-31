@@ -31,6 +31,12 @@ public class BajoElAgua : MonoBehaviour
         pesca = obby.GetComponent<RedDePesca>();
         // nadar para abajo no es caerse: la camara no se aleja (con el dash se acercaba y alejaba todo el tiempo)
         if (CameraFollow2D.Principal != null) CameraFollow2D.Principal.fallZoom = 1f;
+        // las rocas: el choque sigue solo a los bloques que esten pintados en el Tilemap
+        foreach (var roca in FindObjectsByType<CompositeCollider2D>(FindObjectsSortMode.None))
+        {
+            if (roca.TryGetComponent(out UnityEngine.Tilemaps.TilemapCollider2D bloques)) bloques.ProcessTilemapChanges();
+            roca.GenerateGeometry();
+        }
     }
 
     IEnumerator Start()
@@ -101,7 +107,7 @@ public class BajoElAgua : MonoBehaviour
         if (enredado) { anim.Inclinado = 0f; return; }
         float quiere = 0f;
         Vector2 v = obby.DireccionNado;   // lo que aprieta, no la velocidad: asi no tiembla al frenar o chocar
-        if ((vidas == null || !vidas.EstaMuerto) && v.sqrMagnitude > 0.05f)
+        if ((vidas == null || !vidas.EstaMuerto) && !obby.IsPushing && v.sqrMagnitude > 0.05f)   // empujando queda derecho
             quiere = Mathf.Clamp(Mathf.Atan2(v.y, Mathf.Abs(v.x)) * Mathf.Rad2Deg, -inclinacion, inclinacion);
         anim.Inclinado = Mathf.Lerp(anim.Inclinado, quiere, 1f - Mathf.Exp(-12f * Time.deltaTime));
     }

@@ -15,37 +15,20 @@ using UnityEngine;
 /// Setup: SpriteRenderer + Collider2D (Trigger) + Rigidbody2D (Kinematic solo) +
 /// este script. La deteccion de piso/pared usa el tamano real (bounds).
 /// </summary>
-public partial class EnemigoSierra : EnemigoBase
+public partial class EnemigoSierra : EnemigoDeEspada
 {
-    [Header("Animacion del sierrazo")]
-    public Anim attack;
+    public EnemigoSierra() { attackRange = 0.45f; }   // tenes que estar pegado
 
-    [Header("Movimiento")]
-    public float patrolSpeed = 1.5f;
-    public float chaseSpeed = 2.8f;
+    [Header("Solo la sierra")]
     [Tooltip("Bajada maxima que se anima a bajar CUANDO TE PERSIGUE (mas alta que la de patrulla, para que se tire a buscarte).")]
     public float chaseDropHeight = 6f;
     [Tooltip("Sonido al aterrizar. Vacio = el de fabrica.")]
     public AudioClip landSound;
 
-    [Header("Deteccion / ataque")]
-    [Tooltip("Distancia (radial) a la que detecta a Obby. Saltar no te saca del rango.")]
-    public float detectRange = 6f;
-    [Tooltip("Cuanto llega el golpe hacia ADELANTE, desde el borde del cuerpo. Bajo = tenes que estar pegado.")]
-    public float attackRange = 0.45f;
     [Tooltip("Cuanto llega el golpe hacia ARRIBA, para pegarle al que salta encima.")]
     public float attackUpReach = 0.6f;
-    public float attackCooldown = 1.2f;
-    [Tooltip("Tiempo de la anim antes de que el golpe pegue.")]
-    public float attackWindup = 0.3f;
     [Tooltip("Cuanto tiempo queda ACTIVO el golpe (seg). Con un solo instante lo esquivas caminando.")]
     public float attackActiveTime = 0.18f;
-    [Tooltip("Si Obby esta mas alto que esto (ej: colgado de una pared), no lo persigue ni gira debajo.")]
-    public float maxReachHeight = 2.5f;
-    [Tooltip("Al lanzar el sierrazo. Vacio = el de fabrica.")]
-    public AudioClip attackSound;
-    [Tooltip("Color con el que titila durante el amague del golpe (aviso para que el jugador esquive).")]
-    public Color attackWarnColor = new Color(1f, 0.45f, 0.45f, 1f);
 
     [Header("Sierra (romper obstaculos)")]
     [Tooltip("Hasta que distancia adelante detecta algo rompible para partirlo.")]
@@ -54,9 +37,7 @@ public partial class EnemigoSierra : EnemigoBase
     [Tooltip("Desde que altura del cuerpo cuenta el piedrazo (0 = pies, 1 = techo). Abajo esta la parte robotica, que es inmune; arriba va el soldado, que si se aturde.")]
     public float stunZoneFromHeight = 0.6f;
 
-    // --- estado propio (lo comun esta en EnemigoBase) ---
-    bool isAttacking;
-    float attackCdTimer;
+    // --- estado propio (lo comun esta en EnemigoBase, EnemigoDePelea y EnemigoDeEspada) ---
     bool persiguiendo;  // true mientras te esta cazando (baja de las plataformas)
 
     // embestida (la maneja PersecucionSierra): corre derecho sin frenar, cortando lo que encuentra
@@ -66,8 +47,6 @@ public partial class EnemigoSierra : EnemigoBase
     float golpeCd;      // para no pegarle a Obby en cada frame mientras lo pasa por encima
     bool sobrecargado;  // se frena, titila y tiembla hasta explotar (final de la persecucion)
 
-    protected override bool Atacando => isAttacking;
-    protected override void CortarAtaque() { isAttacking = false; sr.color = colorBase; }   // por si lo agarro en medio del amague
     protected override bool PuedeAturdirse => !sobrecargado;   // a punto de explotar ya no se aturde
     protected override string MuerteDeFabrica => "muerte_sierra";
 
@@ -117,7 +96,7 @@ public partial class EnemigoSierra : EnemigoBase
                 golpeCd = 0.4f;
                 tiempoCorte = Mathf.Max(tiempoCorte, 0.3f);
                 if (AlAtrapar != null) AlAtrapar();
-                else playerHealth.Hurt(transform.position);
+                else playerHealth.Hurt(transform.position, Muerte.Sierra);
             }
         }
         else if (!sobrecargado)
@@ -173,27 +152,13 @@ public partial class EnemigoSierra : EnemigoBase
             return;
         }
 
-        // patrulla: si adelante hay pared/precipicio/escalon alto -> FRENA y gira (pero SI baja colinas)
-        if (flipCd > 0f) flipCd -= Time.fixedDeltaTime;
-        if (!CanAdvance())
-        {
-            rb.linearVelocity = Vector2.zero;              // no avanza hacia el borde/pared
-            if (flipCd <= 0f) { Flip(); flipCd = 0.3f; }
-        }
-        else
-        {
-            rb.linearVelocity = new Vector2(dir * patrolSpeed, 0f);
-        }
+        Patrullar(patrolSpeed, 0.3f);
     }
 
-    // Atento = te ve ahora o te vio hace un momento (memoryTime). Sin esa memoria, donde te ve y
-    // te pierde a cada rato alternaba entre encararte y patrullar: giraba sin parar.
     void ActualizarAtencion()
     {
         if (giroCd > 0f) giroCd -= Time.fixedDeltaTime;
-        if (InRange(detectRange) && Reachable() && CanSeePlayer()) recuerdo = memoryTime;
-        else if (recuerdo > 0f) recuerdo -= Time.fixedDeltaTime;
-        persiguiendo = recuerdo > 0f;
+        persiguiendo = SeAcuerda(InRange(detectRange) && Reachable() && CanSeePlayer(), Time.fixedDeltaTime);
     }
 
     // ---------------- embestida (para la persecucion entre los arboles) ----------------
@@ -207,17 +172,11 @@ public partial class EnemigoSierra : EnemigoBase
     /// <summary>Durante una embestida: se llama cuando agarra a Obby con la sierra (lo pone PersecucionSierra).</summary>
     public System.Action AlAtrapar;
 
-    // Obby esta a una altura que el guerrero puede alcanzar (no colgado arriba de una pared)
-    bool Reachable()
-    {
-        if (player == null) return false;
-        return player.position.y - col.bounds.center.y <= maxReachHeight;
-    }
     // Linea de vision: a diferencia de los otros enemigos, a este NO lo tapan las rocas
     // ni nada rompible (las parte igual). Solo lo ciegan las paredes y el piso de verdad.
     protected override bool CanSeePlayer()
     {
-        if (player == null || PlayerRespawn.ObbyMuerto(player)) return false;   // muerto: ya no lo ataca
+        if (player == null || PlayerRespawn.ObbyMuerto(player) || Algas.LoTienen) return false;   // muerto o en las algas: no lo ataca
         Vector2 eye = col.bounds.center;
         Vector2 to = (Vector2)player.position - eye;
         LayerMask blockers = sightBlockers.value != 0 ? sightBlockers : groundLayer;
@@ -258,7 +217,7 @@ public partial class EnemigoSierra : EnemigoBase
         {
             if (!pego && playerHealth != null && PlayerEnCajaDeGolpe())
             {
-                playerHealth.Hurt(transform.position);
+                playerHealth.Hurt(transform.position, Muerte.Sierra);
                 pego = true;
             }
             tAtaque += Time.deltaTime;
@@ -279,12 +238,4 @@ public partial class EnemigoSierra : EnemigoBase
     // ---- contacto ----
     // NO hay dano por contacto: el guerrero lastima UNICAMENTE en el instante del
     // espadazo (ver AttackRoutine). Chocarlo o rozarle la espada no hace nada.
-
-    void OnDrawGizmosSelected()
-    {
-        Gizmos.color = new Color(1f, 0.5f, 0f, 0.3f);
-        Gizmos.DrawWireSphere(transform.position, detectRange);
-        Gizmos.color = new Color(1f, 0f, 0f, 0.5f);
-        Gizmos.DrawWireSphere(transform.position, attackRange);
-    }
 }

@@ -96,6 +96,8 @@ public class PlayerRespawn : MonoBehaviour
         cam = CameraFollow2D.Principal;
     }
 
+    void Start() { MuertesDeObby.Preparar(controller != null && controller.Nadando); }   // en Start: ahi ya se sabe si es un nivel de agua
+
     void Update()
     {
         // un pozo mata SIEMPRE, aunque este invulnerable por un golpe recien recibido
@@ -131,22 +133,27 @@ public class PlayerRespawn : MonoBehaviour
     /// <summary>Golpe de enemigo/bala: pierde una vida y vuelve al ultimo checkpoint.</summary>
     /// <summary>Golpe de enemigo, bala o pincho: pierde una vida pero SIGUE donde esta.</summary>
     /// Devuelve true si el golpe le saco una vida (false si lo esquivo: invulnerable, dash...).
-    public bool Hurt(Vector2 fromPos) { return Golpe(false); }
+    /// Agarrado por las algas no le pega nadie mas: ya le sacan una vida ellas.
+    /// 'como' = con que animacion muere si era la ultima vida.
+    public bool Hurt(Vector2 fromPos, Muerte como = Muerte.Normal) { conQueMurio = null; return !Algas.LoTienen && Golpe(false, como); }
 
     /// <summary>
     /// Golpe de pincho (fijo o que cae). Atraviesa el ratito a salvo que deja el golpe de un
     /// ENEMIGO: si un soldado te tira a los pinchos, te pinchan igual (y rebotas) en vez de
     /// quedarte parado encima. Dos enemigos a la vez si te siguen salvando.
     /// </summary>
-    public bool HurtPincho(Vector2 fromPos) { return Golpe(true); }
+    /// 'conQue' = el pincho: si lo mata, queda clavado en ese.
+    public bool HurtPincho(Vector2 fromPos, Muerte como = Muerte.Pincho, Transform conQue = null) { conQueMurio = conQue; return Golpe(true, como); }
 
-    bool Golpe(bool esPincho)
+    Transform conQueMurio;
+
+    bool Golpe(bool esPincho, Muerte como)
     {
         if (dying || festejando) return false;
         if (invulnerable && !(esPincho && invulPorEnemigo)) return false;
         if (controller != null && controller.IsDashInvulnerable) return false; // en el dash (y un instante despues) esquiva todo
 
-        LoseLife(false);   // un golpe NO te manda al checkpoint
+        LoseLife(false, como);   // un golpe NO te manda al checkpoint
         invulPorEnemigo = !esPincho;   // despues de un pincho no lo atraviesa nada
         return true;
     }
@@ -155,31 +162,29 @@ public class PlayerRespawn : MonoBehaviour
     /// Muerte directa, tenga las vidas que tenga: muere y el nivel entero arranca de nuevo.
     /// Lo usa la persecucion de la sierra cuando lo agarra.
     /// </summary>
-    public void Morir()
+    public void Morir(Muerte como = Muerte.Normal)
     {
         if (dying || festejando) return;
         lives = 0;
-        if (anim != null) anim.DamageFlash();
-        StartCoroutine(DeathRoutine());
+        EmpezarMuerte(como);
     }
 
     /// <summary>Caida al vacio: pierde una vida y vuelve al checkpoint (no podes quedarte en el pozo).</summary>
     public void Respawn()
     {
         if (dying || festejando) return;   // la invulnerabilidad del golpe no salva de un pozo
-        LoseLife(true);
+        LoseLife(true, Muerte.Normal);
     }
 
-    void LoseLife(bool teleport)
+    void LoseLife(bool teleport, Muerte como)
     {
         lives--;
-        if (anim != null) anim.DamageFlash(); // parpadeo rojo
-
         if (lives <= 0)
         {
-            StartCoroutine(DeathRoutine()); // sin vidas -> muere y vuelve al checkpoint
+            EmpezarMuerte(como); // sin vidas -> muere y vuelve al checkpoint
             return;
         }
+        if (anim != null) anim.DamageFlash(); // parpadeo rojo
 
         // todavia le quedan vidas
         if (cam != null) cam.Shake();
@@ -187,6 +192,15 @@ public class PlayerRespawn : MonoBehaviour
 
         if (teleport) StartCoroutine(TeleportRoutine()); // se cayo al vacio
         else EmpezarInvuln();                            // golpe: sigue donde esta
+    }
+
+    // Abajo del agua siempre muere como un globo, salvo que lo maten las algas o lo aplaste una roca (o el moai). Con animacion propia no se pone rojo: taparia el dibujo.
+    void EmpezarMuerte(Muerte como)
+    {
+        if (controller != null && controller.Nadando && como != Muerte.Algas && como != Muerte.Chato) como = Muerte.Globo;
+        if (!MuertesDeObby.Tiene(como)) como = Muerte.Normal;
+        if (anim != null && como == Muerte.Normal) anim.DamageFlash();
+        StartCoroutine(DeathRoutine(como));
     }
 
     // Caida al vacio: reaparece en el checkpoint + invulnerable un rato.
@@ -235,9 +249,10 @@ public class PlayerRespawn : MonoBehaviour
     // Perdio las 3 vidas: muere, fundido a negro y el nivel ARRANCA DE NUEVO desde el principio
     // (todo como al entrar: enemigos, rocas, checkpoints). Volver al ultimo checkpoint es solo
     // cuando se cae a un pozo teniendo vidas de sobra.
-    IEnumerator DeathRoutine()
+    IEnumerator DeathRoutine(Muerte como)
     {
         dying = true;
+        if (AudioManager.Instance != null) AudioManager.Instance.StopMusic(0.7f);   // al volver arranca de cero (la del jefe, recien al pelear)
         CortarInvuln();   // si estaba titilando, que la muerte se vea entera
         rb.linearVelocity = Vector2.zero;
         if (controller != null) controller.enabled = false;
@@ -247,12 +262,15 @@ public class PlayerRespawn : MonoBehaviour
         // el cuerpo solo cae derecho: nada lo empuja ni lo hace deslizar para los costados
         var trabasVivo = rb.constraints;
         rb.constraints = trabasVivo | RigidbodyConstraints2D.FreezePositionX;
-        if (anim != null) anim.PlayDeath();
+        if (anim != null && como == Muerte.Normal) anim.PlayDeath();
         if (cam != null) { cam.Shake(0.4f, 0.25f); cam.Acercar(); } // temblor mas fuerte y se acerca
-        if (deathSound != null && AudioManager.Instance != null)
-            AudioManager.Instance.PlaySFX(deathSound);
-
-        yield return new WaitForSeconds(deathDelay); // se queda muerto un rato (anim congelada)
+        if (como == Muerte.Normal)
+        {
+            if (deathSound != null && AudioManager.Instance != null)
+                AudioManager.Instance.PlaySFX(deathSound);
+            yield return new WaitForSeconds(deathDelay); // se queda muerto un rato (anim congelada)
+        }
+        else yield return MuertesDeObby.Mostrar(como, anim, rb, conQueMurio);
 
         if (ScreenFader.Instance != null)
             yield return ScreenFader.Instance.FadeOut(fadeDuration);
@@ -286,6 +304,7 @@ public class PlayerRespawn : MonoBehaviour
         // revive en el ultimo checkpoint con las vidas llenas, como antes
         if (!vuelveAlAncla) Debug.LogWarning("PlayerRespawn: la escena no esta en File > Build Profiles > Scene List; no se puede reiniciar el nivel.");
         lives = maxLives;
+        rb.simulated = true;
         rb.gravityScale = 0f;   // la gravedad vuelve a manejarla el control
         rb.constraints = trabasVivo;
         if (controller != null) controller.enabled = true;
@@ -295,6 +314,9 @@ public class PlayerRespawn : MonoBehaviour
 
         if (ScreenFader.Instance != null)
             yield return ScreenFader.Instance.FadeIn(fadeDuration);
+
+        var musica = FindFirstObjectByType<SceneMusic>();
+        if (musica != null) musica.Arrancar();
 
         dying = false;
         EmpezarInvuln();

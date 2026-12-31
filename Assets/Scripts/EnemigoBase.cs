@@ -3,10 +3,15 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// Lo que tienen en comun los soldados (Enemy = tirador/minero, WarriorEnemy = guerrero,
-/// EnemigoSierra = sierra): animacion, alerta, susto, stun, muerte, reaparecer en el checkpoint,
-/// y caminar por el piso (ver EnemigoBase.Sensores.cs). Cada uno agrega su forma de pelear.
-/// No va en ningun objeto: es la base de esos tres scripts.
+/// Lo que tienen en comun TODOS los soldados: animacion, alerta, memoria, susto, piedrazo, stun, muerte, reaparecer
+/// en el checkpoint, y caminar por el piso (ver EnemigoBase.Sensores.cs). Lo que se agrega aca lo tienen todos.
+/// Quien hereda de quien:
+///   EnemigoBase
+///     Enemy (tirador y minero)
+///     EnemigoDePelea (persiguen y pegan)
+///       EnemigoDeAgua (soldado del agua y camarones)
+///       EnemigoDeEspada (en el piso): WarriorEnemy (guerrero) y EnemigoSierra
+/// No va en ningun objeto.
 /// </summary>
 [RequireComponent(typeof(Rigidbody2D))]
 [RequireComponent(typeof(Collider2D))]
@@ -23,6 +28,11 @@ public abstract partial class EnemigoBase : MonoBehaviour, IStunnable
     public Anim stun;
     [Tooltip("Se levanta despues del stun (una vez).")]
     public Anim stunRecover;
+
+    [Tooltip("Mientras algo se lo lleva puesto (una roca que se hunde). Vacio = el de aturdido, quieto.")]
+    public Anim bajoLaRoca;
+    [Tooltip("En esos dibujos, donde esta la parte de arriba de la cabeza, desde el eje: ahi apoya la roca.")]
+    public Vector2 cabezaBajoLaRoca;
 
     [Header("Orientacion")]
     [Tooltip("Destildar si el dibujo mira a la IZQUIERDA por defecto.")]
@@ -112,8 +122,13 @@ public abstract partial class EnemigoBase : MonoBehaviour, IStunnable
     protected abstract bool Atacando { get; }
     /// <summary>Corta el ataque que estaba haciendo (susto, stun, muerte, reaparecer).</summary>
     protected abstract void CortarAtaque();
-    /// <summary>La piedra de Obby: cada uno reacciona distinto.</summary>
-    public abstract void HitByRock(Vector2 fromPos);
+    /// <summary>La piedra de Obby: destello y queda aturdido, sin moverlo (para no trabarlo contra paredes o bordes).</summary>
+    public virtual void HitByRock(Vector2 fromPos)
+    {
+        if (hitFX != null) hitFX.Flash();
+        Sonidos.PlayEn(stunSound, transform.position, Sonidos.EnPantalla);
+        StunDeGolpe(fromPos);
+    }
     /// <summary>Lo propio de cada uno que se vuelve a cero al reaparecer.</summary>
     protected virtual void ReiniciarEstado() { }
     /// <summary>Lo propio de cada uno al empezar a morir.</summary>
@@ -209,6 +224,17 @@ public abstract partial class EnemigoBase : MonoBehaviour, IStunnable
         avisado = detecta;
     }
 
+    /// <summary>
+    /// Atento = te ve ahora o te vio hace un momento (memoryTime). Sin esa memoria, donde te ve y te pierde a cada
+    /// rato alternaba entre encararte y patrullar: giraba sin parar.
+    /// </summary>
+    protected bool SeAcuerda(bool teVe, float dt)
+    {
+        if (teVe) recuerdo = memoryTime;
+        else if (recuerdo > 0f) recuerdo -= dt;
+        return recuerdo > 0f;
+    }
+
     // Obby dentro de un rango radial (saltar no lo saca del rango)
     protected bool InRange(float range)
     {
@@ -216,10 +242,10 @@ public abstract partial class EnemigoBase : MonoBehaviour, IStunnable
         return ((Vector2)player.position - (Vector2)col.bounds.center).sqrMagnitude <= range * range;
     }
 
-    // Linea de vision libre hasta Obby (una estructura en el medio lo tapa). Muerto: ya no lo ve.
+    // Linea de vision libre hasta Obby (una estructura en el medio lo tapa). Muerto o agarrado por las algas: no lo ve.
     protected virtual bool CanSeePlayer()
     {
-        if (player == null || PlayerRespawn.ObbyMuerto(player)) return false;
+        if (player == null || PlayerRespawn.ObbyMuerto(player) || Algas.LoTienen) return false;
         Vector2 eye = col.bounds.center;
         Vector2 to = (Vector2)player.position - eye;
         LayerMask blockers = sightBlockers.value != 0 ? sightBlockers : groundLayer;
@@ -303,7 +329,38 @@ public abstract partial class EnemigoBase : MonoBehaviour, IStunnable
     {
         if (muerto) return;
         EmpezarMuerte();
-        SetAnim(stun);
+        SetAnim(Tiene(bajoLaRoca) ? bajoLaRoca : stun);
+    }
+
+    /// <summary>
+    /// Mientras se lo lleva una roca ('t' = segundos desde que lo agarro): los dos primeros cuadros son el aplaston y los
+    /// demas se repiten. 'debajo' = la parte de abajo de la roca: le queda la cabeza justo ahi. Se llama en cada paso.
+    /// </summary>
+    public void BajoLaRoca(Vector2 debajo, float t)
+    {
+        if (!muerto) return;
+        Vector2 cabeza;
+        if (Tiene(bajoLaRoca) && bajoLaRoca.frames.Length > 2)
+        {
+            const float Aplaston = 0.14f;
+            int n = bajoLaRoca.frames.Length - 2;
+            sr.sprite = bajoLaRoca.frames[t < Aplaston ? Mathf.Min(1, (int)(t / Aplaston * 2f)) : 2 + (int)((t - Aplaston) * bajoLaRoca.fps) % n];
+            transform.rotation = Quaternion.Euler(0f, 0f, t < Aplaston ? 0f : Mathf.Sin(t * 15f) * 4f);
+            cabeza = transform.TransformPoint(cabezaBajoLaRoca);
+        }
+        else cabeza = (Vector2)transform.TransformPoint(col.offset) + Vector2.up * (sr.bounds.extents.y * 0.6f);   // sin dibujo propio, mas o menos
+        Vector2 falta = debajo - cabeza;
+        // el primer instante se acomoda (la roca lo pudo tocar de costado); despues va pegado
+        transform.position += (Vector3)(t < 0.08f ? falta * Mathf.Clamp01(0.35f + t * 8f) : falta);
+    }
+
+    /// <summary>El que ya venia llevado (LlevarPuesto) se deshace en pixeles en el lugar.</summary>
+    public void DeshacerseYa()
+    {
+        if (!gameObject.activeSelf) return;
+        Sonidos.PlayEn(deathSound, MuerteDeFabrica, transform.position, Sonidos.EnPantalla);
+        EnemigoFX.Pixelar(sr, hitFX != null ? hitFX.NormalMaterial : null);
+        Desaparecer();
     }
 
     // Se apaga en vez de destruirse: asi puede volver si PlayerRespawn repone a los enemigos.

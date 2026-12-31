@@ -26,6 +26,8 @@ public partial class RedDePesca : MonoBehaviour
     public float recarga = 10f;
     [Tooltip("Segundos que queda atrapado el enemigo.")]
     public float segundosAtrapado = 4f;
+    [Tooltip("Segundos que Obby lo puede llevar agarrado. Si no lo tira antes, rompe la red y se escapa.")]
+    public float segundosLlevandolo = 5f;
     public float velocidad = 12f;
     [Tooltip("Hasta donde llega, en unidades.")]
     public float alcance = 8f;

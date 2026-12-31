@@ -2,7 +2,8 @@ using UnityEngine;
 
 // Parte de EnemigoDeAgua: ATRAPADO EN LA RED DE OBBY.
 // - Suelto adentro de la red: se hunde despacio, forcejea y a los segundos la rompe.
-// - Obby lo agarra (Agarrar) y lo lleva como una bolsa (Llevar): mientras tanto la red no se rompe.
+// - Obby lo agarra (Agarrar) y lo lleva como una bolsa (Llevar) por unos segundos: forcejea cada vez mas y, si no lo tira
+//   antes, rompe la red y se escapa solo.
 // - Obby lo tira (Lanzar): sale dando vueltas, y al enemigo que choca lo deja aturdido. Contra una pared rebota, y las algas las rompe.
 //   Cuando pierde fuerza sigue en la red lo que le quedaba, y Obby lo puede volver a agarrar.
 public partial class EnemigoDeAgua
@@ -14,6 +15,7 @@ public partial class EnemigoDeAgua
     RedCerrada red;         // != null: atrapado en la red de Obby
     float redHasta;
     float leQueda;          // segundos de red que le quedaban cuando Obby lo agarro
+    float seEscapaEn;       // llevado: cuando la rompe (no se renueva si lo tira y lo vuelve a agarrar)
     float redAlto;
     bool llevado, tirado;
     float sentido = 1f;     // tirado: para que lado da vueltas
@@ -32,6 +34,7 @@ public partial class EnemigoDeAgua
         red = RedCerrada.Envolver(sr, col.bounds.center, arma.cerrada, redAlto, hitFX != null ? hitFX.NormalMaterial : null);
         redHasta = Time.time + arma.segundosAtrapado;
         armaRed = arma;
+        seEscapaEn = 0f;
         Atrapados.Add(this);
         Sonidos.PlayEn(arma.atrapa, "red_atrapa", transform.position, Sonidos.EnPantalla);
         return true;
@@ -41,13 +44,33 @@ public partial class EnemigoDeAgua
     void EnLaRed()
     {
         if (red == null) return;
-        if (llevado || tirado) { red.Forcejeo = llevado ? 0.35f : 0f; return; }   // no la puede romper
+        if (tirado) { red.Forcejeo = 0f; return; }
+        if (llevado)
+        {
+            float falta = seEscapaEn - Time.time;
+            red.Forcejeo = Mathf.Max(0.35f, 1.3f - falta * 0.5f);   // los ultimos dos segundos se sacude fuerte: avisa
+            if (falta <= 0f) Escaparse();
+            return;
+        }
         red.Forcejeo = Mathf.Clamp01(1f - (redHasta - Time.time) / 2f);
         if (isStunned) return;
         red.Romper(armaRed != null ? armaRed.seRompe : null);
         red = null;
         Atrapados.Remove(this);
         cd = Mathf.Max(cd, 0.6f);
+    }
+
+    // Se le acabo el tiempo a Obby: rompe la red en su mano. Queda mareado un instante y vuelve a pelear.
+    void Escaparse()
+    {
+        red.Romper(armaRed != null ? armaRed.seRompe : null);
+        red = null;
+        Atrapados.Remove(this);
+        llevado = false;
+        giro = 0f;
+        transform.rotation = Quaternion.identity;
+        cd = Mathf.Max(cd, 1.2f);
+        Stun(0.5f);
     }
 
     void SacarRed()
@@ -77,6 +100,8 @@ public partial class EnemigoDeAgua
     {
         if (!SePuedeAgarrar) return;
         leQueda = Mathf.Max(redHasta - Time.time, MinimoEnLaRed);
+        float tope = armaRed != null ? armaRed.segundosLlevandolo : 5f;
+        seEscapaEn = seEscapaEn <= 0f ? Time.time + tope : Mathf.Max(seEscapaEn, Time.time + MinimoEnLaRed);
         StopAllCoroutines();   // el reloj del aturdido se para (sigue aturdido)
         CortarAtaque();
         llevado = true;

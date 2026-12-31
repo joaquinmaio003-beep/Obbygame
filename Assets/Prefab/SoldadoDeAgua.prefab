@@ -285,6 +285,20 @@ MonoBehaviour:
   memoryTime: 1
   sleepDistance: 25
   defaultStunTime: 4
+  bajoLaRoca:
+    frames:
+    - {fileID: 21300000, guid: 26a6f003ba54f22d965b6d6a0cf4ef35, type: 3}
+    - {fileID: 21300000, guid: 5de7e2163f73790dee24281c22bc9d14, type: 3}
+    - {fileID: 21300000, guid: f722cb9b5a98c4003e0732954b5fae46, type: 3}
+    - {fileID: 21300000, guid: 0a65ae8c984a26d9b50e36ba95b4c6af, type: 3}
+    - {fileID: 21300000, guid: 4a7389cb1a54ac268c2b10a4a0aff58c, type: 3}
+    - {fileID: 21300000, guid: 0647f11fea41043a93583d3fad0f06a3, type: 3}
+    - {fileID: 21300000, guid: bdf43a5efef455637183c626a4566758, type: 3}
+    - {fileID: 21300000, guid: 897dfd774fb5b4d46f608271a2942d67, type: 3}
+    - {fileID: 21300000, guid: 6e430e98c914c6108d88a16305df55c3, type: 3}
+    - {fileID: 21300000, guid: 15a037bffd78ccdec7d35f4c8977de68, type: 3}
+    fps: 13
+  cabezaBajoLaRoca: {x: -0.3125, y: 0.453}
   alertIcon: {fileID: 8900100000000020005}
   stunSound: {fileID: 8300000, guid: db77372df5e459b4ea3f83317b3d266d, type: 3}
   deathSound: {fileID: 8300000, guid: 5fa84670c53330a45b2eec0907100abc, type: 3}

@@ -2,10 +2,11 @@ using UnityEngine;
 
 /// <summary>
 /// PECES DEL FONDO: un cardumen (o un pez solo) que cruza la pantalla nadando por detras del nivel, espera un
-/// rato y vuelve a pasar a otra altura. Es solo decoracion. Aparecen al darle Play: en la escena no se ven.
+/// rato y vuelve a pasar a otra altura. El que tiene dibujos en 'Muerde' (el tiburoncito y el naranja) se come a los chiquitos.
+/// Es solo decoracion. Aparecen al darle Play: en la escena no se ven.
 /// </summary>
 [DefaultExecutionOrder(110)]   // despues de la camara
-public class PecesDelFondo : MonoBehaviour
+public partial class PecesDelFondo : MonoBehaviour
 {
     public Sprite[] nada;
     [Tooltip("Opcional: cada tanto hace esto mientras pasa (el pez grande muerde).")]
@@ -25,7 +26,7 @@ public class PecesDelFondo : MonoBehaviour
     [Tooltip("Tildado: al empezar el nivel ya se los ve.")]
     public bool empiezaALaVista = true;
 
-    class Pez { public SpriteRenderer sr; public Vector2 lugar; public float fase, muerdeEn; }
+    class Pez { public SpriteRenderer sr; public Vector2 lugar, corrido; public float fase, muerdeEn; public bool comido; }
 
     Camera cam;
     Pez[] peces;
@@ -47,7 +48,7 @@ public class PecesDelFondo : MonoBehaviour
             peces[i] = new Pez { sr = sr };
         }
         Salir();
-        if (empiezaALaVista) x = Random.Range(-6f, 6f);
+        if (empiezaALaVista) { x = Random.Range(-6f, 6f); foreach (var p in peces) Poner(p); }
         else { espera = Random.Range(esperaMin, esperaMax); Mostrar(false); }
     }
 
@@ -56,8 +57,9 @@ public class PecesDelFondo : MonoBehaviour
     void Salir()
     {
         dir = Random.value < 0.5f ? -1 : 1;
-        x = -dir * Limite;
         y = Random.Range(alturaMin, alturaMax);
+        if (Cazador) SalirACazar();   // de frente al cardumen que haya
+        x = -dir * Limite;
         for (int i = 0; i < peces.Length; i++)
         {
             var p = peces[i];
@@ -65,10 +67,19 @@ public class PecesDelFondo : MonoBehaviour
             float k = peces.Length > 1 ? i / (peces.Length - 1f) * 2f - 1f : 0f;
             p.lugar = new Vector2(k * separados.x + Random.Range(-0.4f, 0.4f), Random.Range(-separados.y, separados.y));
             p.fase = Random.Range(0f, 10f);
+            p.corrido = Vector2.zero;
+            p.comido = false;
             p.muerdeEn = Time.time + Random.Range(2f, 4f);
             p.sr.flipX = dir < 0;
+            Poner(p);
         }
         Mostrar(true);
+    }
+
+    void Poner(Pez p)
+    {
+        p.sr.transform.position = new Vector3(cam.transform.position.x + x + p.lugar.x + p.corrido.x,
+                                              y + p.lugar.y + p.corrido.y + Mathf.Sin((Time.time + p.fase) * 1.3f) * 0.18f, Cazador ? Adelante : 0f);
     }
 
     void Mostrar(bool si) { foreach (var p in peces) p.sr.enabled = si; }
@@ -82,11 +93,12 @@ public class PecesDelFondo : MonoBehaviour
         if (espera > 0f)
         {
             espera -= Time.deltaTime;
-            if (espera <= 0f) Salir();
-            else return;
+            if (espera > 0f || EsperaPresas()) return;
+            Salir();
         }
 
-        x += dir * velocidad * Time.deltaTime - corrio * (1f - paralaje);
+        float apuro = Cazador ? Cazar() : Asustarse();
+        x += dir * velocidad * apuro * Time.deltaTime - corrio * (1f - paralaje);
         if (Mathf.Abs(x) > Limite + 0.5f)
         {
             espera = Mathf.Max(0.01f, Random.Range(esperaMin, esperaMax));
@@ -97,8 +109,9 @@ public class PecesDelFondo : MonoBehaviour
         foreach (var p in peces)
         {
             float t = Time.time + p.fase;
-            p.sr.transform.position = new Vector3(c.x + x + p.lugar.x, y + p.lugar.y + Mathf.Sin(t * 1.3f) * 0.18f, 0f);
+            Poner(p);
 
+            if (Mordiendo) { p.sr.sprite = muerde[Mathf.Min(muerde.Length - 1, CuadroMordida)]; continue; }
             float mordiendo = Time.time - p.muerdeEn;
             if (muerde != null && muerde.Length > 0 && mordiendo >= 0f)
             {

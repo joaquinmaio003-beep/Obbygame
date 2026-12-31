@@ -14,7 +14,25 @@ public partial class PlayerController2D
     public float swimDeceleration = 28f;
 
     /// <summary>Esta abajo del agua: nada en vez de caminar y saltar.</summary>
-    public bool Nadando { get; set; }
+    public bool Nadando
+    {
+        get => nadando;
+        set { if (nadando != value) { nadando = value; CuerpoDeNado(value); } }
+    }
+    bool nadando;
+
+    // Nadando va acostado: es mas ancho que parado. Con el cuerpo finito de caminar, al girar pegado a una piedra se le
+    // metia medio dibujo adentro. El dibujo va centrado en este cuerpo (ver PlayerAnimator.CorridoNadando).
+    static readonly Vector2 TamanoNadando = new Vector2(0.84f, 0.76f), CentroNadando = new Vector2(0f, 0.02f);
+    Vector2 tamanoParado, centroParado;
+
+    void CuerpoDeNado(bool nada)
+    {
+        if (!TryGetComponent(out BoxCollider2D caja)) return;
+        if (nada) { tamanoParado = caja.size; centroParado = caja.offset; }
+        caja.size = nada ? TamanoNadando : tamanoParado;
+        caja.offset = nada ? CentroNadando : centroParado;
+    }
     /// <summary>Piloto automatico nadando: para arriba (1) o para abajo (-1). Va junto con MoverSolo.</summary>
     public float MoverSoloY { get; set; }
 
@@ -65,5 +83,8 @@ public partial class PlayerController2D
             vel = Vector2.MoveTowards(vel, nadoInput * swimSpeed, cambio * Time.fixedDeltaTime);
         }
         rb.linearVelocity = vel;
+
+        // empujando un moai: nadando de costado contra el (lo mueve PushableBox, igual que a la roca de tierra)
+        if (empujonTimer <= 0f && Mathf.Abs(nadoInput.x) > 0.1f) isPushing = BoxAhead(nadoInput.x > 0f ? 1 : -1);
     }
 }

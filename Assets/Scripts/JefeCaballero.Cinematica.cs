@@ -87,12 +87,10 @@ public partial class JefeCaballero
     }
 
     // ---------------- saltear la cinematica ----------------
-    // La primera vez se ve entera. Si moris y el nivel vuelve a empezar, abajo a la derecha aparece
+    // La primera vez se ve entera. Desde la segunda, abajo a la derecha aparece
     // "ESPACIO: SALTAR CINEMATICA" y con espacio (o el boton de saltar del joystick) se saltea.
 
-    static bool s_cinematicaVista;   // sobrevive al reinicio del nivel (no al cerrar el juego)
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void OlvidarCinematica() { s_cinematicaVista = false; }
+    const string Entrada = "entrada del jefe";   // queda anotado aunque se cierre el juego (SaltoDeCinematicas)
 
     bool cinematicaArranco, cinematicaTermino;
     Vector2 entradaCinematica;
@@ -100,10 +98,10 @@ public partial class JefeCaballero
 
     IEnumerator CinematicaSalteable()
     {
-        if (!s_cinematicaVista)
+        if (!SaltoDeCinematicas.YaVista(Entrada))
         {
             yield return Cinematica();
-            s_cinematicaVista = true;
+            SaltoDeCinematicas.AnotarVista(Entrada);
             yield break;
         }
 

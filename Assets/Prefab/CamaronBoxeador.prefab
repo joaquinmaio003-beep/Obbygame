@@ -261,6 +261,20 @@ MonoBehaviour:
   memoryTime: 1
   sleepDistance: 25
   defaultStunTime: 4
+  bajoLaRoca:
+    frames:
+    - {fileID: 21300000, guid: 5ae98fc18993a6f9cc8e150da0153884, type: 3}
+    - {fileID: 21300000, guid: 5e646aa5ff03c182c06a977b8471430e, type: 3}
+    - {fileID: 21300000, guid: 59e8eaf1ea04a881ed17f393401c8dc8, type: 3}
+    - {fileID: 21300000, guid: a68b05dc7863d84f123814067a1bbb68, type: 3}
+    - {fileID: 21300000, guid: d8d8f73401256b329fe013bef1ac841a, type: 3}
+    - {fileID: 21300000, guid: 616e51a64eaea5efe8a1a14ea6374200, type: 3}
+    - {fileID: 21300000, guid: c2ab71ecc4702e1c97d0e75ed498f025, type: 3}
+    - {fileID: 21300000, guid: 0bd6fcfc5a6c6fb2f3f4dae96f699542, type: 3}
+    - {fileID: 21300000, guid: 1772a0b034b5d43963540e2cb28c2c4c, type: 3}
+    - {fileID: 21300000, guid: 66888f0634bb3ba4987cf749e9a96451, type: 3}
+    fps: 13
+  cabezaBajoLaRoca: {x: -0.672, y: 0.781}
   alertIcon: {fileID: 8900100000000030005}
   stunSound: {fileID: 8300000, guid: db77372df5e459b4ea3f83317b3d266d, type: 3}
   deathSound: {fileID: 8300000, guid: 5fa84670c53330a45b2eec0907100abc, type: 3}
@@ -301,6 +315,9 @@ MonoBehaviour:
   patrolSpeed: 1.1
   chaseSpeed: 3
   patrullaDistancia: 3
+  espacioCostado: 1.7
+  espacioArriba: 1
+  espacioAbajo: 1.6
   projectilePrefab: {fileID: 0}
   bocaDelArma: {x: 0.5, y: 0.42}
   distanciaComoda: {x: 4.5, y: 6.5}

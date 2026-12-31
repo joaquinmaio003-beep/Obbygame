@@ -96,7 +96,8 @@ public class PlayerDustFX : MonoBehaviour
         wasGrounded = grounded;
 
         // --- dash: bocanada al arrancar + estela mientras dura ---
-        if (dustOnDash && dashing)
+        if (dustOnDash && wasDashing && !dashing && grounded && Mathf.Abs(player.MoveInput) < 0.1f) FrenadaDash();
+        if (dustOnDash && dashing && !player.Nadando)   // abajo del agua son burbujas (PlayerAnimator.Dash)
         {
             if (!wasDashing) EstelaDash();       // arranque
             if (dashTrailInterval > 0f)
@@ -157,6 +158,14 @@ public class PlayerDustFX : MonoBehaviour
             float sep = Random.Range(-0.1f, 0.1f);
             Lanzar(pie + new Vector2(sep, Random.Range(0f, 0.2f)), -player.Facing, 1.2f);
         }
+    }
+
+    // Clava los talones al terminar el dash: nubes hacia adelante.
+    void FrenadaDash()
+    {
+        Vector2 pie = PiePos() + new Vector2(player.Facing * 0.35f, 0f);
+        for (int i = 0; i < dashPuffCount + 1; i++)
+            Lanzar(pie + new Vector2(Random.Range(-0.1f, 0.15f), Random.Range(0f, 0.1f)), player.Facing, 1.6f, 1.2f);
     }
 
     // ---- pool de nubecitas ----
