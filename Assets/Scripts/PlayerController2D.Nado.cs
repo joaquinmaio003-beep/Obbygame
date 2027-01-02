@@ -39,6 +39,9 @@ public partial class PlayerController2D
     /// <summary>Para donde esta nadando (lo que aprieta el jugador, o el piloto automatico).</summary>
     public Vector2 DireccionNado => nadoInput;
 
+    /// <summary>Lleva algo pesado: se va para abajo a esta velocidad mientras no nade para arriba. 0 = nada normal.</summary>
+    public float Hundimiento { get; set; }
+
     Vector2 nadoInput, dashNado;
 
     void LeerNado(Vector2 direccion, bool conControl)
@@ -80,7 +83,7 @@ public partial class PlayerController2D
         else
         {
             float cambio = nadoInput.sqrMagnitude > 0.01f ? swimAcceleration : swimDeceleration;
-            vel = Vector2.MoveTowards(vel, nadoInput * swimSpeed, cambio * Time.fixedDeltaTime);
+            vel = Vector2.MoveTowards(vel, nadoInput * swimSpeed + Vector2.down * Hundimiento, cambio * Time.fixedDeltaTime);
         }
         rb.linearVelocity = vel;
 

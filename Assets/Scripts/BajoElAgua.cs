@@ -104,7 +104,7 @@ public class BajoElAgua : MonoBehaviour
     void LateUpdate()
     {
         if (anim == null) return;
-        if (enredado) { anim.Inclinado = 0f; return; }
+        if (enredado || anim.DeFrente) { anim.Inclinado = 0f; return; }   // con un dibujo fijo (tirando de una palanca) va derecho: si no, la palanca se torcia y se metia en el piso
         float quiere = 0f;
         Vector2 v = obby.DireccionNado;   // lo que aprieta, no la velocidad: asi no tiembla al frenar o chocar
         if ((vidas == null || !vidas.EstaMuerto) && !obby.IsPushing && v.sqrMagnitude > 0.05f)   // empujando queda derecho

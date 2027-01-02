@@ -2,7 +2,7 @@ using System.Collections;
 using UnityEngine;
 
 /// <summary>Que lo mato: cada una tiene su animacion. Normal = la explosion de siempre.</summary>
-public enum Muerte { Normal, Sierra, Chato, Globo, Pincho, Dinamita, Taladro, Cartel, Algas, Clavado }
+public enum Muerte { Normal, Sierra, Chato, Globo, Pincho, Dinamita, Taladro, Cartel, Algas, Clavado, Comido }
 
 /// <summary>
 /// LAS MUERTES DE OBBY segun que lo mato. Los dibujos estan en Resources/Dibujos/muerte_*. En todas lo ultimo que se

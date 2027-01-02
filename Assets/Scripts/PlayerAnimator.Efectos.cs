@@ -159,6 +159,7 @@ public partial class PlayerAnimator
         arrimado = Mathf.MoveTowards(arrimado, hastaLaPared, 6f * Time.deltaTime);
         float nado = CorridoNadando;
         visual.localPosition = new Vector3(arrimado + nado, pie * (1f - escalaVisual.y) - (isDead ? bajaMuerto : 0f), 0f);
+        if (Sacudida != Vector2.zero) visual.localPosition += new Vector3(Sacudida.x * Mathf.Sign(transform.lossyScale.x), Sacudida.y, 0f);
 
         // rodando (cinematica del tren): gira sobre el centro del cuerpo, que esta un poco mas abajo del dibujo
         if (Giro == 0f && Inclinado == 0f && visual.localRotation == Quaternion.identity) return;
@@ -170,6 +171,9 @@ public partial class PlayerAnimator
 
     /// <summary>Grados que esta girado el dibujo de Obby (rodando). 0 = parado. Solo se ve: no gira el cuerpo.</summary>
     public float Giro { get; set; }
+
+    /// <summary>Cuanto esta corrido el dibujo por un golpe (el barco hundido), en unidades. Solo se ve: no mueve el cuerpo.</summary>
+    public Vector2 Sacudida { get; set; }
 
     /// <summary>Grados que tiene la cabeza para arriba (positivo) o para abajo (negativo), mire para el lado que mire. Nadando.</summary>
     public float Inclinado { get; set; }

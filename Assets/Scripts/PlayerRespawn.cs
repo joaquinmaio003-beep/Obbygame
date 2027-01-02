@@ -197,8 +197,8 @@ public class PlayerRespawn : MonoBehaviour
     // Abajo del agua siempre muere como un globo, salvo que lo maten las algas o lo aplaste una roca (o el moai). Con animacion propia no se pone rojo: taparia el dibujo.
     void EmpezarMuerte(Muerte como)
     {
-        if (controller != null && controller.Nadando && como != Muerte.Algas && como != Muerte.Chato) como = Muerte.Globo;
-        if (!MuertesDeObby.Tiene(como)) como = Muerte.Normal;
+        if (controller != null && controller.Nadando && como != Muerte.Algas && como != Muerte.Chato && como != Muerte.Comido) como = Muerte.Globo;
+        if (como != Muerte.Comido && !MuertesDeObby.Tiene(como)) como = Muerte.Normal;
         if (anim != null && como == Muerte.Normal) anim.DamageFlash();
         StartCoroutine(DeathRoutine(como));
     }
@@ -269,6 +269,12 @@ public class PlayerRespawn : MonoBehaviour
             if (deathSound != null && AudioManager.Instance != null)
                 AudioManager.Instance.PlaySFX(deathSound);
             yield return new WaitForSeconds(deathDelay); // se queda muerto un rato (anim congelada)
+        }
+        else if (como == Muerte.Comido)   // se lo trago el pez (nivel 11): no queda nada que mostrar
+        {
+            if (anim != null) anim.SetVisible(false);
+            rb.simulated = false;
+            yield return new WaitForSeconds(1.2f);
         }
         else yield return MuertesDeObby.Mostrar(como, anim, rb, conQueMurio);
 

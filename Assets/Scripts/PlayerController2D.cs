@@ -158,7 +158,8 @@ public partial class PlayerController2D : MonoBehaviour
     public string Cinematica { get; private set; }
     static bool EsCinematica(object quien) =>
         quien is LlegaEnParacaidas || quien is Emboscada || (quien is PersecucionSierra p && !p.Atrapando) || quien is JefeCaballero ||
-        quien is CinematicaTren || quien is CinematicaFinalTren || quien is SubidaAlTecho || quien is BajoElAgua;
+        quien is CinematicaTren || quien is CinematicaFinalTren || quien is SubidaAlTecho || quien is BajoElAgua ||
+        quien is EntradaAlBarco || quien is CapturaDelPez || quien is PezComeAObby;
 
     /// <summary>
     /// SALTO DE SUSTO: un saltito bajo en el lugar (aparece la sierra, arranca la emboscada).
